@@ -24,7 +24,7 @@ final class Averages extends AbstractOperation
         $pipe = (new Pipe())()(
             (new Normalize())(),
             (new ScanLeft1())()(
-                static fn (float $acc, float $value, int $key): float => ($acc * $key + $value) / ($key + 1)
+                static fn (float $acc, float $value, int $key): float => ($acc * (float) $key + $value) / (float) ($key + 1)
             )
         );
 

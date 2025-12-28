@@ -18,7 +18,7 @@ use function in_array;
 final class Contains extends AbstractOperation
 {
     /**
-     * @return Closure(array<T>): Closure(iterable<TKey, T>): Generator<TKey, bool>
+     * @return Closure(array<T>): (Closure(iterable<TKey, T>): Generator<TKey, bool>)
      */
     public function __invoke(): Closure
     {

@@ -19,16 +19,17 @@ use loophp\iterators\IterableIteratorAggregate;
 final class Partition extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<int, iterable<TKey, T>>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure(iterable<TKey, T>): Generator<int, iterable<TKey, T>>)
      */
     public function __invoke(): Closure
     {
-        /**
-         * @param callable(T, TKey, iterable<TKey, T>): bool ...$callbacks
-         *
-         * @return Closure(iterable<TKey, T>): Generator<int, iterable<TKey, T>>
-         */
-        return static fn (callable ...$callbacks): Closure =>
+        return
+            /**
+             * @param callable(T, TKey, iterable<TKey, T>): bool ...$callbacks
+             *
+             * @return Closure(iterable<TKey, T>): Generator<int, iterable<TKey, T>>
+             */
+            static fn (callable ...$callbacks): Closure =>
             /**
              * @param iterable<TKey, T> $iterable
              *
@@ -37,9 +38,9 @@ final class Partition extends AbstractOperation
             static function (iterable $iterable) use ($callbacks): Generator {
                 $iteratorAggregate = (new CachingIteratorAggregate((new IterableIteratorAggregate($iterable))->getIterator()));
 
-                yield new ClosureIteratorAggregate((new Filter())()(...$callbacks), [$iteratorAggregate]);
+                yield new ClosureIteratorAggregate(static fn (): Generator => (new Filter())()(...$callbacks)($iteratorAggregate));
 
-                yield new ClosureIteratorAggregate((new Reject())()(...$callbacks), [$iteratorAggregate]);
+                yield new ClosureIteratorAggregate(static fn (): Generator => (new Reject())()(...$callbacks)($iteratorAggregate));
             };
     }
 }

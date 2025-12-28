@@ -19,7 +19,7 @@ final class ScanLeft1 extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable((T|V), T, TKey, iterable<TKey, T>): (T|V)): Closure(iterable<TKey, T>): Generator<TKey|int, T|V>
+     * @return Closure(callable((T|V), T, TKey, iterable<TKey, T>): (T|V)): (Closure(iterable<TKey, T>): Generator<TKey|int, T|V>)
      */
     public function __invoke(): Closure
     {

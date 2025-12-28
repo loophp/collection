@@ -20,7 +20,7 @@ use loophp\collection\Contract\Operation\Sortable;
 final class Matching extends AbstractOperation
 {
     /**
-     * @return Closure(Criteria): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(Criteria): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -47,6 +47,7 @@ final class Matching extends AbstractOperation
                         $next = ClosureExpressionVisitor::sortByField($field, Order::Descending === $ordering ? -1 : 1, $next);
                     }
 
+                    /** @var Closure(T, T, TKey, TKey): int $next */
                     $pipes[] = (new Sort())()(Sortable::BY_VALUES)($next);
                 }
 

@@ -73,6 +73,13 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Associate())()($callbackForKeys ?? $defaultCallback)($callbackForValues ?? $defaultCallback), [$this]);
     }
 
+    /**
+     * @template U
+     *
+     * @param callable(T, TKey, iterable<TKey, T>): U $callback
+     *
+     * @return CollectionInterface<TKey, U>
+     */
     public function asyncMap(callable $callback): CollectionInterface
     {
         @trigger_error(
@@ -83,6 +90,11 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return $this->map($callback);
     }
 
+    /**
+     * @param callable(mixed, TKey, iterable<TKey, T>): mixed ...$callbacks
+     *
+     * @return CollectionInterface<TKey, mixed>
+     */
     public function asyncMapN(callable ...$callbacks): CollectionInterface
     {
         @trigger_error(
@@ -123,6 +135,10 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Column())()($column), [$this]);
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType
+     * @psalm-suppress InvalidReturnStatement
+     */
     public function combinate(?int $length = null): CollectionInterface
     {
         return new self((new Operation\Combinate())()($length), [$this]);
@@ -145,7 +161,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function contains(mixed ...$values): bool
     {
-        return (new Operation\Contains())()($values)($this)->current();
+        return true === (new Operation\Contains())()($values)($this)->current();
     }
 
     public function count(): int
@@ -157,17 +173,29 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
     {
         return new self(
             (new Operation\Apply())()(
-                static function () use (&$counter): void {
+                static function () use (&$counter): bool {
                     ++$counter;
+
+                    return true;
                 }
             ),
             [$this]
         );
     }
 
+    /**
+     * @template V
+     *
+     * @param V $default
+     *
+     * @return T|V
+     */
     public function current(int $index = 0, $default = null)
     {
-        return (new Operation\Current())()($index)($default)($this)->current();
+        /** @var T|V $current */
+        $current = (new Operation\Current())()($index)($default)($this)->current();
+
+        return $current;
     }
 
     public function cycle(): CollectionInterface
@@ -273,12 +301,12 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function equals(iterable $other): bool
     {
-        return (new Operation\Equals())()($other)($this)->current();
+        return true === (new Operation\Equals())()($other)($this)->current();
     }
 
     public function every(callable ...$callbacks): bool
     {
-        return (new Operation\Every())()(static fn (int $index, mixed $value, mixed $key, iterable $iterable): bool => CallbacksArrayReducer::or()($callbacks)($value, $key, $iterable))($this)
+        return true === (new Operation\Every())()(static fn (int $index, mixed $value, mixed $key, iterable $iterable): bool => CallbacksArrayReducer::or()($callbacks)($value, $key, $iterable))($this)
             ->current();
     }
 
@@ -289,7 +317,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function falsy(): bool
     {
-        return (new Operation\Falsy())()($this)->current();
+        return true === (new Operation\Falsy())()($this)->current();
     }
 
     public function filter(callable ...$callbacks): CollectionInterface
@@ -297,9 +325,20 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Filter())()(...$callbacks), [$this]);
     }
 
+    /**
+     * @template V
+     *
+     * @param V $default
+     * @param (callable(T, TKey, iterable<TKey, T>): bool) ...$callbacks
+     *
+     * @return T|V
+     */
     public function find(mixed $default = null, callable ...$callbacks)
     {
-        return (new Operation\Find())()($default)(...$callbacks)($this)->current();
+        /** @var T|V $found */
+        $found = (new Operation\Find())()($default)(...$callbacks)($this)->current();
+
+        return $found;
     }
 
     public function first(mixed $default = null)
@@ -322,24 +361,66 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Flip())(), [$this]);
     }
 
+    /**
+     * @template V
+     *
+     * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
+     * @param V $initial
+     *
+     * @return V
+     */
     public function foldLeft(callable $callback, mixed $initial)
     {
-        return (new self((new Operation\FoldLeft())()($callback)($initial), [$this]))->current();
+        /** @var V $folded */
+        $folded = (new self((new Operation\FoldLeft())()($callback)($initial), [$this]))->current();
+
+        return $folded;
     }
 
+    /**
+     * @template V
+     *
+     * @param callable((T|V), T, TKey, iterable<TKey, T>): V $callback
+     *
+     * @return V
+     */
     public function foldLeft1(callable $callback): mixed
     {
-        return (new self((new Operation\FoldLeft1())()($callback), [$this]))->current();
+        /** @var V $folded */
+        $folded = (new self((new Operation\FoldLeft1())()($callback), [$this]))->current();
+
+        return $folded;
     }
 
+    /**
+     * @template V
+     *
+     * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
+     * @param V $initial
+     *
+     * @return V
+     */
     public function foldRight(callable $callback, mixed $initial): mixed
     {
-        return (new self((new Operation\FoldRight())()($callback)($initial), [$this]))->current();
+        /** @var V $folded */
+        $folded = (new self((new Operation\FoldRight())()($callback)($initial), [$this]))->current();
+
+        return $folded;
     }
 
+    /**
+     * @template V
+     *
+     * @param callable((T|V), T, TKey, iterable<TKey, T>): V $callback
+     *
+     * @return V
+     */
     public function foldRight1(callable $callback): mixed
     {
-        return (new self((new Operation\FoldRight1())()($callback), [$this]))->current();
+        /** @var V $folded */
+        $folded = (new self((new Operation\FoldRight1())()($callback), [$this]))->current();
+
+        return $folded;
     }
 
     public function forget(mixed ...$keys): CollectionInterface
@@ -374,6 +455,9 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
     public static function fromFile(string $filepath, ?Closure $consumer = null): CollectionInterface
     {
         return new self(
+            /**
+             * @return Generator<int, mixed|string>
+             */
             static fn (): Generator => yield from new ResourceIteratorAggregate(fopen($filepath, 'rb'), true, $consumer),
         );
     }
@@ -411,7 +495,12 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
      */
     public static function fromResource($resource): CollectionInterface
     {
-        return new self(static fn (): Generator => yield from new ResourceIteratorAggregate($resource));
+        return new self(
+            /**
+             * @return Generator<int, string>
+             */
+            static fn (): Generator => yield from new ResourceIteratorAggregate($resource)
+        );
     }
 
     /**
@@ -419,12 +508,28 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
      */
     public static function fromString(string $string, string $delimiter = ''): CollectionInterface
     {
-        return new self(static fn (): Generator => yield from new StringIteratorAggregate($string, $delimiter));
+        return new self(
+            /**
+             * @return Generator<int, string>
+             */
+            static fn (): Generator => yield from new StringIteratorAggregate($string, $delimiter)
+        );
     }
 
+    /**
+     * @template V
+     *
+     * @param TKey $key
+     * @param V $default
+     *
+     * @return T|V
+     */
     public function get(mixed $key, mixed $default = null)
     {
-        return (new self((new Operation\Get())()($key)($default), [$this]))->current(0, $default);
+        /** @var T|V $value */
+        $value = (new self((new Operation\Get())()($key)($default), [$this]))->current(0, $default);
+
+        return $value;
     }
 
     /**
@@ -447,7 +552,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function has(callable ...$callbacks): bool
     {
-        return (new Operation\Has())()(...$callbacks)($this)->current();
+        return true === (new Operation\Has())()(...$callbacks)($this)->current();
     }
 
     public function head(mixed $default = null)
@@ -500,12 +605,12 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function isEmpty(): bool
     {
-        return (new Operation\IsEmpty())()($this)->current();
+        return true === (new Operation\IsEmpty())()($this)->current();
     }
 
     public function isNotEmpty(): bool
     {
-        return (new Operation\IsNotEmpty())()($this)->current();
+        return true === (new Operation\IsNotEmpty())()($this)->current();
     }
 
     /**
@@ -513,7 +618,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
      */
     public function jsonSerialize(): array
     {
-        return $this->all(false);
+        return iterator_to_array($this, true);
     }
 
     public function key(int $index = 0)
@@ -553,7 +658,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function match(callable $callback, ?callable $matcher = null): bool
     {
-        return (new Operation\MatchOne())()($matcher ?? static fn (): bool => true)($callback)($this)->current();
+        return true === (new Operation\MatchOne())()($matcher ?? static fn (): bool => true)($callback)($this)->current();
     }
 
     public function matching(Criteria $criteria): CollectionInterface
@@ -588,7 +693,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function nullsy(): bool
     {
-        return (new Operation\Nullsy())()($this)->current();
+        return true === (new Operation\Nullsy())()($this)->current();
     }
 
     public function pack(): CollectionInterface
@@ -606,6 +711,10 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Pair())(), [$this]);
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType
+     * @psalm-suppress InvalidReturnStatement
+     */
     public function partition(callable ...$callbacks): CollectionInterface
     {
         return (new self((new Operation\Partition())()(...$callbacks), [$this]))
@@ -619,6 +728,10 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
             );
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType
+     * @psalm-suppress InvalidReturnStatement
+     */
     public function permutate(): CollectionInterface
     {
         return new self((new Operation\Permutate())(), [$this]);
@@ -626,7 +739,10 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function pipe(callable ...$callbacks): CollectionInterface
     {
-        return new self((new Operation\Pipe())()(...$callbacks), [$this]);
+        /** @var Closure(iterable<TKey, T>): iterable<TKey, T> $pipe */
+        $pipe = (new Operation\Pipe())()(...$callbacks);
+
+        return new self($pipe, [$this]);
     }
 
     public function pluck(mixed $pluck, mixed $default = null): CollectionInterface
@@ -639,6 +755,10 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Prepend())()($items), [$this]);
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType
+     * @psalm-suppress InvalidReturnStatement
+     */
     public function product(iterable ...$iterables): CollectionInterface
     {
         return new self((new Operation\Product())()(...$iterables), [$this]);
@@ -657,9 +777,20 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Range())()($start)($end)($step));
     }
 
+    /**
+     * @template V
+     *
+     * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
+     * @param V $initial
+     *
+     * @return V
+     */
     public function reduce(callable $callback, mixed $initial = null)
     {
-        return (new self((new Operation\Reduce())()($callback)($initial), [$this]))->current();
+        /** @var V $reduced */
+        $reduced = (new self((new Operation\Reduce())()($callback)($initial), [$this]))->current();
+
+        return $reduced;
     }
 
     public function reduction(callable $callback, mixed $initial = null): CollectionInterface
@@ -698,7 +829,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
                  */
                 static fn (mixed $rightValue, mixed $rightKey): bool => $leftValue === $rightValue && $leftKey === $rightKey;
 
-        return (new Operation\Same())()($other)($comparatorCallback)($this)->current();
+        return true === (new Operation\Same())()($other)($comparatorCallback)($this)->current();
     }
 
     public function scale(
@@ -746,11 +877,15 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Slice())()($offset)($length), [$this]);
     }
 
-    public function sort(int $type = OperationInterface\Sortable::BY_VALUES, null|callable|Closure $callback = null): CollectionInterface
+    public function sort(int $type = OperationInterface\Sortable::BY_VALUES, callable|Closure|null $callback = null): CollectionInterface
     {
         return new self((new Operation\Sort())()($type)($callback), [$this]);
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType
+     * @psalm-suppress InvalidReturnStatement
+     */
     public function span(callable ...$callbacks): CollectionInterface
     {
         return (new self((new Operation\Span())()(...$callbacks), [$this]))
@@ -771,6 +906,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function squash(): CollectionInterface
     {
+        /** @phpstan-ignore return.type */
         return self::fromIterable($this->pack()->all(false))->unpack();
     }
 
@@ -818,12 +954,23 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
 
     public function truthy(): bool
     {
-        return (new Operation\Truthy())()($this)->current();
+        return true === (new Operation\Truthy())()($this)->current();
     }
 
+    /**
+     * @template U
+     *
+     * @param callable(U...): iterable<array-key, U> $callback
+     * @param iterable<array-key, U> $parameters
+     *
+     * @return CollectionInterface<int, iterable<array-key, U>>
+     */
     public static function unfold(callable $callback, iterable $parameters = []): CollectionInterface
     {
-        return new self((new Operation\Unfold())()($parameters)($callback));
+        /** @var CollectionInterface<int, iterable<array-key, U>> $collection */
+        $collection = new self((new Operation\Unfold())()($parameters)($callback));
+
+        return $collection;
     }
 
     public function unlines(): string
@@ -889,6 +1036,10 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self((new Operation\Words())(), [$this]);
     }
 
+    /**
+     * @psalm-suppress InvalidReturnType
+     * @psalm-suppress InvalidReturnStatement
+     */
     public function wrap(): CollectionInterface
     {
         return new self((new Operation\Wrap())(), [$this]);

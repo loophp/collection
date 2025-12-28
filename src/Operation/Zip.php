@@ -21,7 +21,7 @@ final class Zip extends AbstractOperation
      * @template UKey
      * @template U
      *
-     * @return Closure(iterable<UKey, U>...): Closure(iterable<TKey, T>): Generator<list<TKey|UKey|null>, list<T|U|null>>
+     * @return Closure(iterable<UKey, U> ...): (Closure(iterable<TKey, T>): Generator<list<TKey|UKey|null>, list<T|U|null>>)
      */
     public function __invoke(): Closure
     {
@@ -37,6 +37,10 @@ final class Zip extends AbstractOperation
                  *
                  * @return Generator<list<TKey|UKey|null>, list<T|U|null>>
                  */
-                static fn (iterable $iterable): Generator => yield from new MultipleIterableAggregate([$iterable, ...array_values($iterables)], MultipleIterator::MIT_NEED_ANY);
+                static function (iterable $iterable) use ($iterables): Generator {
+                    foreach (new MultipleIterableAggregate([$iterable, ...array_values($iterables)], MultipleIterator::MIT_NEED_ANY) as $key => $value) {
+                        yield array_values($key) => array_values($value);
+                    }
+                };
     }
 }

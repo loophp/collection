@@ -16,7 +16,7 @@ use Generator;
 final class Key extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(iterable<TKey, T>): Generator<int, TKey>
+     * @return Closure(int): (Closure(iterable<TKey, T>): Generator<int, TKey>)
      */
     public function __invoke(): Closure
     {

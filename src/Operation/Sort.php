@@ -19,21 +19,21 @@ use loophp\iterators\SortIterableAggregate;
 final class Sort extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(null|(Closure(T, T, TKey, TKey): int)): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(int): (Closure(null|(callable(T, T, TKey, TKey): int)): (Closure(iterable<TKey, T>): Generator<TKey, T>))
      */
     public function __invoke(): Closure
     {
         return
             /**
-             * @return Closure(null|Closure(T, T, TKey, TKey): int): Closure(iterable<TKey, T>): Generator<TKey, T>
+             * @return Closure(null|(callable(T, T, TKey, TKey): int)): (Closure(iterable<TKey, T>): Generator<TKey, T>)
              */
             static fn (int $type = Operation\Sortable::BY_VALUES): Closure =>
                 /**
-                 * @param null|(Closure(T, T, TKey, TKey): int)|(callable(T, T, TKey, TKey): int) $callback
+                 * @param null|(callable(T, T, TKey, TKey): int) $callback
                  *
                  * @return Closure(iterable<TKey, T>): Generator<TKey, T>
                  */
-                static function (null|callable|Closure $callback = null) use ($type): Closure {
+                static function (callable|Closure|null $callback = null) use ($type): Closure {
                     if (Operation\Sortable::BY_VALUES !== $type && Operation\Sortable::BY_KEYS !== $type) {
                         throw new Exception('Invalid sort type.');
                     }
@@ -42,10 +42,8 @@ final class Sort extends AbstractOperation
                         /**
                          * @param T $left
                          * @param T $right
-                         * @param TKey $leftKey
-                         * @param TKey $rightKey
                          */
-                        static fn (mixed $left, mixed $right, mixed $leftKey, mixed $rightKey): int => $left <=> $right;
+                        static fn (mixed $left, mixed $right): int => $left <=> $right;
 
                     if (!($callback instanceof Closure)) {
                         trigger_deprecation(
@@ -68,13 +66,16 @@ final class Sort extends AbstractOperation
                             'after' => [(new Flip())()],
                         ];
 
+                    /** @var Closure(T, T, TKey, TKey): int $sortCallback */
+                    $sortCallback = $callback;
+
                     $sortedIterator =
                         /**
                          * @param iterable<TKey, T> $iterable
                          *
                          * @return SortIterableAggregate<TKey, T>
                          */
-                        static fn (iterable $iterable): SortIterableAggregate => new SortIterableAggregate($iterable, $callback);
+                        static fn (iterable $iterable): SortIterableAggregate => new SortIterableAggregate($iterable, $sortCallback);
 
                     /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $sort */
                     $sort = (new Pipe())()(

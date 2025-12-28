@@ -20,10 +20,6 @@ final class Unwrap extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        /** @var Closure(iterable<TKey, T>): Generator<mixed, mixed> $flatten */
-        $flatten = (new Flatten())()(1);
-
-        // Point free style.
-        return $flatten;
+        return (new Flatten())()(1);
     }
 }

@@ -18,7 +18,7 @@ use loophp\iterators\TypedIterableAggregate;
 final class Strict extends AbstractOperation
 {
     /**
-     * @return Closure(null|callable(mixed): string): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(null|callable(mixed): string): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

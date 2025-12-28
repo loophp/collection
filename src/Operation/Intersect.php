@@ -18,7 +18,7 @@ use function in_array;
 final class Intersect extends AbstractOperation
 {
     /**
-     * @return Closure(array<T>): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(array<T>): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

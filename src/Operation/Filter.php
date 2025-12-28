@@ -18,7 +18,7 @@ use loophp\iterators\FilterIterableAggregate;
 final class Filter extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -35,17 +35,22 @@ final class Filter extends AbstractOperation
                  * @return Generator<TKey, T>
                  */
                 static function (iterable $iterable) use ($callbacks): Generator {
-                    $defaultCallback =
-                        /**
-                         * @param T $value
-                         *
-                         * @return T
-                         */
-                        static fn (mixed $value): mixed => $value;
-
-                    $callback = [] === $callbacks ?
-                        $defaultCallback :
-                        CallbacksArrayReducer::or()($callbacks);
+                    if ([] === $callbacks) {
+                        $callback =
+                            /**
+                             * @param T $value
+                             */
+                            static fn (mixed $value): bool => (bool) $value;
+                    } else {
+                        $reducer = CallbacksArrayReducer::or()($callbacks);
+                        $callback =
+                            /**
+                             * @param T $value
+                             * @param TKey $key
+                             * @param iterable<TKey, T> $iterable
+                             */
+                            static fn (mixed $value, mixed $key, iterable $iterable): bool => $reducer($value, $key, $iterable);
+                    }
 
                     yield from new FilterIterableAggregate($iterable, $callback);
                 };

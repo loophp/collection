@@ -12,6 +12,7 @@ use loophp\collection\Contract\Operation;
 use Psr\Cache\CacheItemPoolInterface;
 use Traversable;
 
+use const E_USER_DEPRECATED;
 use const INF;
 use const PHP_INT_MAX;
 
@@ -39,6 +40,13 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->all($normalize);
     }
 
+    /**
+     * @template U
+     *
+     * @param U ...$items
+     *
+     * @return static<int|TKey, T|U>
+     */
     public function append(mixed ...$items): static
     {
         return new static($this->innerCollection->append(...$items));
@@ -49,6 +57,15 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->apply(...$callbacks));
     }
 
+    /**
+     * @template UKey
+     * @template U
+     *
+     * @param callable(TKey, T, iterable<TKey, T>): UKey $callbackForKeys
+     * @param callable(T, TKey, iterable<TKey, T>): U $callbackForValues
+     *
+     * @return static<UKey, U>
+     */
     public function associate(
         ?callable $callbackForKeys = null,
         ?callable $callbackForValues = null
@@ -56,16 +73,41 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->associate($callbackForKeys, $callbackForValues));
     }
 
+    /**
+     * @template U
+     *
+     * @param callable(T, TKey, iterable<TKey, T>): U $callback
+     *
+     * @return static<TKey, U>
+     */
     public function asyncMap(callable $callback): static
     {
-        return new static($this->innerCollection->asyncMap($callback));
+        @trigger_error(
+            'The `asyncMap` method has been removed. Use `map` instead.',
+            E_USER_DEPRECATED
+        );
+
+        return $this->map($callback);
     }
 
+    /**
+     * @param callable(mixed, TKey, iterable<TKey, T>): mixed ...$callbacks
+     *
+     * @return static<TKey, mixed>
+     */
     public function asyncMapN(callable ...$callbacks): static
     {
-        return new static($this->innerCollection->asyncMapN(...$callbacks));
+        @trigger_error(
+            'The `asyncMapN` method has been removed. Use `mapN` instead.',
+            E_USER_DEPRECATED
+        );
+
+        return $this->mapN(...$callbacks);
     }
 
+    /**
+     * @return static<int, float>
+     */
     public function averages(): static
     {
         return new static($this->innerCollection->averages());
@@ -76,6 +118,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->cache($cache));
     }
 
+    /**
+     * @return static<int, non-empty-list<T>>
+     */
     public function chunk(int ...$sizes): static
     {
         return new static($this->innerCollection->chunk(...$sizes));
@@ -91,6 +136,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->collapse());
     }
 
+    /**
+     * @return static<int, mixed>
+     */
     public function column(mixed $column): static
     {
         return new static($this->innerCollection->column($column));
@@ -101,6 +149,13 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->combinate($length));
     }
 
+    /**
+     * @template U
+     *
+     * @param U ...$keys
+     *
+     * @return static<U|null, T|null>
+     */
     public function combine(mixed ...$keys): static
     {
         return new static($this->innerCollection->combine(...$keys));
@@ -148,6 +203,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->diffKeys(...$keys));
     }
 
+    /**
+     * @return static<int, float|int<0,1>>
+     */
     public function dispersion(): static
     {
         return new static($this->innerCollection->dispersion());
@@ -183,6 +241,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static(Collection::empty());
     }
 
+    /**
+     * @return static<int, int<0,1>|float>
+     */
     public function entropy(): static
     {
         return new static($this->innerCollection->entropy());
@@ -198,6 +259,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->every(...$callbacks);
     }
 
+    /**
+     * @return static<int, list<T>>
+     */
     public function explode(mixed ...$explodes): static
     {
         return new static($this->innerCollection->explode(...$explodes));
@@ -223,6 +287,14 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->first($default);
     }
 
+    /**
+     * @template UKey
+     * @template U
+     *
+     * @param callable(T, TKey, iterable<TKey, T>): iterable<UKey, U> $callback
+     *
+     * @return static<UKey, U>
+     */
     public function flatMap(callable $callback): static
     {
         return new static($this->innerCollection->flatMap($callback));
@@ -233,6 +305,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->flatten($depth));
     }
 
+    /**
+     * @return static<T, TKey>
+     */
     public function flip(): static
     {
         return new static($this->innerCollection->flip());
@@ -263,6 +338,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->forget(...$keys));
     }
 
+    /**
+     * @return static<int, T>
+     */
     public function frequency(): static
     {
         return new static($this->innerCollection->frequency());
@@ -284,6 +362,8 @@ abstract class CollectionDecorator implements CollectionInterface
 
     /**
      * @param Closure(resource): mixed $consumer
+     *
+     * @return static<int, string|mixed>
      */
     public static function fromFile(string $filepath, ?Closure $consumer = null): static
     {
@@ -318,6 +398,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static(Collection::fromResource($resource));
     }
 
+    /**
+     * @return static<int, string>
+     */
     public static function fromString(string $string, string $delimiter = ''): static
     {
         return new static(Collection::fromString($string, $delimiter));
@@ -336,11 +419,19 @@ abstract class CollectionDecorator implements CollectionInterface
         yield from $this->innerCollection->getIterator();
     }
 
+    /**
+     * @return static<int, list<T>>
+     */
     public function group(): static
     {
         return new static($this->innerCollection->group());
     }
 
+    /**
+     * @param callable(T, TKey): array-key $callback
+     *
+     * @return static<array-key, non-empty-list<T>>
+     */
     public function groupBy(callable $callback): static
     {
         return new static($this->innerCollection->groupBy($callback));
@@ -371,6 +462,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->init());
     }
 
+    /**
+     * @return static<int, list<array{0: TKey, 1: T}>>
+     */
     public function inits(): static
     {
         return new static($this->innerCollection->inits());
@@ -386,6 +480,13 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->intersectKeys(...$keys));
     }
 
+    /**
+     * @template U
+     *
+     * @param U $element
+     *
+     * @return static<TKey, T|U>
+     */
     public function intersperse(mixed $element, int $every = 1, int $startAt = 0): static
     {
         return new static($this->innerCollection->intersperse($element, $every, $startAt));
@@ -406,6 +507,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->key($index);
     }
 
+    /**
+     * @return static<int, TKey>
+     */
     public function keys(): static
     {
         return new static($this->innerCollection->keys());
@@ -421,16 +525,31 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->limit($count, $offset));
     }
 
+    /**
+     * @return static<int, string>
+     */
     public function lines(): static
     {
         return new static($this->innerCollection->lines());
     }
 
+    /**
+     * @template U
+     *
+     * @param callable(T, TKey, iterable<TKey, T>): U $callback
+     *
+     * @return static<TKey, U>
+     */
     public function map(callable $callback): static
     {
         return new static($this->innerCollection->map($callback));
     }
 
+    /**
+     * @param callable(mixed, TKey, iterable<TKey, T>): mixed ...$callbacks
+     *
+     * @return static<TKey, mixed>
+     */
     public function mapN(callable ...$callbacks): static
     {
         return new static($this->innerCollection->mapN(...$callbacks));
@@ -451,6 +570,13 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->max($default);
     }
 
+    /**
+     * @template U
+     *
+     * @param iterable<U> ...$sources
+     *
+     * @return static<TKey, T|U>
+     */
     public function merge(iterable ...$sources): static
     {
         return new static($this->innerCollection->merge(...$sources));
@@ -461,6 +587,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->min($default);
     }
 
+    /**
+     * @return static<int, T>
+     */
     public function normalize(): static
     {
         return new static($this->innerCollection->normalize());
@@ -476,21 +605,39 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->nullsy();
     }
 
+    /**
+     * @return static<int, array{0: TKey, 1: T}>
+     */
     public function pack(): static
     {
         return new static($this->innerCollection->pack());
     }
 
+    /**
+     * @template U
+     *
+     * @param U $value
+     *
+     * @return static<int|TKey, T|U>
+     */
     public function pad(int $size, mixed $value): static
     {
         return new static($this->innerCollection->pad($size, $value));
     }
 
+    /**
+     * @return static<T, T|null>
+     */
     public function pair(): static
     {
         return new static($this->innerCollection->pair());
     }
 
+    /**
+     * @param callable(T, TKey, iterable<TKey, T>): bool ...$callbacks
+     *
+     * @return static<int, Collection<TKey, T>>
+     */
     public function partition(callable ...$callbacks): static
     {
         return new static($this->innerCollection->partition(...$callbacks));
@@ -506,16 +653,36 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->pipe(...$callbacks));
     }
 
+    /**
+     * @param array<int, string>|array-key $pluck
+     *
+     * @return static<int, iterable<int, T>|T>
+     */
     public function pluck(mixed $pluck, mixed $default = null): static
     {
         return new static($this->innerCollection->pluck($pluck, $default));
     }
 
+    /**
+     * @template U
+     *
+     * @param U ...$items
+     *
+     * @return static<int|TKey, T|U>
+     */
     public function prepend(mixed ...$items): static
     {
         return new static($this->innerCollection->prepend(...$items));
     }
 
+    /**
+     * @template UKey
+     * @template U
+     *
+     * @param iterable<UKey, U> ...$iterables
+     *
+     * @return static<TKey, list<T|U>>
+     */
     public function product(iterable ...$iterables): static
     {
         return new static($this->innerCollection->product(...$iterables));
@@ -536,6 +703,14 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->reduce($callback, $initial);
     }
 
+    /**
+     * @template V
+     *
+     * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
+     * @param V $initial
+     *
+     * @return static<TKey|int, V>
+     */
     public function reduction(callable $callback, mixed $initial = null): static
     {
         return new static($this->innerCollection->reduction($callback, $initial));
@@ -561,6 +736,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->same($other, $comparatorCallback);
     }
 
+    /**
+     * @return static<TKey, float|int>
+     */
     public function scale(
         float $lowerBound,
         float $upperBound,
@@ -571,21 +749,55 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->scale($lowerBound, $upperBound, $wantedLowerBound, $wantedUpperBound));
     }
 
+    /**
+     * @template V
+     *
+     * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
+     * @param V $initial
+     *
+     * @return static<TKey|int, V>
+     */
     public function scanLeft(callable $callback, mixed $initial): static
     {
         return new static($this->innerCollection->scanLeft($callback, $initial));
     }
 
+    /**
+     * @template V
+     *
+     * @phpstan-param callable((T|V), T, TKey, iterable<TKey, T>): V $callback
+     *
+     * @psalm-param callable((T|V), T, TKey, iterable<TKey, T>): (T|V) $callback
+     *
+     * @return static<TKey|int, T|V>
+     */
     public function scanLeft1(callable $callback): static
     {
         return new static($this->innerCollection->scanLeft1($callback));
     }
 
+    /**
+     * @template V
+     *
+     * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
+     * @param V $initial
+     *
+     * @return static<TKey|int, V>
+     */
     public function scanRight(callable $callback, mixed $initial): static
     {
         return new static($this->innerCollection->scanRight($callback, $initial));
     }
 
+    /**
+     * @template V
+     *
+     * @phpstan-param callable((T|V), T, TKey, iterable<TKey, T>): V $callback
+     *
+     * @psalm-param callable((T|V), T, TKey, iterable<TKey, T>): (T|V) $callback
+     *
+     * @return static<TKey|int, T|V>
+     */
     public function scanRight1(callable $callback): static
     {
         return new static($this->innerCollection->scanRight1($callback));
@@ -606,16 +818,24 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->slice($offset, $length));
     }
 
-    public function sort(int $type = Operation\Sortable::BY_VALUES, null|callable|Closure $callback = null): static
+    public function sort(int $type = Operation\Sortable::BY_VALUES, callable|Closure|null $callback = null): static
     {
         return new static($this->innerCollection->sort($type, $callback));
     }
 
+    /**
+     * @param callable(T, TKey, iterable<TKey, T>): bool ...$callbacks
+     *
+     * @return static<int, Collection<TKey, T>>
+     */
     public function span(callable ...$callbacks): static
     {
         return new static($this->innerCollection->span(...$callbacks));
     }
 
+    /**
+     * @return static<int, list<T>>
+     */
     public function split(int $type = Operation\Splitable::BEFORE, callable ...$callbacks): static
     {
         return new static($this->innerCollection->split($type, ...$callbacks));
@@ -636,6 +856,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->tail());
     }
 
+    /**
+     * @return static<int, list<T>>
+     */
     public function tails(): static
     {
         return new static($this->innerCollection->tails());
@@ -651,11 +874,21 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->tap(...$callbacks));
     }
 
+    /**
+     * @template U
+     *
+     * @param null|callable(int): U $callback
+     *
+     * @return static<int, U>
+     */
     public static function times(int $number = 0, ?callable $callback = null): static
     {
         return new static(Collection::times($number, $callback));
     }
 
+    /**
+     * @return static<TKey, list<T>>
+     */
     public function transpose(): static
     {
         return new static($this->innerCollection->transpose());
@@ -666,6 +899,14 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->truthy();
     }
 
+    /**
+     * @template U
+     *
+     * @param callable(U...): iterable<array-key, U> $callback
+     * @param iterable<array-key, U> $parameters
+     *
+     * @return static<int, iterable<array-key, U>>
+     */
     public static function unfold(callable $callback, iterable $parameters = []): static
     {
         return new static(Collection::unfold($callback, $parameters));
@@ -681,6 +922,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->unpack());
     }
 
+    /**
+     * @return static<int, TKey|T>
+     */
     public function unpair(): static
     {
         return new static($this->innerCollection->unpair());
@@ -706,6 +950,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->unwrap());
     }
 
+    /**
+     * @return static<int, list<T>>
+     */
     public function unzip(): static
     {
         return new static($this->innerCollection->unzip());
@@ -716,21 +963,38 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->when($predicate, $whenTrue, $whenFalse));
     }
 
+    /**
+     * @return static<TKey, list<T>>
+     */
     public function window(int $size): static
     {
         return new static($this->innerCollection->window($size));
     }
 
+    /**
+     * @return static<TKey, string>
+     */
     public function words(): static
     {
         return new static($this->innerCollection->words());
     }
 
+    /**
+     * @return static<int, array<TKey, T>>
+     */
     public function wrap(): static
     {
         return new static($this->innerCollection->wrap());
     }
 
+    /**
+     * @template U
+     * @template UKey
+     *
+     * @param iterable<UKey, U> ...$iterables
+     *
+     * @return static<list<TKey|UKey>, list<T|U>>
+     */
     public function zip(iterable ...$iterables): static
     {
         return new static($this->innerCollection->zip(...$iterables));

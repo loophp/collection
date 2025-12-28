@@ -17,7 +17,7 @@ use Iterator;
 final class Times extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(null|callable(int): (int|T)): Closure(null|Iterator<TKey, T>): Generator<int, int|T>
+     * @return Closure(int): (Closure(null|callable(int): (int|T)): (Closure(null|Iterator<TKey, T>): Generator<int, int|T>))
      */
     public function __invoke(): Closure
     {

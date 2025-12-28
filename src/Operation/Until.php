@@ -17,7 +17,7 @@ use loophp\collection\Utils\CallbacksArrayReducer;
 final class Until extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

@@ -19,8 +19,6 @@ final class Init extends AbstractOperation
 {
     /**
      * @return Closure(iterable<TKey, T>): Generator<TKey, T>
-     *
-     * @psalm-suppress InvalidArgument
      */
     public function __invoke(): Closure
     {
@@ -37,9 +35,9 @@ final class Init extends AbstractOperation
                 /**
                  * @param T $value
                  * @param TKey $key
-                 * @param CachingIteratorAggregate<TKey, T> $iterator
+                 * @param iterable<TKey, T> $iterator
                  */
-                static fn ($value, $key, CachingIteratorAggregate $iterator): bool => $iterator->hasNext()
+                static fn (mixed $value, mixed $key, iterable $iterator): bool => ($iterator instanceof CachingIteratorAggregate) && $iterator->hasNext()
             )
         );
 

@@ -17,7 +17,7 @@ use Stringable;
 final class Implode extends AbstractOperation
 {
     /**
-     * @return Closure(string): Closure(iterable<TKey, T>): Generator<TKey, string>
+     * @return Closure(string): (Closure(iterable<TKey, T>): Generator<TKey, string>)
      */
     public function __invoke(): Closure
     {
@@ -31,7 +31,7 @@ final class Implode extends AbstractOperation
                     (new Intersperse())()($glue)(1)(0),
                     (new Limit())()(-1)(1),
                     (new Reduce())()(
-                        static fn (string $carry, string|Stringable $item): string => $carry .= (string) $item
+                        static fn (string $carry, string|Stringable $item): string => $carry . (string) $item
                     )('')
                 );
 

@@ -16,7 +16,7 @@ use Generator;
 final class Tap extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>):void ...): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): void) ...): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

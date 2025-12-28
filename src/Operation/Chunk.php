@@ -18,7 +18,7 @@ use function count;
 final class Chunk extends AbstractOperation
 {
     /**
-     * @return Closure(int...): Closure(iterable<TKey, T>): Generator<int, non-empty-list<T>>
+     * @return Closure(int ...): (Closure(iterable<TKey, T>): Generator<int, non-empty-list<T>>)
      */
     public function __invoke(): Closure
     {

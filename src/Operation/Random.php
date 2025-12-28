@@ -18,7 +18,7 @@ use loophp\iterators\RandomIterableAggregate;
 final class Random extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(int): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(int): (Closure(int): (Closure(iterable<TKey, T>): Generator<TKey, T>))
      */
     public function __invoke(): Closure
     {

@@ -19,7 +19,7 @@ final class Prepend extends AbstractOperation
     /**
      * @template U
      *
-     * @return Closure(array<U>): Closure(iterable<TKey, T>): iterable<int|TKey, T|U>
+     * @return Closure(array<U>): (Closure(iterable<TKey, T>): iterable<int|TKey, T|U>)
      */
     public function __invoke(): Closure
     {

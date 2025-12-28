@@ -18,7 +18,7 @@ use function in_array;
 final class DiffKeys extends AbstractOperation
 {
     /**
-     * @return Closure(array<TKey>): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(array<TKey>): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

@@ -18,7 +18,7 @@ final class ScanRight extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable(mixed, mixed, mixed, iterable<mixed, mixed>): mixed): Closure(mixed): Closure(iterable<TKey, T>): Generator<TKey|int, mixed>
+     * @return Closure(callable(mixed, mixed, mixed, iterable<mixed, mixed>): mixed): (Closure(mixed): (Closure(iterable<TKey, T>): Generator<TKey|int, mixed>))
      */
     public function __invoke(): Closure
     {

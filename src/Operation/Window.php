@@ -20,7 +20,7 @@ use function array_slice;
 final class Window extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(iterable<TKey, T>): Generator<TKey|int, list<T>>
+     * @return Closure(int): (Closure(iterable<TKey, T>): Generator<TKey|int, list<T>>)
      */
     public function __invoke(): Closure
     {

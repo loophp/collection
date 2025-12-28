@@ -18,7 +18,7 @@ use function in_array;
 final class Compact extends AbstractOperation
 {
     /**
-     * @return Closure(array<T>): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(array<T>): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -31,7 +31,7 @@ final class Compact extends AbstractOperation
             static function (array $values): Closure {
                 $filterCallback =
                     /**
-                     * @param non-empty-array<int, (null|array|int|bool|string|T)> $values
+                     * @param non-empty-array<array-key, (null|array|int|bool|string|T)> $values
                      */
                     static fn (array $values): Closure =>
                         /**

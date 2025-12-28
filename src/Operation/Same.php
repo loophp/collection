@@ -14,7 +14,7 @@ use loophp\iterators\IterableIteratorAggregate;
 final class Same extends AbstractOperation
 {
     /**
-     * @return Closure(iterable<mixed, mixed>): Closure(callable(mixed, mixed): Closure(mixed, mixed): bool): Closure(iterable<mixed, mixed>): Generator<int, bool>
+     * @return Closure(iterable<mixed, mixed>): (Closure(callable(mixed, mixed): (Closure(mixed, mixed): bool)): (Closure(iterable<mixed, mixed>): Generator<int, bool>))
      */
     public function __invoke(): Closure
     {

@@ -31,7 +31,6 @@ $catGenerator =
     static function (): Generator {
         $names = ['izumi', 'nakano', 'booba'];
 
-        // @phpstan-ignore-next-line
         while (true) {
             yield new NamedItem($names[array_rand($names)]);
         }

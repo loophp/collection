@@ -16,7 +16,7 @@ use Generator;
 final class Slice extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(int=): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(int): (Closure(int=): (Closure(iterable<TKey, T>): Generator<TKey, T>))
      */
     public function __invoke(): Closure
     {
@@ -29,7 +29,6 @@ final class Slice extends AbstractOperation
                  * @return Closure(iterable<TKey, T>): Generator<TKey, T>
                  */
                 static function (int $length = -1) use ($offset): Closure {
-                    /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $skip */
                     $skip = (new Limit())()(-1)($offset);
 
                     if (-1 === $length) {

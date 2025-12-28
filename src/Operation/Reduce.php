@@ -19,7 +19,7 @@ final class Reduce extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable(mixed, mixed, mixed, iterable<mixed, mixed>): mixed): Closure(mixed): Closure(iterable<TKey, T>): Generator<int, mixed>
+     * @return Closure(callable(mixed, mixed, mixed, iterable<mixed, mixed>): mixed): (Closure(mixed): (Closure(iterable<TKey, T>): Generator<int, mixed>))
      */
     public function __invoke(): Closure
     {

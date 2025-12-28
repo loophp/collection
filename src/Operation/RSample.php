@@ -16,7 +16,7 @@ use Generator;
 final class RSample extends AbstractOperation
 {
     /**
-     * @return Closure(float): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(float): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

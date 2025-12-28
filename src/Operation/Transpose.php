@@ -40,6 +40,11 @@ final class Transpose extends AbstractOperation
 
         /** @var Closure(iterable<TKey, T>): Generator<TKey, list<T>> $pipe */
         $pipe = (new Pipe())()(
+            /**
+             * @param iterable<array-key, iterable<TKey, T>> $iterables
+             *
+             * @return MultipleIterableAggregate<TKey, T>
+             */
             static fn (iterable $iterables): MultipleIterableAggregate => new MultipleIterableAggregate($iterables, MultipleIterator::MIT_NEED_ANY),
             (new Associate())()($callbackForKeys)($callbackForValues)
         );

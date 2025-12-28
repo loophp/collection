@@ -16,7 +16,7 @@ use Generator;
 final class Has extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): T ...): Closure(iterable<TKey, T>): Generator<TKey, bool>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): T) ...): (Closure(iterable<TKey, T>): Generator<TKey, bool>)
      */
     public function __invoke(): Closure
     {

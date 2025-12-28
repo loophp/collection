@@ -20,7 +20,7 @@ final class Combine extends AbstractOperation
     /**
      * @template U
      *
-     * @return Closure(array<U>): Closure(iterable<TKey, T>): Generator<null|U, null|T>
+     * @return Closure(array<U>): (Closure(iterable<TKey, T>): Generator<null|U, null|T>)
      */
     public function __invoke(): Closure
     {

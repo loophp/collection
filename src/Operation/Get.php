@@ -18,7 +18,7 @@ final class Get extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(TKey): Closure(V): Closure(iterable<TKey, T>): Generator<TKey, T|V>
+     * @return Closure(TKey): (Closure(V): (Closure(iterable<TKey, T>): Generator<TKey, T|V>))
      */
     public function __invoke(): Closure
     {

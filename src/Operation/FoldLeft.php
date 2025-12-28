@@ -19,7 +19,7 @@ final class FoldLeft extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable(V, T, TKey, iterable<TKey, T>): V): Closure(V): Closure(iterable<TKey, T>): Generator<int, V>
+     * @return Closure(callable(V, T, TKey, iterable<TKey, T>): V): (Closure(V): (Closure(iterable<TKey, T>): Generator<int, V>))
      */
     public function __invoke(): Closure
     {

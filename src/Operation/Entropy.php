@@ -40,11 +40,11 @@ final class Entropy extends AbstractOperation
                             /**
                              * @param T $_
                              */
-                            static fn (mixed $_, int $freq): float => $freq / ($key + 1)
+                            static fn (mixed $_, int $freq): float => (float) $freq / (float) ($key + 1)
                         )
                         ->reduce(
-                            static fn (float $acc, float $p, int $k): float => 0 === $key ? $acc : $acc - $p * log($p, 2) / ((1 === $k) ? 1 : log($k, 2)),
-                            0
+                            static fn (float $acc, float $p, int $k): float => 0 === $key ? $acc : $acc - $p * log($p, 2.0) / ((1 === $k) ? 1.0 : log((float) $k, 2.0)),
+                            0.0
                         );
                 }
             ),

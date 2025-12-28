@@ -30,7 +30,9 @@ final class Unzip extends AbstractOperation
             static function (array $carry, iterable $value): array {
                 $index = 0;
 
-                foreach ($value as $carry[$index++][]);
+                foreach ($value as $item) {
+                    $carry[$index++][] = $item;
+                }
 
                 return $carry;
             };

@@ -19,7 +19,7 @@ final class Map extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): mixed): Closure(iterable<TKey, T>): Generator<TKey, mixed>
+     * @return Closure(callable(T, TKey, iterable<TKey, T>): mixed): (Closure(iterable<TKey, T>): Generator<TKey, mixed>)
      */
     public function __invoke(): Closure
     {

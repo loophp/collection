@@ -19,7 +19,7 @@ final class FlatMap extends AbstractOperation
      * @template IKey
      * @template IValue
      *
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): iterable<mixed, mixed>): Closure(iterable<TKey, T>): Generator<mixed, mixed>
+     * @return Closure(callable(T, TKey, iterable<TKey, T>): iterable<mixed, mixed>): (Closure(iterable<TKey, T>): Generator<mixed, mixed>)
      */
     public function __invoke(): Closure
     {

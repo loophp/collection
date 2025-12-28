@@ -17,7 +17,7 @@ use loophp\iterators\LimitIterableAggregate;
 final class Limit extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(int): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(int): (Closure(int): (Closure(iterable<TKey, T>): Generator<TKey, T>))
      */
     public function __invoke(): Closure
     {

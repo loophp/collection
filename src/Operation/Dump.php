@@ -6,7 +6,6 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use Symfony\Component\VarDumper\VarDumper;
 
 /**
  * @immutable
@@ -17,7 +16,7 @@ use Symfony\Component\VarDumper\VarDumper;
 final class Dump extends AbstractOperation
 {
     /**
-     * @return Closure(string): Closure(int): Closure(?Closure): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(string): (Closure(int): (Closure(?Closure): (Closure(iterable<TKey, T>): Generator<TKey, T>)))
      */
     public function __invoke(): Closure
     {
@@ -43,7 +42,7 @@ final class Dump extends AbstractOperation
                             $j = 0;
 
                             /** @var callable $debugFunction */
-                            $debugFunction = class_exists(VarDumper::class) ? 'dump' : 'var_dump';
+                            $debugFunction = class_exists('Symfony\Component\VarDumper\VarDumper') ? 'dump' : 'var_dump';
 
                             $callback ??=
                                 /**

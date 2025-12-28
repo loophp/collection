@@ -19,7 +19,7 @@ use loophp\iterators\ConcatIterableAggregate;
 final class Intersperse extends AbstractOperation
 {
     /**
-     * @return Closure(T): Closure(int): Closure(int): Closure(iterable<TKey, T>): Generator<int|TKey, T>
+     * @return Closure(T): (Closure(int): (Closure(int): (Closure(iterable<TKey, T>): Generator<int|TKey, T>)))
      */
     public function __invoke(): Closure
     {
@@ -45,7 +45,7 @@ final class Intersperse extends AbstractOperation
                          */
                         static function (iterable $iterable) use ($element, $atEvery, $startAt): Generator {
                             $intersperse = (new ConcatIterableAggregate([
-                                new ArrayIterator(array_fill(0, $startAt, 1)),
+                                new ArrayIterator(array_fill(0, max(0, $startAt), 1)),
                                 new InfiniteIterator(new ArrayIterator(range(0, $atEvery - 1))),
                             ]))->getIterator();
 

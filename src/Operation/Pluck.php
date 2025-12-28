@@ -25,20 +25,18 @@ use function is_scalar;
 final class Pluck extends AbstractOperation
 {
     /**
-     * @return Closure(T):Closure(T):Closure(iterable<TKey, T>):Generator<int, T|iterable<int, T>, mixed, void>
+     * @return Closure(array<int, string>|array-key): (Closure(mixed): (Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>))
      */
     public function __invoke(): Closure
     {
         return
             /**
-             * @param T $key
+             * @param array<int, string>|array-key $key
              *
-             * @return Closure(T): Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>
+             * @return Closure(mixed): (Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>)
              */
             static fn (mixed $key): Closure =>
                 /**
-                 * @param T $default
-                 *
                  * @return Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>
                  */
                 static fn (mixed $default): Closure =>
@@ -53,7 +51,6 @@ final class Pluck extends AbstractOperation
                              * @param iterable<TKey, T> $iterable
                              * @param iterable<TKey, T>|T $target
                              * @param array<int, string> $key
-                             * @param T $default
                              *
                              * @return iterable<int, T>|T
                              */
@@ -61,17 +58,20 @@ final class Pluck extends AbstractOperation
                                 while (null !== $segment = array_shift($key)) {
                                     if ('*' === $segment) {
                                         if (!is_iterable($target)) {
+                                            /** @var T $default */
                                             return $default;
                                         }
 
                                         /** @var array<int, T> $result */
                                         $result = [];
 
+                                        /** @var iterable<TKey, T>|T $item */
                                         foreach ($target as $item) {
-                                            $result[] = $pick($iterable, $item, $key);
+                                            /** @var T $picked */
+                                            $picked = $pick($iterable, $item, $key);
+                                            $result[] = $picked;
                                         }
 
-                                        /** @var Generator<TKey, T> $collapse */
                                         $collapse = (new Collapse())()($result);
 
                                         return in_array('*', $key, true) ? $collapse : $result;
@@ -85,11 +85,12 @@ final class Pluck extends AbstractOperation
                                         $target = $target[$segment];
                                     } elseif ($target instanceof Collection) {
                                         /** @var T $target */
-                                        $target = ((new Get())()($segment)($default)($target))->current();
+                                        $target = $target->get($segment, $default);
                                     } elseif (is_object($target) && property_exists($target, $segment)) {
                                         /** @var T $target */
                                         $target = (new ReflectionClass($target))->getProperty($segment)->getValue($target);
                                     } else {
+                                        /** @var T $target */
                                         $target = $default;
                                     }
                                 }
@@ -97,10 +98,10 @@ final class Pluck extends AbstractOperation
                                 return $target;
                             };
 
-                        $key = is_scalar($key) ? explode('.', trim((string) $key, '.')) : $key;
+                        $segments = is_scalar($key) ? explode('.', trim((string) $key, '.')) : $key;
 
                         foreach ($iterable as $value) {
-                            yield $pick($iterable, $value, $key, $default);
+                            yield $pick($iterable, $value, $segments, $default);
                         }
                     };
     }

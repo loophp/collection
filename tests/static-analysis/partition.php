@@ -26,7 +26,6 @@ function partition_checkMapString(CollectionInterface $collection): void {}
 
 // TODO: Replace this with loophp/typed-generators when it's done.
 $integers = static function (int $i = 0): Generator {
-    /** @phpstan-ignore-next-line */
     while (true) {
         yield $i++;
     }

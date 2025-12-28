@@ -18,7 +18,7 @@ use const INF;
 final class Scale extends AbstractOperation
 {
     /**
-     * @return Closure(float): Closure(float): Closure(float): Closure(float): Closure(float): Closure(iterable<TKey, float|int>): Generator<TKey, float|int>
+     * @return Closure(float): (Closure(float): (Closure(float): (Closure(float): (Closure(float): (Closure(iterable<TKey, float|int>): Generator<TKey, float|int>)))))
      */
     public function __invoke(): Closure
     {
@@ -49,10 +49,10 @@ final class Scale extends AbstractOperation
                                 $mapper = (new Map())()(
                                     static function (float|int $v) use ($lowerBound, $upperBound, $wantedLowerBound, $wantedUpperBound, $base): float {
                                         $mx = 0.0 === $base ?
-                                            ($v - $lowerBound) / ($upperBound - $lowerBound) :
-                                            log($v - $lowerBound, $base) / log($upperBound - $lowerBound, $base);
+                                            ((float) $v - $lowerBound) / ($upperBound - $lowerBound) :
+                                            log((float) $v - $lowerBound, $base) / log($upperBound - $lowerBound, $base);
 
-                                        $mx = $mx === -INF ? 0 : $mx;
+                                        $mx = $mx === -INF ? 0.0 : $mx;
 
                                         return $wantedLowerBound + $mx * ($wantedUpperBound - $wantedLowerBound);
                                     }

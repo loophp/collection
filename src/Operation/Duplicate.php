@@ -19,7 +19,7 @@ final class Duplicate extends AbstractOperation
     /**
      * @template U
      *
-     * @return Closure(callable(U): Closure(U): bool): Closure(callable(T, TKey): U): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(callable(U): (Closure(U): bool)): (Closure(callable(T, TKey): U): (Closure(iterable<TKey, T>): Generator<TKey, T>))
      */
     public function __invoke(): Closure
     {

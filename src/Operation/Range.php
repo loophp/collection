@@ -7,6 +7,8 @@ namespace loophp\collection\Operation;
 use Closure;
 use Generator;
 
+use function is_int;
+
 use const INF;
 
 /**
@@ -18,7 +20,7 @@ use const INF;
 final class Range extends AbstractOperation
 {
     /**
-     * @return Closure(int|float=): Closure(int|float=): Closure(int|float=): Closure(): Generator<int, int|float>
+     * @return Closure(int|float=): (Closure(int|float=): (Closure(int|float=): (Closure(): Generator<int, int|float>)))
      */
     public function __invoke(): Closure
     {
@@ -39,8 +41,16 @@ final class Range extends AbstractOperation
                          * @return Generator<int, int|float>
                          */
                         static function () use ($start, $end, $step): Generator {
-                            for ($current = $start; $current < $end; $current += $step) {
-                                yield (($intCurrent = (int) $current) === $current) ? $intCurrent : $current;
+                            if (is_int($start) && is_int($step)) {
+                                for ($current = $start; (float) $current < (float) $end; $current += $step) {
+                                    yield $current;
+                                }
+
+                                return;
+                            }
+
+                            for ($current = (float) $start; (float) $end > $current; $current += (float) $step) {
+                                yield $current;
                             }
                         };
     }

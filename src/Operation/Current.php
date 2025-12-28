@@ -18,7 +18,7 @@ final class Current extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(int): Closure(V): Closure(iterable<TKey, T>): Generator<int, T|V>
+     * @return Closure(int): (Closure(V): (Closure(iterable<TKey, T>): Generator<int, T|V>))
      */
     public function __invoke(): Closure
     {

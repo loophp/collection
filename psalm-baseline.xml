@@ -1,103 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="5.22.1@e9dad66e11274315dac27e08349c628c7d6a1a43">
-  <file src="src/Collection.php">
-    <InvalidArgument>
-      <code><![CDATA[$callback]]></code>
-      <code><![CDATA[$callbacks]]></code>
-      <code><![CDATA[$parameters]]></code>
-      <code><![CDATA[static function () use (&$counter): void {
-                    ++$counter;
-                }]]></code>
-    </InvalidArgument>
-    <InvalidReturnStatement>
-      <code><![CDATA[(new self((new Operation\Partition())()(...$callbacks), [$this]))
-            ->map(
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Collection<TKey, T>
-                 */
-                static fn (iterable $iterable): Collection => Collection::fromIterable($iterable)
-            )]]></code>
-      <code><![CDATA[(new self((new Operation\Span())()(...$callbacks), [$this]))
-            ->map(
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Collection<TKey, T>
-                 */
-                static fn (iterable $iterable): Collection => Collection::fromIterable($iterable)
-            )]]></code>
-      <code><![CDATA[new self((new Operation\Unfold())()($parameters)($callback))]]></code>
-      <code><![CDATA[new self((new Operation\Wrap())(), [$this])]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[CollectionInterface]]></code>
-      <code><![CDATA[CollectionInterface]]></code>
-      <code><![CDATA[CollectionInterface]]></code>
-      <code><![CDATA[CollectionInterface]]></code>
-    </InvalidReturnType>
-    <MixedArgument>
-      <code><![CDATA[(new Operation\Combinate())()($length)]]></code>
-      <code><![CDATA[(new Operation\Product())()(...$iterables)]]></code>
-    </MixedArgument>
-  </file>
-  <file src="src/Operation/DropWhile.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/Every.php">
-    <InvalidArgument>
-      <code><![CDATA[$predicates]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/Filter.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/MatchOne.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-      <code><![CDATA[$matchers]]></code>
-    </InvalidArgument>
-  </file>
+<files psalm-version="6.16.1@f1f5de594dc76faf8784e02d3dc4716c91c6f6ac">
   <file src="src/Operation/Product.php">
     <InvalidArgument>
       <code><![CDATA[[[]]]]></code>
       <code><![CDATA[static fn (iterable $a, iterable $x): Generator => $f($x)($a)]]></code>
     </InvalidArgument>
-  </file>
-  <file src="src/Operation/Reject.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/Since.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/Split.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/TakeWhile.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/Until.php">
-    <InvalidArgument>
-      <code><![CDATA[$callbacks]]></code>
-    </InvalidArgument>
-  </file>
-  <file src="src/Operation/Zip.php">
-    <MoreSpecificReturnType>
-      <code><![CDATA[Generator<list<TKey|UKey|null>, list<T|U|null>>]]></code>
-    </MoreSpecificReturnType>
   </file>
   <file src="tests/static-analysis/fromCallable.php">
     <PossiblyInvalidArgument>

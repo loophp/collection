@@ -6,6 +6,7 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
+use Stringable;
 
 use const PHP_EOL;
 
@@ -27,7 +28,7 @@ final class Lines extends AbstractOperation
             (new Explode())()([PHP_EOL, "\n", "\r\n"]),
             (new Map())()(
                 /**
-                 * @param list<T> $value
+                 * @param list<scalar|Stringable|null> $value
                  */
                 static fn (array $value): string => implode('', $value)
             )

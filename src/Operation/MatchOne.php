@@ -17,7 +17,7 @@ use loophp\collection\Utils\CallbacksArrayReducer;
 final class MatchOne extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<TKey, bool>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure(iterable<TKey, T>): Generator<TKey, bool>))
      */
     public function __invoke(): Closure
     {

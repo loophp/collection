@@ -19,7 +19,7 @@ final class Associate extends AbstractOperation
      * @template NewTKey
      * @template NewT
      *
-     * @return Closure(callable(mixed, mixed, iterable<mixed, mixed>): mixed): Closure(callable(mixed, mixed, iterable<mixed, mixed>): mixed): Closure(iterable<mixed, mixed>): Generator<mixed, mixed>
+     * @return Closure(callable(mixed, mixed, iterable<mixed, mixed>): mixed): (Closure(callable(mixed, mixed, iterable<mixed, mixed>): mixed): (Closure(iterable<mixed, mixed>): Generator<mixed, mixed>))
      */
     public function __invoke(): Closure
     {

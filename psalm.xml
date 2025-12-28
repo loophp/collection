@@ -3,6 +3,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+    phpVersion="8.1"
     errorBaseline="psalm-baseline.xml"
     findUnusedBaselineEntry="true"
 >
@@ -15,6 +16,14 @@
         </ignoreFiles>
     </projectFiles>
     <issueHandlers>
+        <MissingOverrideAttribute errorLevel="suppress"/>
         <MixedArgument errorLevel="error"/>
+        <PossiblyUnusedMethod errorLevel="suppress"/>
+        <UnusedClass errorLevel="suppress"/>
+        <UnusedParam>
+            <errorLevel type="suppress">
+                <directory name="tests/static-analysis" />
+            </errorLevel>
+        </UnusedParam>
     </issueHandlers>
 </psalm>

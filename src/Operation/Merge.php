@@ -17,7 +17,7 @@ use loophp\iterators\ConcatIterableAggregate;
 final class Merge extends AbstractOperation
 {
     /**
-     * @return Closure(iterable<TKey, T> ...$sources): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(iterable<TKey, T> ...$sources): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

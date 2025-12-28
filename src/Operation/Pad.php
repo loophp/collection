@@ -16,7 +16,7 @@ use Generator;
 final class Pad extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(T): Closure(iterable<TKey, T>): Generator<int|TKey, T>
+     * @return Closure(int): (Closure(T): (Closure(iterable<TKey, T>): Generator<int|TKey, T>))
      */
     public function __invoke(): Closure
     {

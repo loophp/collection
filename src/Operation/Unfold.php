@@ -13,10 +13,9 @@ use Generator;
 final class Unfold extends AbstractOperation
 {
     /**
-     * @template TKey
      * @template T
      *
-     * @return Closure(iterable<TKey, T>): Closure(callable(T...): iterable<array-key, T>): Closure(): Generator<int, iterable<array-key, T>>
+     * @return Closure(iterable<array-key, T>): (Closure(callable(T ...): iterable<array-key, T>): (Closure(): Generator<int, iterable<array-key, T>>))
      */
     public function __invoke(): Closure
     {
