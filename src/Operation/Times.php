@@ -38,7 +38,13 @@ final class Times extends AbstractOperation
                             return;
                         }
 
-                        $callback ??= static fn (int $value): int => $value;
+                        if (null === $callback) {
+                            for ($current = 1; $current <= $number; ++$current) {
+                                yield $current;
+                            }
+
+                            return;
+                        }
 
                         for ($current = 1; $current <= $number; ++$current) {
                             yield $callback($current);

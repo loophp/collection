@@ -231,7 +231,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callable of class loophp\\collection\\Collection constructor expects callable\(mixed \.\.\.\)\: iterable\<int, string\>, Closure\(iterable\)\: Generator\<int, string, mixed, mixed\> given\.$#'
 			identifier: argument.type
-			count: 1
+			count: 4
 			path: src/Collection.php
 
 		-
@@ -255,7 +255,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callable of class loophp\\collection\\Collection constructor expects callable\(mixed \.\.\.\)\: iterable\<string\>, Closure\(iterable\)\: Generator\<mixed, string, mixed, mixed\> given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 1
 			path: src/Collection.php
 
 		-

@@ -537,7 +537,7 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
      */
     public function getIterator(): Traversable
     {
-        yield from $this->innerIterator->getIterator();
+        return $this->innerIterator->getIterator();
     }
 
     public function group(): CollectionInterface

@@ -9,6 +9,7 @@ use Generator;
 use loophp\iterators\IterableIteratorAggregate;
 
 use function array_slice;
+use function count;
 
 /**
  * @immutable
@@ -34,21 +35,12 @@ final class Tails extends AbstractOperation
                     (new IterableIteratorAggregate($iterable))->getIterator()
                 );
 
-                $reduction =
-                    /**
-                     * @param list<T> $stack
-                     *
-                     * @return list<T>
-                     */
-                    static fn (array $stack): array => array_slice($stack, 1);
+                for ($i = 0, $count = count($initial); $i <= $count; ++$i) {
+                    /** @var list<T> $slice */
+                    $slice = array_slice($initial, $i);
 
-                /** @var Closure(iterable<TKey, T>): Generator<int, list<T>> $pipe */
-                $pipe = (new Pipe())()(
-                    (new Reduction())()($reduction)($initial),
-                    (new Normalize())(),
-                );
-
-                yield from $pipe($iterable);
+                    yield $slice;
+                }
             };
     }
 }

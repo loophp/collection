@@ -16,7 +16,7 @@ use Generator;
 final class Unwords extends AbstractOperation
 {
     /**
-     * @return Closure(iterable<TKey, (T|string)>): Generator<TKey, string>
+     * @return Closure(iterable<TKey, (T|string)>): Generator<int, string>
      */
     public function __invoke(): Closure
     {

@@ -416,7 +416,7 @@ abstract class CollectionDecorator implements CollectionInterface
      */
     public function getIterator(): Traversable
     {
-        yield from $this->innerCollection->getIterator();
+        return $this->innerCollection->getIterator();
     }
 
     /**

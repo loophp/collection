@@ -6,8 +6,6 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use loophp\iterators\CachingIteratorAggregate;
-use loophp\iterators\IterableIteratorAggregate;
 
 /**
  * @immutable
@@ -22,26 +20,23 @@ final class Init extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        $buildCachingIterator =
+        return
             /**
-             * @return CachingIteratorAggregate<TKey, T>
+             * @param iterable<TKey, T> $iterable
+             *
+             * @return Generator<TKey, T>
              */
-            static fn (iterable $iterator): CachingIteratorAggregate => new CachingIteratorAggregate((new IterableIteratorAggregate($iterator))->getIterator());
+            static function (iterable $iterable): Generator {
+                /** @var array{0: TKey, 1: T}|null $previous */
+                $previous = null;
 
-        /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $takeWhile */
-        $takeWhile = (new Pipe())()(
-            $buildCachingIterator,
-            (new TakeWhile())()(
-                /**
-                 * @param T $value
-                 * @param TKey $key
-                 * @param iterable<TKey, T> $iterator
-                 */
-                static fn (mixed $value, mixed $key, iterable $iterator): bool => ($iterator instanceof CachingIteratorAggregate) && $iterator->hasNext()
-            )
-        );
+                foreach ($iterable as $key => $value) {
+                    if (null !== $previous) {
+                        yield $previous[0] => $previous[1];
+                    }
 
-        // Point free style.
-        return $takeWhile;
+                    $previous = [$key, $value];
+                }
+            };
     }
 }

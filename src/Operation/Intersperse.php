@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace loophp\collection\Operation;
 
-use ArrayIterator;
 use Closure;
 use Generator;
-use InfiniteIterator;
-use loophp\iterators\ConcatIterableAggregate;
 
 /**
  * @immutable
@@ -44,19 +41,15 @@ final class Intersperse extends AbstractOperation
                          * @return Generator<int|TKey, T>
                          */
                         static function (iterable $iterable) use ($element, $atEvery, $startAt): Generator {
-                            $intersperse = (new ConcatIterableAggregate([
-                                new ArrayIterator(array_fill(0, max(0, $startAt), 1)),
-                                new InfiniteIterator(new ArrayIterator(range(0, $atEvery - 1))),
-                            ]))->getIterator();
+                            $index = 0;
 
                             foreach ($iterable as $key => $value) {
-                                if (0 === $intersperse->current()) {
+                                if ($index >= $startAt && 0 === ($index - $startAt) % $atEvery) {
                                     yield $element;
                                 }
 
                                 yield $key => $value;
-
-                                $intersperse->next();
+                                ++$index;
                             }
                         };
     }

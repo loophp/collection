@@ -27,16 +27,24 @@ final class Every extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<int, bool>
              */
-            static fn (callable ...$predicates): Closure => static function (iterable $iterable) use ($predicates): Generator {
+            static fn (callable ...$predicates): Closure =>
+                /**
+                 * @param iterable<TKey, T> $iterable
+                 *
+                 * @return Generator<int, bool>
+                 */
+                static function (iterable $iterable) use ($predicates): Generator {
                 $predicate = CallbacksArrayReducer::or()($predicates);
+                $index = 0;
 
-                /** @var Generator<int, array{0: TKey, 1: T}> $packed */
-                $packed = (new Pack())()($iterable);
-
-                foreach ($packed as $index => [$key, $value]) {
+                foreach ($iterable as $key => $value) {
                     if (false === $predicate($index, $value, $key, $iterable)) {
-                        return yield $index => false;
+                        yield $index => false;
+
+                        return;
                     }
+
+                    ++$index;
                 }
 
                 yield true;

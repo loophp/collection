@@ -18,6 +18,11 @@ use function in_array;
 final class Compact extends AbstractOperation
 {
     /**
+     * @var array{0: null, 1: array<mixed>, 2: int, 3: bool, 4: string}
+     */
+    public const VALUES = [null, [], 0, false, ''];
+
+    /**
      * @return Closure(array<T>): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
@@ -42,7 +47,7 @@ final class Compact extends AbstractOperation
                 return (new Filter())()(
                     $filterCallback(
                         [] === $values ?
-                            Nullsy::VALUES :
+                            self::VALUES :
                             $values
                     )
                 );

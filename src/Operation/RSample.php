@@ -25,8 +25,10 @@ final class RSample extends AbstractOperation
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
             static function (float $probability): Closure {
+                $max = mt_getrandmax();
+
                 $filter = (new Filter())()(
-                    static fn (): bool => (random_int(0, mt_getrandmax()) / mt_getrandmax()) < $probability
+                    static fn (): bool => (random_int(0, $max) / $max) < $probability
                 );
 
                 // Point free style.

@@ -28,21 +28,6 @@ final class Slice extends AbstractOperation
                 /**
                  * @return Closure(iterable<TKey, T>): Generator<TKey, T>
                  */
-                static function (int $length = -1) use ($offset): Closure {
-                    $skip = (new Limit())()(-1)($offset);
-
-                    if (-1 === $length) {
-                        return $skip;
-                    }
-
-                    /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $pipe */
-                    $pipe = (new Pipe())()(
-                        $skip,
-                        (new Limit())()($length)(0)
-                    );
-
-                    // Point free style.
-                    return $pipe;
-                };
+                static fn (int $length = -1): Closure => (new Limit())()($length)($offset);
     }
 }
