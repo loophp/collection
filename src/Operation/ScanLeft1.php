@@ -6,7 +6,6 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use loophp\iterators\IterableIteratorAggregate;
 
 /**
  * @immutable
@@ -36,23 +35,22 @@ final class ScanLeft1 extends AbstractOperation
                  * @return Generator<TKey|int, T|V>
                  */
                 static function (iterable $iterable) use ($callback): Generator {
-                    $iteratorAggregate = new IterableIteratorAggregate($iterable);
+                    /** @var array{0: T|V}|null $carry */
+                    $carry = null;
 
-                    $iteratorInitial = $iteratorAggregate->getIterator();
+                    foreach ($iterable as $key => $value) {
+                        if (null === $carry) {
+                            $carry = [$value];
 
-                    if (false === $iteratorInitial->valid()) {
-                        return;
+                            yield $value;
+
+                            continue;
+                        }
+
+                        $carry = [$callback($carry[0], $value, $key, $iterable)];
+
+                        yield $key => $carry[0];
                     }
-
-                    $initial = $iteratorInitial->current();
-
-                    /** @var Closure(iterable<TKey, T>): Generator<TKey|int, T|V> $pipe */
-                    $pipe = (new Pipe())()(
-                        (new Tail())(),
-                        (new Reduction())()($callback)($initial),
-                    );
-
-                    yield from $pipe($iteratorAggregate);
                 };
     }
 }
