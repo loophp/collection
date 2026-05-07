@@ -10,6 +10,5 @@
 /.phpunit.cache/
 /test.php
 /node_modules/
-/benchmarks/
 /.vscode/
 /.phpunit.result.cache
