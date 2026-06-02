@@ -6,51 +6,57 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use loophp\iterators\IterableIteratorAggregate;
+use loophp\collection\Utils\StrictSet;
 
 /**
  * @immutable
+ *
+ * @template TKey
+ * @template T
+ * @template UKey
+ * @template U
  */
 final class Equals extends AbstractOperation
 {
     /**
-     * @return Closure(iterable<mixed, mixed>): (Closure(iterable<mixed, mixed>): Generator<int, bool>)
+     * @return Closure(iterable<UKey, U>): (Closure(iterable<TKey, T>): Generator<int, bool>)
      */
     public function __invoke(): Closure
     {
         return
             /**
-             * @param iterable<mixed, mixed> $other
+             * @param iterable<UKey, U> $other
              *
-             * @return Closure(iterable<mixed, mixed>): Generator<int, bool>
+             * @return Closure(iterable<TKey, T>): Generator<int, bool>
              */
             static fn (iterable $other): Closure =>
                 /**
-                 * @param iterable<mixed, mixed> $iterable
+                 * @param iterable<TKey, T> $iterable
                  *
                  * @return Generator<int, bool>
                  */
                 static function (iterable $iterable) use ($other): Generator {
-                    $otherAggregate = new IterableIteratorAggregate($other);
-                    $iteratorAggregate = new IterableIteratorAggregate($iterable);
+                    $otherSet = new StrictSet();
+                    $otherCount = 0;
 
-                    $iterator = $iteratorAggregate->getIterator();
-                    $other = $otherAggregate->getIterator();
-
-                    while ($other->valid() && $iterator->valid()) {
-                        $iterator->next();
-                        $other->next();
+                    foreach ($other as $value) {
+                        $otherSet->add($value);
+                        ++$otherCount;
                     }
 
-                    if ($other->valid() !== $iterator->valid()) {
-                        yield false;
+                    $count = 0;
 
-                        return;
+                    foreach ($iterable as $value) {
+                        ++$count;
+
+                        if ($count > $otherCount || !$otherSet->has($value)) {
+                            yield false;
+
+                            return;
+                        }
                     }
 
-                    $containsCallback = static fn (int $index, mixed $current): bool => true === (new Contains())()([$current])($otherAggregate)->current();
-
-                    yield from (new Every())()($containsCallback)($iteratorAggregate);
+                    yield $count === $otherCount;
                 };
     }
 }

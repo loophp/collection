@@ -85,6 +85,77 @@ $scenarios = [
         $c->all();
         $c->count();
     },
+    'distinct_duplicate' => static function (): void {
+        $data = array_merge(range(1, 500), range(250, 750));
+        Collection::fromIterable($data)->distinct()->all();
+        Collection::fromIterable($data)->duplicate()->all();
+    },
+    'diff_intersect' => static function (): void {
+        $data = range(1, 3_000);
+        $other = range(1_500, 2_000);
+        Collection::fromIterable($data)->diff(...$other)->all();
+        Collection::fromIterable($data)->intersect(...$other)->all();
+    },
+    'frequency' => static function (): void {
+        $data = array_map(static fn (int $i): int => $i % 400, range(1, 3_000));
+        Collection::fromIterable($data)->frequency()->all(false);
+    },
+    'entropy' => static function (): void {
+        $data = array_map(static fn (int $i): int => $i % 20, range(1, 120));
+        Collection::fromIterable($data)->entropy()->all();
+    },
+    'column' => static function (): void {
+        $rows = [];
+        for ($i = 0; $i < 1_000; ++$i) {
+            $rows[] = ['id' => $i, 'a' => $i * 2, 'b' => $i * 3, 'c' => $i * 4, 'd' => $i * 5];
+        }
+        Collection::fromIterable($rows)->column('c')->all();
+    },
+    'get' => static function (): void {
+        $data = range(1, 10_000);
+        $c = Collection::fromIterable($data);
+        for ($i = 0; $i < 20; ++$i) {
+            $c->get(9_999);
+        }
+    },
+    'foldLeft1_foldRight' => static function (): void {
+        $data = range(1, 10_000);
+        $c = Collection::fromIterable($data);
+        $c->foldLeft1(static fn (int $carry, int $v): int => $carry + $v);
+        $c->foldRight(static fn (int $carry, int $v): int => $carry + $v, 0);
+    },
+    'equals' => static function (): void {
+        $a = range(1, 1_000);
+        $b = array_reverse($a);
+        Collection::fromIterable($a)->equals($b);
+    },
+    'pluck' => static function (): void {
+        $items = [];
+        for ($i = 0; $i < 5_000; ++$i) {
+            $items[] = new class($i) {
+                /** @var array{bar: int} */
+                public array $foo;
+
+                public function __construct(int $i)
+                {
+                    $this->foo = ['bar' => $i];
+                }
+            };
+        }
+        Collection::fromIterable($items)->pluck('foo.bar')->all();
+    },
+    'window' => static function (): void {
+        $data = range(1, 10_000);
+        Collection::fromIterable($data)->window(10)->all();
+    },
+    'groupBy' => static function (): void {
+        $data = range(1, 20_000);
+        Collection::fromIterable($data)->groupBy(static fn (int $v): int => $v % 50)->all(false);
+    },
+    'inits' => static function (): void {
+        $data = range(1, 400);
+        Collection::fromIterable($data)->inits()->all();
+    },
 ];
 
 if ('list' === $scenario) {

@@ -45,22 +45,24 @@ final class Scale extends AbstractOperation
                             static function (float $base = 0.0) use ($lowerBound, $upperBound, $wantedLowerBound, $wantedUpperBound): Closure {
                                 $wantedLowerBound = (0.0 === $wantedLowerBound) ? (0.0 === $base ? 0.0 : 1.0) : $wantedLowerBound;
                                 $wantedUpperBound = (1.0 === $wantedUpperBound) ? (0.0 === $base ? 1.0 : $base) : $wantedUpperBound;
+                                $range = $upperBound - $lowerBound;
+                                $wantedRange = $wantedUpperBound - $wantedLowerBound;
+                                $logRange = 0.0 === $base ? 1.0 : log($range, $base);
 
                                 $mapper = (new Map())()(
-                                    static function (float|int $v) use ($lowerBound, $upperBound, $wantedLowerBound, $wantedUpperBound, $base): float {
+                                    static function (float|int $v) use ($lowerBound, $range, $wantedLowerBound, $wantedRange, $base, $logRange): float {
                                         $mx = 0.0 === $base ?
-                                            ((float) $v - $lowerBound) / ($upperBound - $lowerBound) :
-                                            log((float) $v - $lowerBound, $base) / log($upperBound - $lowerBound, $base);
+                                            ((float) $v - $lowerBound) / $range :
+                                            log((float) $v - $lowerBound, $base) / $logRange;
 
                                         $mx = $mx === -INF ? 0.0 : $mx;
 
-                                        return $wantedLowerBound + $mx * ($wantedUpperBound - $wantedLowerBound);
+                                        return $wantedLowerBound + $mx * $wantedRange;
                                     }
                                 );
 
                                 $filter = (new Filter())()(
-                                    static fn (float|int $item): bool => $item > $lowerBound,
-                                    static fn (float|int $item): bool => $item <= $upperBound
+                                    static fn (float|int $item): bool => $item >= $lowerBound && $item <= $upperBound
                                 );
 
                                 /** @var Closure(iterable<TKey, (float|int)>):(Generator<TKey, float|int>) $pipe */

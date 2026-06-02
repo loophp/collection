@@ -7,6 +7,11 @@ namespace loophp\collection\Operation;
 use Closure;
 use Generator;
 
+use function array_key_exists;
+use function is_array;
+use function is_int;
+use function is_string;
+
 /**
  * @immutable
  *
@@ -24,24 +29,36 @@ final class Column extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<int, mixed>
              */
-            static function (mixed $column): Closure {
-                $filterCallbackBuilder =
-                    /**
-                     * @param T $value
-                     * @param TKey $key
-                     */
-                    static fn (mixed $value, mixed $key): bool => $key === $column;
+            static fn (mixed $column): Closure =>
+                /**
+                 * @param iterable<TKey, T> $iterable
+                 *
+                 * @return Generator<int, mixed>
+                 */
+                static function (iterable $iterable) use ($column): Generator {
+                    $isArrayKey = is_int($column) || is_string($column);
 
-                /** @var Closure(iterable<TKey, T>): Generator<int, mixed> $pipe */
-                $pipe = (new Pipe())()(
-                    (new Transpose())(),
-                    (new Filter())()($filterCallbackBuilder),
-                    (new Head())(),
-                    (new Flatten())()(1)
-                );
+                    foreach ($iterable as $row) {
+                        if (is_array($row)) {
+                            if ($isArrayKey && array_key_exists($column, $row)) {
+                                yield $row[$column];
+                            }
 
-                // Point free style.
-                return $pipe;
-            };
+                            continue;
+                        }
+
+                        if (!is_iterable($row)) {
+                            continue;
+                        }
+
+                        foreach ($row as $key => $value) {
+                            if ($key === $column) {
+                                yield $value;
+
+                                break;
+                            }
+                        }
+                    }
+                };
     }
 }

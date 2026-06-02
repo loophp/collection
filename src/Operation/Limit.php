@@ -35,6 +35,6 @@ final class Limit extends AbstractOperation
                      *
                      * @return Generator<TKey, T>
                      */
-                    static fn (iterable $iterable): Generator => yield from new LimitIterableAggregate($iterable, $offset, $count);
+                    static fn (iterable $iterable): Generator => (new LimitIterableAggregate($iterable, $offset, $count))->getIterator();
     }
 }

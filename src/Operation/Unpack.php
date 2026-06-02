@@ -25,6 +25,6 @@ final class Unpack extends AbstractOperation
            /**
             * @param iterable<array-key, array{0: TKey, 1: T}> $iterable
             */
-           static fn (iterable $iterable): Generator => yield from new UnpackIterableAggregate($iterable);
+           static fn (iterable $iterable): Generator => (new UnpackIterableAggregate($iterable))->getIterator();
     }
 }

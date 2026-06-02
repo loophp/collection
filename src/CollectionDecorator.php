@@ -176,11 +176,9 @@ abstract class CollectionDecorator implements CollectionInterface
         return $this->innerCollection->contains(...$values);
     }
 
-    public function countIn(int &$counter): CollectionInterface
+    public function countIn(int &$counter): static
     {
-        $this->innerCollection->countIn($counter);
-
-        return $this;
+        return new static($this->innerCollection->countIn($counter));
     }
 
     public function current(int $index = 0, $default = null): mixed
@@ -746,7 +744,7 @@ abstract class CollectionDecorator implements CollectionInterface
         float $wantedUpperBound = 1.0,
         float $base = 0.0
     ): static {
-        return new static($this->innerCollection->scale($lowerBound, $upperBound, $wantedLowerBound, $wantedUpperBound));
+        return new static($this->innerCollection->scale($lowerBound, $upperBound, $wantedLowerBound, $wantedUpperBound, $base));
     }
 
     /**

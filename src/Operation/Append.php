@@ -35,6 +35,6 @@ final class Append extends AbstractOperation
                  *
                  * @return Generator<int|TKey, T|U>
                  */
-                static fn (iterable $iterable): Generator => yield from new ConcatIterableAggregate([$iterable, $items]);
+                static fn (iterable $iterable): Generator => (new ConcatIterableAggregate([$iterable, $items]))->getIterator();
     }
 }

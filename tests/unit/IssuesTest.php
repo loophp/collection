@@ -36,6 +36,54 @@ final class IssuesTest extends TestCase
         self::assertEquals([160, 150, 1, 2, 3, 1600, 1500], $input->all());
     }
 
+    public function testDecoratorCountIn(): void
+    {
+        $counter = 0;
+
+        $result = CustomCollection::fromIterable(['a', 'b', 'c'])
+            ->countIn($counter)
+            ->all();
+
+        self::assertSame(['a', 'b', 'c'], $result);
+        self::assertSame(3, $counter);
+    }
+
+    public function testDecoratorScaleForwardsBase(): void
+    {
+        $expected = Collection::fromIterable([0, 2, 4, 6, 8, 10])
+            ->scale(0, 10, 5, 15, 3)
+            ->all();
+
+        $actual = CustomCollection::fromIterable([0, 2, 4, 6, 8, 10])
+            ->scale(0, 10, 5, 15, 3)
+            ->all();
+
+        self::assertSame($expected, $actual);
+    }
+
+    public function testDistinctAndDuplicateCanBeIteratedMultipleTimes(): void
+    {
+        $distinct = Collection::fromIterable([1, 2, 2, 3])->distinct();
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinct->all(false));
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinct->all(false));
+
+        $distinctCustom = Collection::fromIterable([1, 2, 2, 3])->distinct(
+            static fn (int $left) => static fn (int $right): bool => $left === $right
+        );
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinctCustom->all(false));
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinctCustom->all(false));
+
+        $duplicate = Collection::fromIterable([1, 2, 2, 3])->duplicate();
+        self::assertSame([2 => 2], $duplicate->all(false));
+        self::assertSame([2 => 2], $duplicate->all(false));
+
+        $duplicateCustom = Collection::fromIterable([1, 2, 2, 3])->duplicate(
+            static fn (int $left) => static fn (int $right): bool => $left === $right
+        );
+        self::assertSame([2 => 2], $duplicateCustom->all(false));
+        self::assertSame([2 => 2], $duplicateCustom->all(false));
+    }
+
     public function testIssue264()
     {
         $subject = Collection::fromCallable(static function () {
@@ -91,6 +139,15 @@ final class IssuesTest extends TestCase
         $collection = Collection::fromIterable($input)->map(static fn (object $item): int => $item->id);
 
         self::assertEquals([160, 150, 1, 2, 3, 1600, 1500], $collection->all());
+    }
+
+    public function testScaleFiltersOutOfBoundsValues(): void
+    {
+        $result = Collection::fromIterable([-5, 0, 5, 10, 15])
+            ->scale(0, 10)
+            ->all(false);
+
+        self::assertSame([1 => 0.0, 2 => 0.5, 3 => 1.0], $result);
     }
 
     private static function createValueObject(int $id, int $weight): object

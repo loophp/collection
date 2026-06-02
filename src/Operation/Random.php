@@ -36,9 +36,6 @@ final class Random extends AbstractOperation
                      *
                      * @return Generator<TKey, T>
                      */
-                    static function (iterable $iterable) use ($seed, $size): Generator {
-                        // Point free style.
-                        yield from new LimitIterableAggregate(new RandomIterableAggregate($iterable, $seed), 0, $size);
-                    };
+                    static fn (iterable $iterable): Generator => (new LimitIterableAggregate(new RandomIterableAggregate($iterable, $seed), 0, $size))->getIterator();
     }
 }

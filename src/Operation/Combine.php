@@ -35,7 +35,7 @@ final class Combine extends AbstractOperation
                     /**
                      * @param iterable<TKey, T> $iterable
                      */
-                    static fn (iterable $iterable): Generator => yield from new MultipleIterableAggregate([$keys, $iterable], MultipleIterator::MIT_NEED_ANY);
+                    static fn (iterable $iterable): Generator => (new MultipleIterableAggregate([$keys, $iterable], MultipleIterator::MIT_NEED_ANY))->getIterator();
 
                 /** @var Closure(iterable<TKey, T>): Generator<null|U, null|T> $pipe */
                 $pipe = (new Pipe())()(

@@ -27,10 +27,16 @@ final class CallbacksArrayReducer
              * @return Closure(mixed ...): bool
              */
             static function (array $callbacks): Closure {
-                if (1 === count($callbacks)) {
-                    $callback = reset($callbacks);
+                $count = count($callbacks);
 
-                    return static fn (mixed ...$parameters): bool => (bool) $callback(...$parameters);
+                if (0 === $count) {
+                    return static fn (): bool => false;
+                }
+
+                if (1 === $count) {
+                    foreach ($callbacks as $callback) {
+                        return static fn (mixed ...$parameters): bool => (bool) $callback(...$parameters);
+                    }
                 }
 
                 return static function (mixed ...$parameters) use ($callbacks): bool {

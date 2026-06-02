@@ -32,6 +32,6 @@ final class Strict extends AbstractOperation
                 /**
                  * @return Generator<TKey, T>
                  */
-                static fn (iterable $iterator): Generator => yield from new TypedIterableAggregate((new IterableIteratorAggregate($iterator))->getIterator(), $callback);
+                static fn (iterable $iterator): Generator => (new TypedIterableAggregate((new IterableIteratorAggregate($iterator))->getIterator(), $callback))->getIterator();
     }
 }

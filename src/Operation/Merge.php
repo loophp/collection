@@ -31,6 +31,6 @@ final class Merge extends AbstractOperation
                  *
                  * @return Generator<TKey, T>
                  */
-                static fn (iterable $iterable): Generator => yield from new ConcatIterableAggregate([$iterable, ...array_values($sources)]);
+                static fn (iterable $iterable): Generator => (new ConcatIterableAggregate([$iterable, ...array_values($sources)]))->getIterator();
     }
 }

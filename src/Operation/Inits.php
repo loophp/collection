@@ -20,26 +20,23 @@ final class Inits extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        /** @var Closure(iterable<TKey, T>): Generator<int, list<array{0: TKey, 1: T}>> $inits */
-        $inits = (new Pipe())()(
-            (new Pack())(),
-            (new ScanLeft())()(
-                /**
-                 * @param list<array{0: TKey, 1: T}> $carry
-                 * @param array{0: TKey, 1: T} $value
-                 *
-                 * @return list<array{0: TKey, 1: T}>
-                 */
-                static function (array $carry, array $value): array {
-                    $carry[] = $value;
+        return
+            /**
+             * @param iterable<TKey, T> $iterable
+             *
+             * @return Generator<int, list<array{0: TKey, 1: T}>>
+             */
+            static function (iterable $iterable): Generator {
+                /** @var list<array{0: TKey, 1: T}> $acc */
+                $acc = [];
 
-                    return $carry;
+                yield $acc;
+
+                foreach ($iterable as $key => $value) {
+                    $acc[] = [$key, $value];
+
+                    yield $acc;
                 }
-            )([]),
-            (new Normalize())()
-        );
-
-        // Point free style.
-        return $inits;
+            };
     }
 }

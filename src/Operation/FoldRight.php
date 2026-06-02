@@ -37,8 +37,8 @@ final class FoldRight extends AbstractOperation
                 static function (mixed $initial = null) use ($callback): Closure {
                     /** @var Closure(iterable<TKey, T>): Generator<int, V> $pipe */
                     $pipe = (new Pipe())()(
-                        (new ScanRight())()($callback)($initial),
-                        (new Head())()
+                        (new Reverse())(),
+                        (new FoldLeft())()($callback)($initial)
                     );
 
                     // Point free style.

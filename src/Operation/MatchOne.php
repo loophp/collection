@@ -8,6 +8,8 @@ use Closure;
 use Generator;
 use loophp\collection\Utils\CallbacksArrayReducer;
 
+use function count;
+
 /**
  * @immutable
  *
@@ -34,8 +36,12 @@ final class MatchOne extends AbstractOperation
                  * @return Closure(iterable<TKey, T>): Generator<TKey, bool>
                  */
                 static function (callable ...$callbacks) use ($matchers): Closure {
-                    $callback = CallbacksArrayReducer::or()($callbacks);
-                    $matcher = CallbacksArrayReducer::or()($matchers);
+                    $callback = 1 === count($callbacks) ?
+                        $callbacks[0] :
+                        CallbacksArrayReducer::or()($callbacks);
+                    $matcher = 1 === count($matchers) ?
+                        $matchers[0] :
+                        CallbacksArrayReducer::or()($matchers);
 
                     /** @var Closure(iterable<TKey, T>): Generator<TKey, bool> $pipe */
                     $pipe = (new Pipe())()(

@@ -35,6 +35,6 @@ final class Prepend extends AbstractOperation
                  *
                  * @return Generator<int|TKey, T|U>
                  */
-                static fn (iterable $iterable): Generator => yield from new ConcatIterableAggregate([$items, $iterable]);
+                static fn (iterable $iterable): Generator => (new ConcatIterableAggregate([$items, $iterable]))->getIterator();
     }
 }

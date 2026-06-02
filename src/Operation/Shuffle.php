@@ -31,6 +31,6 @@ final class Shuffle extends AbstractOperation
                  *
                  * @return Generator<TKey, T>
                  */
-                static fn (iterable $iterable): Generator => yield from new RandomIterableAggregate($iterable, $seed);
+                static fn (iterable $iterable): Generator => (new RandomIterableAggregate($iterable, $seed))->getIterator();
     }
 }
