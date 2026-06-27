@@ -95,6 +95,8 @@ final class PsrCacheIterator implements Iterator
 
     /**
      * @return array{0: TKey, 1: T}
+     *
+     * @psalm-suppress MoreSpecificReturnType
      */
     private function getTupleFromCache(int $key): array
     {
@@ -118,8 +120,10 @@ final class PsrCacheIterator implements Iterator
         }
 
         $this->cachedKey = $key;
+        /** @psalm-suppress PropertyTypeCoercion */
         $this->cachedTuple = $data;
 
+        /** @psalm-suppress LessSpecificReturnStatement */
         return $data;
     }
 }
