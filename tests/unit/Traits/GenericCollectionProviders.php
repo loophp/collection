@@ -705,6 +705,110 @@ trait GenericCollectionProviders
         ];
     }
 
+    public static function dedupeOperationProvider()
+    {
+        $operation = 'dedupe';
+
+        // Empty collection
+        yield [
+            $operation,
+            [],
+            [],
+            [],
+        ];
+
+        // Leading and consecutive nulls
+        yield [
+            $operation,
+            [],
+            [null, null, 1, null, null, 2],
+            [0 => null, 2 => 1, 3 => null, 5 => 2],
+        ];
+
+        // Consecutive vs non-consecutive duplicates (with objects)
+        $stdclass = new stdClass();
+        yield [
+            $operation,
+            [],
+            [1, 1, 2, 2, 1, 3, 3, $stdclass, $stdclass],
+            [0 => 1, 2 => 2, 4 => 1, 5 => 3, 7 => $stdclass],
+        ];
+
+        // Preserving string keys
+        yield [
+            $operation,
+            [],
+            ['foo' => 'f', 'bar' => 'f', 'baz' => 'b', 'qux' => 'f'],
+            ['foo' => 'f', 'baz' => 'b', 'qux' => 'f'],
+        ];
+
+        // Strict comparison (===)
+        yield [
+            $operation,
+            [],
+            [1, '1', 1, 0, false, null, ''],
+            [0 => 1, 1 => '1', 2 => 1, 3 => 0, 4 => false, 5 => null, 6 => ''],
+        ];
+
+        $cat = static fn (string $name) => new class($name) {
+            public function __construct(private string $name) {}
+
+            public function name(): string
+            {
+                return $this->name;
+            }
+        };
+
+        $cats = [
+            $cat1 = $cat('izumi'),
+            $cat2 = $cat('izumi'),
+            $cat3 = $cat('nakano'),
+            $cat4 = $cat('izumi'),
+            $cat5 = $cat('booba'),
+            $cat5,
+        ];
+
+        // Default strict identity on objects
+        yield [
+            $operation,
+            [],
+            $cats,
+            [0 => $cat1, 1 => $cat2, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+
+        // Custom comparator callback
+        yield [
+            $operation,
+            [
+                static fn (object $left) => static fn (object $right): bool => $left->name() === $right->name(),
+            ],
+            $cats,
+            [0 => $cat1, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+
+        // Custom accessor callback
+        yield [
+            $operation,
+            [
+                null,
+                static fn (object $item): string => $item->name(),
+            ],
+            $cats,
+            [0 => $cat1, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+
+        // Custom comparator + accessor callbacks
+        yield [
+            $operation,
+            [
+                static fn (string $left) => static fn (string $right): bool => $left === $right,
+                static fn (object $item): string => $item->name(),
+            ],
+            $cats,
+            [0 => $cat1, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+    }
+
     public static function diffOperationProvider()
     {
         $operation = 'diff';

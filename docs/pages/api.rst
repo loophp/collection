@@ -535,6 +535,32 @@ Signature: ``Collection::cycle(): Collection;``
     $collection = Collection::fromIterable(['a', 'b', 'c', 'd'])
         ->cycle();
 
+dedupe
+~~~~~~
+
+Remove consecutive duplicated values from a collection, preserving keys.
+
+Unlike `distinct`, only adjacent duplicate values are removed. Because it only
+keeps track of the previously emitted value, it runs in O(1) memory and works
+lazily on infinite collections.
+
+The operation has 2 optional parameters that allow you to customize precisely
+how values are accessed and compared to each other.
+
+The first parameter is the comparator. This is a curried function which takes
+first the previous value, then the current value and then returns a boolean.
+
+The second parameter is the accessor. This binary function takes the value and
+the key of the current iterated value and then returns the value to compare.
+This is useful when you want to compare objects.
+
+Interface: `Dedupeable`_
+
+Signature: ``Collection::dedupe(?callable $comparatorCallback = null, ?callable $accessorCallback = null): Collection;``
+
+.. literalinclude:: code/operations/dedupe.php
+  :language: php
+
 diff
 ~~~~
 
@@ -2549,6 +2575,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _CountInAble: https://github.com/loophp/collection/blob/master/src/Contract/Operation/CountInAble.php
 .. _Currentable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Currentable.php
 .. _Cycleable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Cycleable.php
+.. _Dedupeable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Dedupeable.php
 .. _Diffable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Diffable.php
 .. _Diffkeysable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Diffkeysable.php
 .. _Dispersionable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Dispersionable.php

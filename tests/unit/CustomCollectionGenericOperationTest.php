@@ -34,6 +34,7 @@ final class CustomCollectionGenericOperationTest extends TestCase
      * @dataProvider combineOperationProvider
      * @dataProvider compactOperationProvider
      * @dataProvider cycleOperationProvider
+     * @dataProvider dedupeOperationProvider
      * @dataProvider diffOperationProvider
      * @dataProvider diffKeysOperationProvider
      * @dataProvider distinctOperationProvider

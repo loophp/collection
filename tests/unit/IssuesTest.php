@@ -82,6 +82,13 @@ final class IssuesTest extends TestCase
         );
         self::assertSame([2 => 2], $duplicateCustom->all(false));
         self::assertSame([2 => 2], $duplicateCustom->all(false));
+
+        $dedupe = Collection::fromIterable([1, 1, 2, 2, 1])->dedupe();
+        self::assertSame([0 => 1, 2 => 2, 4 => 1], $dedupe->all(false));
+        self::assertSame([0 => 1, 2 => 2, 4 => 1], $dedupe->all(false));
+
+        $infinite = Collection::fromIterable([1, 1, 2, 2])->cycle()->dedupe()->limit(6);
+        self::assertSame([1, 2, 1, 2, 1, 2], $infinite->all());
     }
 
     public function testIssue264()

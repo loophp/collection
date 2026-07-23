@@ -191,6 +191,11 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->cycle());
     }
 
+    public function dedupe(?callable $comparatorCallback = null, ?callable $accessorCallback = null): static
+    {
+        return new static($this->innerCollection->dedupe($comparatorCallback, $accessorCallback));
+    }
+
     public function diff(mixed ...$values): static
     {
         return new static($this->innerCollection->diff(...$values));

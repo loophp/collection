@@ -231,6 +231,11 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self([...$this->pipe, (new Operation\Cycle())()], $this->source);
     }
 
+    public function dedupe(?callable $comparatorCallback = null, ?callable $accessorCallback = null): CollectionInterface
+    {
+        return new self([...$this->pipe, (new Operation\Dedupe())()($comparatorCallback)($accessorCallback)], $this->source);
+    }
+
     public function diff(mixed ...$values): CollectionInterface
     {
         return new self([...$this->pipe, (new Operation\Diff())()($values)], $this->source);

@@ -32,6 +32,7 @@ use Traversable;
  * @template-extends Operation\CountInAble<TKey, T>
  * @template-extends Operation\Currentable<TKey, T>
  * @template-extends Operation\Cycleable<TKey, T>
+ * @template-extends Operation\Dedupeable<TKey, T>
  * @template-extends Operation\Diffable<TKey, T>
  * @template-extends Operation\Diffkeysable<TKey, T>
  * @template-extends Operation\Dispersionable<TKey, T>
@@ -153,6 +154,7 @@ interface Collection extends
     Operation\CountInAble,
     Operation\Currentable,
     Operation\Cycleable,
+    Operation\Dedupeable,
     Operation\Diffable,
     Operation\Diffkeysable,
     Operation\Dispersionable,
