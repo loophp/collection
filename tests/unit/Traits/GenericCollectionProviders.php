@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace tests\loophp\collection\Traits;
 
+use ArrayIterator;
 use ArrayObject;
 use Closure;
 use Doctrine\Common\Collections\Criteria;
@@ -2451,6 +2452,92 @@ trait GenericCollectionProviders
             [0, 1, 3],
             range('A', 'E'),
             [0 => 'A', 1 => 'B', 3 => 'D'],
+        ];
+    }
+
+    public static function interleaveOperationProvider()
+    {
+        $operation = 'interleave';
+
+        // No extra iterables
+        yield [
+            $operation,
+            [],
+            ['a' => 1, 'b' => 2],
+            ['a' => 1, 'b' => 2],
+        ];
+
+        // Empty base collection with non-empty iterables
+        yield [
+            $operation,
+            [
+                ['a' => 1, 'b' => 2],
+                ['c' => 3],
+            ],
+            [],
+            ['a' => 1, 'c' => 3, 'b' => 2],
+        ];
+
+        // All empty
+        yield [
+            $operation,
+            [[], []],
+            [],
+            [],
+        ];
+
+        // Equal lengths preserving keys (with duplicate int keys via Generator)
+        $expectedEqual = static function (): Generator {
+            yield 0 => 1;
+
+            yield 0 => 'a';
+
+            yield 1 => 2;
+
+            yield 1 => 'b';
+
+            yield 2 => 3;
+
+            yield 2 => 'c';
+        };
+
+        yield [
+            $operation,
+            [
+                ['a', 'b', 'c'],
+            ],
+            [1, 2, 3],
+            $expectedEqual(),
+        ];
+
+        // String keys preserved across multiple iterables of unequal length (including empty)
+        yield [
+            $operation,
+            [
+                ['x' => 10],
+                [],
+                ['y' => 20, 'z' => 30],
+            ],
+            ['a' => 1, 'b' => 2, 'c' => 3],
+            ['a' => 1, 'x' => 10, 'y' => 20, 'b' => 2, 'z' => 30, 'c' => 3],
+        ];
+
+        // Interleaving Collection, ArrayIterator, and Generator sources
+        $gen = static function (): Generator {
+            yield 'g1' => 'G1';
+
+            yield 'g2' => 'G2';
+        };
+
+        yield [
+            $operation,
+            [
+                Collection::fromIterable(['c1' => 'C1', 'c2' => 'C2']),
+                new ArrayIterator(['i1' => 'I1']),
+                $gen(),
+            ],
+            ['b1' => 'B1'],
+            ['b1' => 'B1', 'c1' => 'C1', 'i1' => 'I1', 'g1' => 'G1', 'c2' => 'C2', 'g2' => 'G2'],
         ];
     }
 

@@ -66,6 +66,7 @@ use Traversable;
  * @template-extends Operation\Implodeable<TKey, T>
  * @template-extends Operation\Initable<TKey, T>
  * @template-extends Operation\Initsable<TKey, T>
+ * @template-extends Operation\Interleaveable<TKey, T>
  * @template-extends Operation\Intersectable<TKey, T>
  * @template-extends Operation\Intersectkeysable<TKey, T>
  * @template-extends Operation\Intersperseable<TKey, T>
@@ -189,6 +190,7 @@ interface Collection extends
     Operation\Implodeable,
     Operation\Initable,
     Operation\Initsable,
+    Operation\Interleaveable,
     Operation\Intersectable,
     Operation\Intersectkeysable,
     Operation\Intersperseable,

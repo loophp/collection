@@ -621,6 +621,11 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self([...$this->pipe, (new Operation\Inits())()], $this->source);
     }
 
+    public function interleave(iterable ...$iterables): CollectionInterface
+    {
+        return new self([...$this->pipe, (new Operation\Interleave())()(...$iterables)], $this->source);
+    }
+
     public function intersect(mixed ...$values): CollectionInterface
     {
         return new self([...$this->pipe, (new Operation\Intersect())()($values)], $this->source);

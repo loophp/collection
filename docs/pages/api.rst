@@ -1245,6 +1245,26 @@ Signature: ``Collection::inits(): Collection;``
 .. literalinclude:: code/operations/inits.php
   :language: php
 
+interleave
+~~~~~~~~~~
+
+Interleave a collection with one or more iterables in round-robin order,
+preserving keys.
+
+When iterables have different lengths, remaining elements from the longer
+iterables continue to be yielded in round-robin order until all iterables are
+exhausted.
+
+Because elements are pulled one at a time from each iterable, `interleave` works
+lazily on infinite collections.
+
+Interface: `Interleaveable`_
+
+Signature: ``Collection::interleave(iterable ...$iterables): Collection;``
+
+.. literalinclude:: code/operations/interleave.php
+  :language: php
+
 intersect
 ~~~~~~~~~
 
@@ -2610,6 +2630,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _Implodeable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Implodeable.php
 .. _Initable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Initable.php
 .. _Initsable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Initsable.php
+.. _Interleaveable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Interleaveable.php
 .. _Intersectable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Intersectable.php
 .. _Intersectkeysable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Intersectkeysable.php
 .. _Intersperseable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Intersperseable.php

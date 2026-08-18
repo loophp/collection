@@ -54,6 +54,7 @@ final class CustomCollectionGenericOperationTest extends TestCase
      * @dataProvider ifThenElseOperationProvider
      * @dataProvider initOperationProvider
      * @dataProvider initsOperationProvider
+     * @dataProvider interleaveOperationProvider
      * @dataProvider intersectOperationProvider
      * @dataProvider intersectKeysOperationProvider
      * @dataProvider intersperseOperationProvider

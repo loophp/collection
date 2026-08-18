@@ -473,6 +473,19 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->inits());
     }
 
+    /**
+     * @template UKey
+     * @template U
+     *
+     * @param iterable<UKey, U> ...$iterables
+     *
+     * @return static<TKey|UKey, T|U>
+     */
+    public function interleave(iterable ...$iterables): static
+    {
+        return new static($this->innerCollection->interleave(...$iterables));
+    }
+
     public function intersect(mixed ...$values): static
     {
         return new static($this->innerCollection->intersect(...$values));

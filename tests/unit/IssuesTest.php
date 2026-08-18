@@ -9,6 +9,8 @@ use loophp\PhpUnitIterableAssertions\Traits\IterableAssertions;
 use PHPUnit\Framework\TestCase;
 use tests\loophp\collection\Traits\GenericCollectionProviders;
 
+use const INF;
+
 /**
  * @internal
  *
@@ -89,6 +91,15 @@ final class IssuesTest extends TestCase
 
         $infinite = Collection::fromIterable([1, 1, 2, 2])->cycle()->dedupe()->limit(6);
         self::assertSame([1, 2, 1, 2, 1, 2], $infinite->all());
+
+        $interleaved = Collection::fromIterable(['a' => 1, 'b' => 2])->interleave(['c' => 3, 'd' => 4]);
+        self::assertSame(['a' => 1, 'c' => 3, 'b' => 2, 'd' => 4], $interleaved->all(false));
+        self::assertSame(['a' => 1, 'c' => 3, 'b' => 2, 'd' => 4], $interleaved->all(false));
+
+        $infiniteInterleave = Collection::range(0, INF, 2)
+            ->interleave(Collection::range(1, INF, 2))
+            ->limit(6);
+        self::assertSame([0.0, 1.0, 2.0, 3.0, 4.0, 5.0], $infiniteInterleave->all());
     }
 
     public function testIssue264()
