@@ -737,6 +737,18 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->reject(...$callbacks));
     }
 
+    /**
+     * @template U
+     *
+     * @param U $value
+     *
+     * @return static<int, U>
+     */
+    public static function repeat(mixed $value, int $times = -1): static
+    {
+        return new static(Collection::repeat($value, $times));
+    }
+
     public function reverse(): static
     {
         return new static($this->innerCollection->reverse());

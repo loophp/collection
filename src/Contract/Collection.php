@@ -225,6 +225,7 @@ interface Collection extends
     Operation\Reduceable,
     Operation\Reductionable,
     Operation\Rejectable,
+    Operation\Repeatable,
     Operation\Reverseable,
     Operation\RSampleable,
     Operation\Sameable,

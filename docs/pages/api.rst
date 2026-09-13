@@ -130,6 +130,19 @@ Signature: ``Collection::range(float $start = 0.0, float $end = INF, float $step
 
     $even = Collection::range(0, 20, 2); // [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
 
+repeat
+~~~~~~
+
+Create a collection by repeating a value a given number of times, or
+indefinitely when ``$times`` is ``-1``.
+
+Interface: `Repeatable`_
+
+Signature: ``Collection::repeat(mixed $value, int $times = -1): Collection;``
+
+.. literalinclude:: code/operations/repeat.php
+  :language: php
+
 times
 ~~~~~
 
@@ -2664,6 +2677,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _Reduceable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Reduceable.php
 .. _Reductionable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Reductionable.php
 .. _Rejectable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Rejectable.php
+.. _Repeatable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Repeatable.php
 .. _Reverseable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Reverseable.php
 .. _RSampleable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/RSampleable.php
 .. _Sameable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sameable.php

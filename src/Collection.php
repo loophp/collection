@@ -871,6 +871,21 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self([...$this->pipe, (new Operation\Reject())()(...$callbacks)], $this->source);
     }
 
+    /**
+     * @template U
+     *
+     * @param U $value
+     *
+     * @return self<int, U>
+     */
+    public static function repeat(mixed $value, int $times = -1): CollectionInterface
+    {
+        /** @var self<int, U> $collection */
+        $collection = new self([], (new Operation\Repeat())()($value)($times));
+
+        return $collection;
+    }
+
     public function reverse(): CollectionInterface
     {
         return new self([...$this->pipe, (new Operation\Reverse())()], $this->source);

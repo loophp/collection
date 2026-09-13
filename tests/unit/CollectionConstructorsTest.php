@@ -271,6 +271,49 @@ final class CollectionConstructorsTest extends TestCase
         );
     }
 
+    public function testRepeatConstructor(): void
+    {
+        $this::assertIdenticalIterable(
+            ['a', 'a', 'a'],
+            Collection::repeat('a', 3)
+        );
+
+        $this::assertIdenticalIterable(
+            ['a', 'a', 'a', 'a', 'a'],
+            Collection::repeat('a')->limit(5)
+        );
+
+        $this::assertIdenticalIterable(
+            ['a', 'a', 'a', 'a'],
+            Collection::repeat('a', -1)->limit(4)
+        );
+
+        $this::assertIdenticalIterable(
+            [],
+            Collection::repeat('a', 0)
+        );
+
+        $this::assertIdenticalIterable(
+            [],
+            Collection::repeat('a', -5)
+        );
+
+        $this::assertIdenticalIterable(
+            [null, null, null],
+            Collection::repeat(null, 3)
+        );
+
+        $obj = (object) ['id' => 1];
+        $this::assertIdenticalIterable(
+            [$obj, $obj],
+            Collection::repeat($obj, 2)
+        );
+
+        $reiterable = Collection::repeat('x', 3);
+        self::assertSame(['x', 'x', 'x'], $reiterable->all());
+        self::assertSame(['x', 'x', 'x'], $reiterable->all());
+    }
+
     public function testTimesConstructor(): void
     {
         $a = [[1, 2, 3, 4, 5], [1, 2, 3, 4, 5]];
