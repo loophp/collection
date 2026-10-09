@@ -2119,6 +2119,23 @@ Signature: ``Collection::slice(int $offset, ?int $length = -1): Collection;``
     $collection = Collection::fromIterable(range('a', 'z'))
         ->slice(5, 3); // [5 => 'f', 6 => 'g', 7 => 'h']
 
+sliding
+~~~~~~~
+
+Yield fixed-size sliding windows of ``$size`` elements, advancing by ``$step``
+elements between consecutive windows.
+
+Unlike `window`, only complete windows of exact length ``$size`` are yielded
+(no partial leading or trailing windows). It runs lazily in O(``$size``) memory
+and supports infinite collections.
+
+Interface: `Slidingable`_
+
+Signature: ``Collection::sliding(int $size, int $step = 1): Collection;``
+
+.. literalinclude:: code/operations/sliding.php
+  :language: php
+
 sort
 ~~~~
 
@@ -2689,6 +2706,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _Shuffleable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Shuffleable.php
 .. _Sinceable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sinceable.php
 .. _Sliceable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sliceable.php
+.. _Slidingable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Slidingable.php
 .. _Sortable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sortable.php
 .. _Spanable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Spanable.php
 .. _Splitable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Splitable.php

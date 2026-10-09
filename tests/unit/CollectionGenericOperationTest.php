@@ -89,6 +89,7 @@ final class CollectionGenericOperationTest extends TestCase
      * @dataProvider shuffleOperationProvider
      * @dataProvider sinceOperationProvider
      * @dataProvider sliceOperationProvider
+     * @dataProvider slidingOperationProvider
      * @dataProvider sortOperationProvider
      * @dataProvider splitOperationProvider
      * @dataProvider squashOperationProvider

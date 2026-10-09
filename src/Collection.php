@@ -963,6 +963,11 @@ final class Collection implements CollectionInterface, JsonSerializable, Countab
         return new self([...$this->pipe, (new Operation\Slice())()($offset)($length)], $this->source);
     }
 
+    public function sliding(int $size, int $step = 1): CollectionInterface
+    {
+        return new self([...$this->pipe, (new Operation\Sliding())()($size)($step)], $this->source);
+    }
+
     public function sort(int $type = OperationInterface\Sortable::BY_VALUES, callable|Closure|null $callback = null): CollectionInterface
     {
         return new self([...$this->pipe, (new Operation\Sort())()($type)($callback)], $this->source);

@@ -4198,6 +4198,103 @@ trait GenericCollectionProviders
         ];
     }
 
+    public static function slidingOperationProvider()
+    {
+        $operation = 'sliding';
+
+        // Default step = 1
+        yield [
+            $operation,
+            [3],
+            range(1, 5),
+            [[1, 2, 3], [2, 3, 4], [3, 4, 5]],
+        ];
+
+        // Step < size (overlapping)
+        yield [
+            $operation,
+            [3, 2],
+            range(1, 5),
+            [[1, 2, 3], [3, 4, 5]],
+        ];
+
+        // Step === size (non-overlapping, drops trailing incomplete window)
+        yield [
+            $operation,
+            [2, 2],
+            range(1, 5),
+            [[1, 2], [3, 4]],
+        ];
+
+        // Step > size (skips elements between windows)
+        yield [
+            $operation,
+            [2, 3],
+            range(1, 6),
+            [[1, 2], [4, 5]],
+        ];
+
+        // Size === 1 with step 1 and step 2
+        yield [
+            $operation,
+            [1],
+            ['a' => 'A', 'b' => 'B', 'c' => 'C'],
+            [['A'], ['B'], ['C']],
+        ];
+
+        yield [
+            $operation,
+            [1, 2],
+            range('a', 'e'),
+            [['a'], ['c'], ['e']],
+        ];
+
+        // Input shorter than size
+        yield [
+            $operation,
+            [4],
+            [1, 2, 3],
+            [],
+        ];
+
+        // Empty input
+        yield [
+            $operation,
+            [2],
+            [],
+            [],
+        ];
+
+        // Non-positive size or step
+        yield [
+            $operation,
+            [0],
+            range(1, 3),
+            [],
+        ];
+
+        yield [
+            $operation,
+            [-2],
+            range(1, 3),
+            [],
+        ];
+
+        yield [
+            $operation,
+            [2, 0],
+            range(1, 3),
+            [],
+        ];
+
+        yield [
+            $operation,
+            [2, -1],
+            range(1, 3),
+            [],
+        ];
+    }
+
     public static function sortOperationProvider()
     {
         $operation = 'sort';

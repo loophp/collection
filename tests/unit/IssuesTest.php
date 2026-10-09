@@ -100,6 +100,15 @@ final class IssuesTest extends TestCase
             ->interleave(Collection::range(1, INF, 2))
             ->limit(6);
         self::assertSame([0.0, 1.0, 2.0, 3.0, 4.0, 5.0], $infiniteInterleave->all());
+
+        $sliding = Collection::fromIterable([1, 2, 3, 4])->sliding(2);
+        self::assertSame([[1, 2], [2, 3], [3, 4]], $sliding->all());
+        self::assertSame([[1, 2], [2, 3], [3, 4]], $sliding->all());
+
+        $infiniteSliding = Collection::range(1, INF)
+            ->sliding(3, 2)
+            ->limit(3);
+        self::assertSame([[1.0, 2.0, 3.0], [3.0, 4.0, 5.0], [5.0, 6.0, 7.0]], $infiniteSliding->all());
     }
 
     public function testIssue264()

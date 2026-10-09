@@ -846,6 +846,14 @@ abstract class CollectionDecorator implements CollectionInterface
         return new static($this->innerCollection->slice($offset, $length));
     }
 
+    /**
+     * @return static<int, non-empty-list<T>>
+     */
+    public function sliding(int $size, int $step = 1): static
+    {
+        return new static($this->innerCollection->sliding($size, $step));
+    }
+
     public function sort(int $type = Operation\Sortable::BY_VALUES, callable|Closure|null $callback = null): static
     {
         return new static($this->innerCollection->sort($type, $callback));

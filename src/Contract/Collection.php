@@ -110,6 +110,7 @@ use Traversable;
  * @template-extends Operation\Shuffleable<TKey, T>
  * @template-extends Operation\Sinceable<TKey, T>
  * @template-extends Operation\Sliceable<TKey, T>
+ * @template-extends Operation\Slidingable<TKey, T>
  * @template-extends Operation\Sortable<TKey, T>
  * @template-extends Operation\Spanable<TKey, T>
  * @template-extends Operation\Splitable<TKey, T>
@@ -237,6 +238,7 @@ interface Collection extends
     Operation\Shuffleable,
     Operation\Sinceable,
     Operation\Sliceable,
+    Operation\Slidingable,
     Operation\Sortable,
     Operation\Spanable,
     Operation\Splitable,
