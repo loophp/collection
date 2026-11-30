@@ -42,7 +42,7 @@ jobs:
                   fetch-depth: 2
 
             - name: Install just
-              uses: extractions/setup-just@v3
+              uses: extractions/setup-just@v4
 
             - name: Install PHP
               uses: shivammathur/setup-php@v2
