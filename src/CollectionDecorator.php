@@ -62,13 +62,13 @@ abstract class CollectionDecorator implements CollectionInterface
      * @template U
      *
      * @param callable(TKey, T, iterable<TKey, T>): UKey $callbackForKeys
-     * @param callable(T, TKey, iterable<TKey, T>): U $callbackForValues
+     * @param callable(T, TKey, iterable<TKey, T>): U    $callbackForValues
      *
      * @return static<UKey, U>
      */
     public function associate(
         ?callable $callbackForKeys = null,
-        ?callable $callbackForValues = null
+        ?callable $callbackForValues = null,
     ): static {
         return new static($this->innerCollection->associate($callbackForKeys, $callbackForValues));
     }
@@ -354,7 +354,7 @@ abstract class CollectionDecorator implements CollectionInterface
      * @template U
      *
      * @param callable(mixed ...$parameters): iterable<UKey, U> $callable
-     * @param iterable<int, mixed> $parameters
+     * @param iterable<int, mixed>                              $parameters
      *
      * @return static<UKey, U>
      */
@@ -723,7 +723,7 @@ abstract class CollectionDecorator implements CollectionInterface
      * @template V
      *
      * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
-     * @param V $initial
+     * @param V                                          $initial
      *
      * @return static<TKey|int, V>
      */
@@ -772,7 +772,7 @@ abstract class CollectionDecorator implements CollectionInterface
         float $upperBound,
         float $wantedLowerBound = 0.0,
         float $wantedUpperBound = 1.0,
-        float $base = 0.0
+        float $base = 0.0,
     ): static {
         return new static($this->innerCollection->scale($lowerBound, $upperBound, $wantedLowerBound, $wantedUpperBound, $base));
     }
@@ -781,7 +781,7 @@ abstract class CollectionDecorator implements CollectionInterface
      * @template V
      *
      * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
-     * @param V $initial
+     * @param V                                          $initial
      *
      * @return static<TKey|int, V>
      */
@@ -808,7 +808,7 @@ abstract class CollectionDecorator implements CollectionInterface
      * @template V
      *
      * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
-     * @param V $initial
+     * @param V                                          $initial
      *
      * @return static<TKey|int, V>
      */
@@ -913,7 +913,7 @@ abstract class CollectionDecorator implements CollectionInterface
     /**
      * @template U
      *
-     * @param null|callable(int): U $callback
+     * @param callable(int): U|null $callback
      *
      * @return static<int, U>
      */
@@ -939,7 +939,7 @@ abstract class CollectionDecorator implements CollectionInterface
      * @template U
      *
      * @param callable(U...): iterable<array-key, U> $callback
-     * @param iterable<array-key, U> $parameters
+     * @param iterable<array-key, U>                 $parameters
      *
      * @return static<int, iterable<array-key, U>>
      */

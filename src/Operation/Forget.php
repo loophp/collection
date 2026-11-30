@@ -32,7 +32,7 @@ final class Forget extends AbstractOperation
 
                 return (new Filter())()(
                     /**
-                     * @param T $value
+                     * @param T    $value
                      * @param TKey $key
                      */
                     static fn (mixed $value, mixed $key): bool => !$set->has($key)

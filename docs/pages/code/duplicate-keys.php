@@ -36,7 +36,7 @@ $normalized = $frequency
  * key values, like in the example below.
  */
 $collection = Collection::fromIterable(range(1, 10))
-    ->filter(static fn ($value): bool => $value % 3 === 0);
+    ->filter(static fn ($value): bool => 0 === $value % 3);
 
 $filtered = $collection->all(false); // [2 => 3, 5 => 6, 8 => 9]
 $filteredNormalized = $collection->all(); // [0 => 3, 1 => 6, 2 => 9]
@@ -46,7 +46,7 @@ foreach ($frequency as $k => $v) {
     var_dump("({$k}, {$v})");
 }
 
-/**
+/*
  * "(5, a)"
  * "(4, b)"
  * "(3, c)"

@@ -158,7 +158,7 @@ final class CollectionSpecificOperationTest extends TestCase
 
         $coalesce = new Coalesce();
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($coalesce->__invoke()($input)))
         );
@@ -172,7 +172,7 @@ final class CollectionSpecificOperationTest extends TestCase
 
         $input = ['', null, 'foo', false, ...range('a', 'e')];
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($coalesce->__invoke()($input)))
         );
@@ -196,7 +196,7 @@ final class CollectionSpecificOperationTest extends TestCase
             new CachingIteratorAggregate($current->__invoke()(0)(null)($input))
         );
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($current->__invoke()(0)(null)($input)))
         );
@@ -236,7 +236,7 @@ final class CollectionSpecificOperationTest extends TestCase
         $count = 0;
         $input = range('a', 'e');
 
-        $callback = static function (string $name, $key, $value) use (&$count) {
+        $callback = static function (string $name, $key, $value) use (&$count): void {
             ++$count;
         };
 
@@ -252,7 +252,7 @@ final class CollectionSpecificOperationTest extends TestCase
 
         $count = 0;
 
-        $callback = static function (string $name, $key, $value) use (&$count) {
+        $callback = static function (string $name, $key, $value) use (&$count): void {
             ++$count;
         };
 
@@ -265,7 +265,7 @@ final class CollectionSpecificOperationTest extends TestCase
 
         self::assertSame(0, $count);
 
-        $callback = static function (string $name, $key, $value) use (&$count) {
+        $callback = static function (string $name, $key, $value) use (&$count): void {
             ++$count;
         };
 
@@ -309,12 +309,12 @@ final class CollectionSpecificOperationTest extends TestCase
         $limit = new Limit();
         $input = range('a', 'e');
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($limit()(1)(0)($input)))
         );
 
-        self::assertEquals(
+        self::assertSame(
             2,
             iterator_count(new CachingIteratorAggregate($limit()(2)(0)($input)))
         );
@@ -324,7 +324,7 @@ final class CollectionSpecificOperationTest extends TestCase
             new CachingIteratorAggregate($limit()(1)(2)($input))
         );
 
-        self::assertEquals(
+        self::assertSame(
             2,
             iterator_count(new CachingIteratorAggregate($limit()(2)(2)($input)))
         );
@@ -440,7 +440,7 @@ final class CollectionSpecificOperationTest extends TestCase
         );
     }
 
-    public function testSortInvalidSortType()
+    public function testSortInvalidSortType(): void
     {
         $this->expectException(Exception::class);
 
@@ -483,7 +483,7 @@ final class CollectionSpecificOperationTest extends TestCase
 
         $callbacks = [
             static fn (int $x): bool => 4 > $x,
-            static fn (int $x): bool => $x % 2 === 0,
+            static fn (int $x): bool => 0 === $x % 2,
         ];
         $subject = Collection::fromIterable($input)->span(...$callbacks);
         self::assertCount(2, $subject);

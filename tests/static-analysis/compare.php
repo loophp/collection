@@ -19,25 +19,25 @@ $compareNullableString = static fn (?string $left, ?string $right): ?string => $
 
 // These are valid and should work, however Psalm restricts the values that the callable
 // is allowed to accept to the list of values contained in the collection
-/** @psalm-suppress ArgumentTypeCoercion */
+/* @psalm-suppress ArgumentTypeCoercion */
 compare_takeIntOrNull(Collection::fromIterable([1, 2, 3, -2, 4])->compare($compareInt));
-/** @psalm-suppress ArgumentTypeCoercion */
+/* @psalm-suppress ArgumentTypeCoercion */
 compare_takeStringOrNull(Collection::fromIterable(['f' => 'foo', 'b' => 'bar'])->compare($compareString));
-/** @psalm-suppress ArgumentTypeCoercion,InvalidArgument */
+/* @psalm-suppress ArgumentTypeCoercion,InvalidArgument */
 compare_takeIntOrNull(Collection::fromIterable([1, 2, null, -2, 4])->compare($compareNullableInt));
-/** @psalm-suppress ArgumentTypeCoercion,InvalidArgument */
+/* @psalm-suppress ArgumentTypeCoercion,InvalidArgument */
 compare_takeStringOrNull(Collection::fromIterable(['f' => 'foo', 'b' => null])->compare($compareNullableString));
 
 // VALID failures
 
 // `compare` can return NULL
-/** @psalm-suppress ArgumentTypeCoercion,PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress ArgumentTypeCoercion,PossiblyNullArgument @phpstan-ignore-next-line */
 compare_takeInt(Collection::fromIterable([1, 2, 3, -2, 4])->compare($compareInt));
-/** @psalm-suppress ArgumentTypeCoercion,PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress ArgumentTypeCoercion,PossiblyNullArgument @phpstan-ignore-next-line */
 compare_takeString(Collection::fromIterable(['f' => 'foo', 'b' => 'bar'])->compare($compareString));
 
 // usage of callback with different types for `carry` and `value`
-/** @psalm-suppress ArgumentTypeCoercion,InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress ArgumentTypeCoercion,InvalidArgument @phpstan-ignore-next-line */
 compare_takeIntOrNull(Collection::fromIterable([1, 2, 3, -2, 4])->compare($compareNullableInt));
-/** @psalm-suppress ArgumentTypeCoercion,InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress ArgumentTypeCoercion,InvalidArgument @phpstan-ignore-next-line */
 compare_takeStringOrNull(Collection::fromIterable(['f' => 'foo', 'b' => 'bar'])->compare($compareNullableString));

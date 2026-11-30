@@ -11,7 +11,6 @@ use Iterator;
 use IteratorAggregate;
 use loophp\iterators\IterableIteratorAggregate;
 
-use function array_values;
 use function is_array;
 
 /**
@@ -35,45 +34,44 @@ final class Interleave extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey|UKey, T|U>
              */
-            static fn (iterable ...$iterables): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey|UKey, T|U>
-                 *
-                 * @psalm-suppress InvalidReturnType
-                 */
-                static function (iterable $iterable) use ($iterables): Generator {
-                    if ([] === $iterables) {
-                        yield from $iterable;
+            static fn (iterable ...$iterables): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey|UKey, T|U>
+ *
+ * @psalm-suppress InvalidReturnType
+ */ => static function (iterable $iterable) use ($iterables): Generator {
+    if ([] === $iterables) {
+        yield from $iterable;
 
-                        return;
-                    }
+        return;
+    }
 
-                    /** @var array<int, Iterator<TKey|UKey, T|U>> $iterators */
-                    $iterators = [];
+    /** @var array<int, Iterator<TKey|UKey, T|U>> $iterators */
+    $iterators = [];
 
-                    foreach ([$iterable, ...array_values($iterables)] as $source) {
-                        $iterator = self::toIterator($source);
+    foreach ([$iterable, ...array_values($iterables)] as $source) {
+        $iterator = self::toIterator($source);
 
-                        if ($iterator->valid()) {
-                            $iterators[] = $iterator;
-                        }
-                    }
+        if ($iterator->valid()) {
+            $iterators[] = $iterator;
+        }
+    }
 
-                    while ([] !== $iterators) {
-                        foreach ($iterators as $idx => $iterator) {
-                            /** @psalm-suppress InvalidReturnStatement */
-                            yield $iterator->key() => $iterator->current();
+    while ([] !== $iterators) {
+        foreach ($iterators as $idx => $iterator) {
+            /* @psalm-suppress InvalidReturnStatement */
+            yield $iterator->key() => $iterator->current();
 
-                            $iterator->next();
+            $iterator->next();
 
-                            if (!$iterator->valid()) {
-                                unset($iterators[$idx]);
-                            }
-                        }
-                    }
-                };
+            if (!$iterator->valid()) {
+                unset($iterators[$idx]);
+            }
+        }
+    }
+};
     }
 
     /**
@@ -104,6 +102,6 @@ final class Interleave extends AbstractOperation
             return $source;
         }
 
-        return (new IterableIteratorAggregate($source))->getIterator();
+        return new IterableIteratorAggregate($source)->getIterator();
     }
 }

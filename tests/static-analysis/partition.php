@@ -31,7 +31,7 @@ $integers = static function (int $i = 0): Generator {
     }
 };
 
-$intValueCallback = static fn (int $value): bool => $value % 2 === 0;
+$intValueCallback = static fn (int $value): bool => 0 === $value % 2;
 $stringValueCallback = static fn (string $value): bool => 'bar' === $value;
 
 partition_checkListCollectionInt(Collection::fromIterable($integers())->partition($intValueCallback));

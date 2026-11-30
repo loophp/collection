@@ -27,6 +27,6 @@ final class Normalize extends AbstractOperation
              *
              * @return Generator<int, T>
              */
-            static fn (iterable $iterable): Generator => (new NormalizeIterableAggregate($iterable))->getIterator();
+            static fn (iterable $iterable): Generator => new NormalizeIterableAggregate($iterable)->getIterator();
     }
 }

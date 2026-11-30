@@ -29,12 +29,11 @@ final class Append extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<int|TKey, T|U>
              */
-            static fn (array $items): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<int|TKey, T|U>
-                 */
-                static fn (iterable $iterable): Generator => (new ConcatIterableAggregate([$iterable, $items]))->getIterator();
+            static fn (array $items): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int|TKey, T|U>
+ */ => static fn (iterable $iterable): Generator => new ConcatIterableAggregate([$iterable, $items])->getIterator();
     }
 }

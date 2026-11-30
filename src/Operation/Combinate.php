@@ -23,38 +23,37 @@ final class Combinate extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        return static fn (?int $length = null): Closure =>
-            /**
-             * @param iterable<TKey, T> $iterable
-             *
-             * @return Generator<int, array<int, T>>
-             */
-            static function (iterable $iterable) use ($length): Generator {
-                /** @var list<T> $dataset */
-                $dataset = [];
+        return static fn (?int $length = null): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, array<int, T>>
+ */ => static function (iterable $iterable) use ($length): Generator {
+    /** @var list<T> $dataset */
+    $dataset = [];
 
-                foreach ($iterable as $value) {
-                    $dataset[] = $value;
-                }
+    foreach ($iterable as $value) {
+        $dataset[] = $value;
+    }
 
-                if (null !== $length && 0 < $length) {
-                    yield from self::getCombinations($dataset, $length);
+    if (null !== $length && 0 < $length) {
+        yield from self::getCombinations($dataset, $length);
 
-                    return;
-                }
+        return;
+    }
 
-                $collectionSize = count($dataset);
+    $collectionSize = count($dataset);
 
-                if (0 === $length) {
-                    yield from self::getCombinations($dataset, $collectionSize);
+    if (0 === $length) {
+        yield from self::getCombinations($dataset, $collectionSize);
 
-                    return;
-                }
+        return;
+    }
 
-                for ($i = 1; $i <= $collectionSize; ++$i) {
-                    yield from self::getCombinations($dataset, $i);
-                }
-            };
+    for ($i = 1; $i <= $collectionSize; ++$i) {
+        yield from self::getCombinations($dataset, $i);
+    }
+};
     }
 
     /**

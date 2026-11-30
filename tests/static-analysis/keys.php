@@ -22,7 +22,7 @@ keys_checkIntList(Collection::fromIterable([1, 2, 3])->keys());
 keys_checkStringList(Collection::fromIterable(['foo' => 'f', 'bar' => 'f'])->keys());
 
 // VALID failure -> mixed keys
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 keys_checkIntList(Collection::fromIterable([1, 2, 'foo' => 4])->keys());
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 keys_checkStringList(Collection::fromIterable([1, 2, 'foo' => 4])->keys());

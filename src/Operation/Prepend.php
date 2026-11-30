@@ -29,12 +29,11 @@ final class Prepend extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): iterable<int|TKey, T|U>
              */
-            static fn (array $items): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<int|TKey, T|U>
-                 */
-                static fn (iterable $iterable): Generator => (new ConcatIterableAggregate([$items, $iterable]))->getIterator();
+            static fn (array $items): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int|TKey, T|U>
+ */ => static fn (iterable $iterable): Generator => new ConcatIterableAggregate([$items, $iterable])->getIterator();
     }
 }

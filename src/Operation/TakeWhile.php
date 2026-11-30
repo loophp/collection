@@ -27,22 +27,21 @@ final class TakeWhile extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (callable ...$callbacks): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static function (iterable $iterable) use ($callbacks): Generator {
-                    $callback = CallbacksArrayReducer::or()($callbacks);
+            static fn (callable ...$callbacks): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static function (iterable $iterable) use ($callbacks): Generator {
+    $callback = CallbacksArrayReducer::or()($callbacks);
 
-                    foreach ($iterable as $key => $current) {
-                        if (false === $callback($current, $key, $iterable)) {
-                            break;
-                        }
+    foreach ($iterable as $key => $current) {
+        if (false === $callback($current, $key, $iterable)) {
+            break;
+        }
 
-                        yield $key => $current;
-                    }
-                };
+        yield $key => $current;
+    }
+};
     }
 }

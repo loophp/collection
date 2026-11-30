@@ -38,13 +38,12 @@ final class Reduce extends AbstractOperation
                      *
                      * @return Closure(iterable<TKey, T>): Generator<int, V>
                      */
-                    static fn (mixed $initial): Closure =>
-                        /**
-                         * @param iterable<TKey, T> $iterable
-                         *
-                         * @return Generator<int, V>
-                         */
-                        static fn (iterable $iterable): Generator => (new ReduceIterableAggregate($iterable, $closure, $initial))->getIterator();
+                    static fn (mixed $initial): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, V>
+ */ => static fn (iterable $iterable): Generator => new ReduceIterableAggregate($iterable, $closure, $initial)->getIterator();
             };
     }
 }

@@ -28,21 +28,19 @@ final class FoldRight extends AbstractOperation
              *
              * @return Closure(V): Closure(iterable<TKey, T>): Generator<int, V>
              */
-            static fn (callable $callback): Closure =>
-                /**
-                 * @param V $initial
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<int, V>
-                 */
-                static function (mixed $initial = null) use ($callback): Closure {
-                    /** @var Closure(iterable<TKey, T>): Generator<int, V> $pipe */
-                    $pipe = (new Pipe())()(
-                        (new Reverse())(),
-                        (new FoldLeft())()($callback)($initial)
-                    );
+            static fn (callable $callback): Closure
+/**
+ * @param V $initial
+ *
+ * @return Closure(iterable<TKey, T>): Generator<int, V>
+ */ => static function (mixed $initial = null) use ($callback): Closure {
+    /** @var Closure(iterable<TKey, T>): Generator<int, V> $pipe */
+    return (new Pipe())()(
+        (new Reverse())(),
+        (new FoldLeft())()($callback)($initial)
+    );
 
-                    // Point free style.
-                    return $pipe;
-                };
+    // Point free style.
+};
     }
 }

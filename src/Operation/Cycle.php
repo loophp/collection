@@ -27,6 +27,6 @@ final class Cycle extends AbstractOperation
              *
              * @return iterable<TKey, T>
              */
-            static fn (iterable $iterable): iterable => (new InfiniteIteratorAggregate((new IterableIteratorAggregate($iterable))->getIterator()))->getIterator();
+            static fn (iterable $iterable): iterable => new InfiniteIteratorAggregate(new IterableIteratorAggregate($iterable)->getIterator())->getIterator();
     }
 }

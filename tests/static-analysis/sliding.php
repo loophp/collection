@@ -24,7 +24,7 @@ sliding_checkListString(Collection::fromIterable(['a' => 'A', 'b' => 'B', 'c' =>
 
 // VALID failures
 
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 sliding_checkListInt(Collection::fromIterable(range('a', 'e'))->sliding(2));
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 sliding_checkListString(Collection::fromIterable([1, 2, 3])->sliding(2));

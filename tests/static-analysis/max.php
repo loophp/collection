@@ -7,7 +7,7 @@ include __DIR__ . '/../../vendor/autoload.php';
 use loophp\collection\Collection;
 
 /**
- * @param null|mixed $_
+ * @param mixed|null $_
  */
 function max_takeNull($_): void {}
 function max_takeInt(int $int): void {}
@@ -29,14 +29,14 @@ max_takeStringOrNull(Collection::fromIterable(['f' => 'foo', 'b' => null])->max(
 
 // VALID failures - `max` can return NULL
 
-/** @psalm-suppress NullArgument */
+/* @psalm-suppress NullArgument */
 max_takeInt(Collection::empty()->max());
 
-/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 max_takeInt(Collection::fromIterable([1, 2, 3, -2, 4])->max());
 
-/** @psalm-suppress NullArgument */
+/* @psalm-suppress NullArgument */
 max_takeString(Collection::empty()->max());
 
-/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 max_takeString(Collection::fromIterable(['f' => 'foo', 'b' => 'bar'])->max());

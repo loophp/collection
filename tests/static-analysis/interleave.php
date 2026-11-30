@@ -32,5 +32,5 @@ interleave_checkMixedMap(Collection::fromIterable(['a' => 1, 'b' => 2])->interle
 
 // VALID failures
 
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 interleave_checkIntList(Collection::fromIterable(range(1, 3))->interleave(range('a', 'c')));

@@ -23,14 +23,14 @@ final class Flip extends AbstractOperation
         return (new Associate())()(
             /**
              * @param TKey $key
-             * @param T $value
+             * @param T    $value
              *
              * @return T
              */
             static fn (mixed $key, mixed $value): mixed => $value
         )(
             /**
-             * @param T $value
+             * @param T    $value
              * @param TKey $key
              *
              * @return TKey

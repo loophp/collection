@@ -8,11 +8,8 @@ use function count;
 use function is_bool;
 use function is_float;
 use function is_int;
-use function is_nan;
 use function is_object;
 use function is_string;
-use function pack;
-use function spl_object_id;
 
 /**
  * Insertion-order preserving O(1) strict (===) frequency counter supporting all PHP types.

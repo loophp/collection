@@ -27,12 +27,11 @@ final class Cache extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (CacheItemPoolInterface $cache): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static fn (iterable $iterable): Generator => yield from new PsrCacheIterator((new IterableIteratorAggregate($iterable))->getIterator(), $cache);
+            static fn (CacheItemPoolInterface $cache): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static fn (iterable $iterable): Generator => yield from new PsrCacheIterator(new IterableIteratorAggregate($iterable)->getIterator(), $cache);
     }
 }

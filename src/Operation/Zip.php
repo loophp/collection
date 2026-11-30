@@ -31,16 +31,15 @@ final class Zip extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<list<TKey|UKey|null>, list<T|U|null>>
              */
-            static fn (iterable ...$iterables): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<list<TKey|UKey|null>, list<T|U|null>>
-                 */
-                static function (iterable $iterable) use ($iterables): Generator {
-                    foreach (new MultipleIterableAggregate([$iterable, ...array_values($iterables)], MultipleIterator::MIT_NEED_ANY) as $key => $value) {
-                        yield array_values($key) => array_values($value);
-                    }
-                };
+            static fn (iterable ...$iterables): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<list<TKey|UKey|null>, list<T|U|null>>
+ */ => static function (iterable $iterable) use ($iterables): Generator {
+    foreach (new MultipleIterableAggregate([$iterable, ...array_values($iterables)], MultipleIterator::MIT_NEED_ANY) as $key => $value) {
+        yield array_values($key) => array_values($value);
+    }
+};
     }
 }

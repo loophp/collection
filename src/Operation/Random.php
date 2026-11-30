@@ -26,16 +26,14 @@ final class Random extends AbstractOperation
             /**
              * @return Closure(int): Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (int $seed): Closure =>
-                /**
-                 * @return Closure(iterable<TKey, T>): Generator<TKey, T>
-                 */
-                static fn (int $size): Closure =>
-                    /**
-                     * @param iterable<TKey, T> $iterable
-                     *
-                     * @return Generator<TKey, T>
-                     */
-                    static fn (iterable $iterable): Generator => (new LimitIterableAggregate(new RandomIterableAggregate($iterable, $seed), 0, $size))->getIterator();
+            static fn (int $seed): Closure
+/**
+ * @return Closure(iterable<TKey, T>): Generator<TKey, T>
+ */ => static fn (int $size): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static fn (iterable $iterable): Generator => new LimitIterableAggregate(new RandomIterableAggregate($iterable, $seed), 0, $size)->getIterator();
     }
 }

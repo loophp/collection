@@ -684,28 +684,6 @@ trait GenericCollectionProviders
         ];
     }
 
-    public static function diffKeysOperationProvider()
-    {
-        $operation = 'diffKeys';
-        $input = array_combine(range('a', 'e'), range(1, 5));
-
-        $parameters = ['b', 'd'];
-
-        yield [
-            $operation,
-            $parameters,
-            $input,
-            ['a' => 1, 'c' => 3, 'e' => 5],
-        ];
-
-        yield [
-            $operation,
-            [],
-            $input,
-            $input,
-        ];
-    }
-
     public static function dedupeOperationProvider()
     {
         $operation = 'dedupe';
@@ -728,6 +706,7 @@ trait GenericCollectionProviders
 
         // Consecutive vs non-consecutive duplicates (with objects)
         $stdclass = new stdClass();
+
         yield [
             $operation,
             [],
@@ -807,6 +786,28 @@ trait GenericCollectionProviders
             ],
             $cats,
             [0 => $cat1, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+    }
+
+    public static function diffKeysOperationProvider()
+    {
+        $operation = 'diffKeys';
+        $input = array_combine(range('a', 'e'), range(1, 5));
+
+        $parameters = ['b', 'd'];
+
+        yield [
+            $operation,
+            $parameters,
+            $input,
+            ['a' => 1, 'c' => 3, 'e' => 5],
+        ];
+
+        yield [
+            $operation,
+            [],
+            $input,
+            $input,
         ];
     }
 
@@ -1557,7 +1558,7 @@ trait GenericCollectionProviders
         yield [
             $operation,
             [
-                static fn (int $value, int $key): bool => $value % 2 === 0 && 4 < $key,
+                static fn (int $value, int $key): bool => 0 === $value % 2 && 4 < $key,
             ],
             $input,
             [6 => 6, 8 => 8, 10 => 10],
@@ -1608,7 +1609,7 @@ trait GenericCollectionProviders
         yield [
             $operation,
             [
-                null, static fn ($value): bool => $value % 2 === 0,
+                null, static fn ($value): bool => 0 === $value % 2,
             ],
             [1, 3, 5],
             null,
@@ -1617,7 +1618,7 @@ trait GenericCollectionProviders
         yield [
             $operation,
             [
-                -1, static fn ($value): bool => $value % 2 === 0,
+                -1, static fn ($value): bool => 0 === $value % 2,
             ],
             [1, 3, 5],
             -1,
@@ -1627,7 +1628,7 @@ trait GenericCollectionProviders
             $operation,
             [
                 null,
-                static fn ($value): bool => $value % 2 !== 0,
+                static fn ($value): bool => 0 !== $value % 2,
             ],
             [1, 3, 5],
             1,
@@ -2428,33 +2429,6 @@ trait GenericCollectionProviders
         ];
     }
 
-    public static function intersectKeysOperationProvider()
-    {
-        $operation = 'intersectKeys';
-        $input = array_combine(range('a', 'e'), range(1, 5));
-
-        yield [
-            $operation,
-            ['b', 'd'],
-            $input,
-            ['b' => 2, 'd' => 4],
-        ];
-
-        yield [
-            $operation,
-            [],
-            $input,
-            [],
-        ];
-
-        yield [
-            $operation,
-            [0, 1, 3],
-            range('A', 'E'),
-            [0 => 'A', 1 => 'B', 3 => 'D'],
-        ];
-    }
-
     public static function interleaveOperationProvider()
     {
         $operation = 'interleave';
@@ -2538,6 +2512,33 @@ trait GenericCollectionProviders
             ],
             ['b1' => 'B1'],
             ['b1' => 'B1', 'c1' => 'C1', 'i1' => 'I1', 'g1' => 'G1', 'c2' => 'C2', 'g2' => 'G2'],
+        ];
+    }
+
+    public static function intersectKeysOperationProvider()
+    {
+        $operation = 'intersectKeys';
+        $input = array_combine(range('a', 'e'), range(1, 5));
+
+        yield [
+            $operation,
+            ['b', 'd'],
+            $input,
+            ['b' => 2, 'd' => 4],
+        ];
+
+        yield [
+            $operation,
+            [],
+            $input,
+            [],
+        ];
+
+        yield [
+            $operation,
+            [0, 1, 3],
+            range('A', 'E'),
+            [0 => 'A', 1 => 'B', 3 => 'D'],
         ];
     }
 
@@ -2729,6 +2730,7 @@ trait GenericCollectionProviders
         $withValues = Collection::fromIterable([1, 2, 3]);
 
         foreach ($withValues as $value);
+
         // iterating once through it
 
         yield [
@@ -2741,6 +2743,7 @@ trait GenericCollectionProviders
         $withoutValues = Collection::fromIterable([]);
 
         foreach ($withoutValues as $value);
+
         // iterating once through it
 
         yield [
@@ -2794,6 +2797,7 @@ trait GenericCollectionProviders
         $withValues = Collection::fromIterable([1, 2, 3]);
 
         foreach ($withValues as $value);
+
         // iterating once through it
 
         yield [
@@ -2806,6 +2810,7 @@ trait GenericCollectionProviders
         $withoutValues = Collection::fromIterable([]);
 
         foreach ($withoutValues as $value);
+
         // iterating once through it
 
         yield [
@@ -3686,7 +3691,7 @@ trait GenericCollectionProviders
 
         $callable = static fn ($value) => $value % 2;
 
-        $callableWithKey = static fn (int $value, int $key): bool => $value % 2 === 0 && 4 < $key;
+        $callableWithKey = static fn (int $value, int $key): bool => 0 === $value % 2 && 4 < $key;
 
         yield [
             $operation,
@@ -4698,9 +4703,9 @@ trait GenericCollectionProviders
     public static function untilOperationProvider()
     {
         $operation = 'until';
-        $collatz = static fn (int $initial = 1): int => 0 === $initial % 2 ?
-            $initial / 2 :
-            $initial * 3 + 1;
+        $collatz = static fn (int $initial = 1): int => 0 === $initial % 2
+            ? $initial / 2
+            : $initial * 3 + 1;
 
         $input = static function (int $from) use ($collatz) {
             while (true) {

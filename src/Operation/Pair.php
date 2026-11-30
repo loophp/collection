@@ -26,7 +26,7 @@ final class Pair extends AbstractOperation
             (new Chunk())()(2),
             (new Associate())()(
                 /**
-                 * @param TKey $key
+                 * @param TKey                 $key
                  * @param array{0: TKey, 1: T} $value
                  *
                  * @return TKey|null

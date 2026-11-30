@@ -24,20 +24,19 @@ final class MapN extends AbstractOperation
             /**
              * @param callable(mixed, mixed, iterable<TKey, T>): mixed ...$callbacks
              */
-            static fn (callable ...$callbacks): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<mixed, mixed>
-                 */
-                static function (iterable $iterable) use ($callbacks): Generator {
-                    foreach ($iterable as $key => $value) {
-                        foreach ($callbacks as $callback) {
-                            $value = $callback($value, $key, $iterable);
-                        }
+            static fn (callable ...$callbacks): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<mixed, mixed>
+ */ => static function (iterable $iterable) use ($callbacks): Generator {
+    foreach ($iterable as $key => $value) {
+        foreach ($callbacks as $callback) {
+            $value = $callback($value, $key, $iterable);
+        }
 
-                        yield $key => $value;
-                    }
-                };
+        yield $key => $value;
+    }
+};
     }
 }

@@ -30,9 +30,9 @@ final class Every extends AbstractOperation
              * @return Closure(iterable<TKey, T>): Generator<int, bool>
              */
             static function (callable ...$predicates): Closure {
-                $predicate = 1 === count($predicates) ?
-                    $predicates[0] :
-                    CallbacksArrayReducer::or()($predicates);
+                $predicate = 1 === count($predicates)
+                    ? $predicates[0]
+                    : CallbacksArrayReducer::or()($predicates);
 
                 return
                     /**

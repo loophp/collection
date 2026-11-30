@@ -20,14 +20,14 @@ final class Unzip extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        $reduceCallback =
+        $reduceCallback
             /**
              * @param array<int, list<T>> $carry
-             * @param iterable<TKey, T> $value
+             * @param iterable<TKey, T>   $value
              *
              * @return array<int, list<T>>
              */
-            static function (array $carry, iterable $value): array {
+            = static function (array $carry, iterable $value): array {
                 $index = 0;
 
                 foreach ($value as $item) {
@@ -38,12 +38,11 @@ final class Unzip extends AbstractOperation
             };
 
         /** @var Closure(iterable<TKey, list<T>>): Generator<int, list<T>> $pipe */
-        $pipe = (new Pipe())()(
+        return (new Pipe())()(
             (new Reduce())()($reduceCallback)([]),
             (new Flatten())()(1)
         );
 
         // Point free style.
-        return $pipe;
     }
 }

@@ -28,13 +28,12 @@ final class Has extends AbstractOperation
              */
             static fn (callable ...$callbacks): Closure => (new MatchOne())()(static fn (): bool => true)(
                 ...array_map(
-                    static fn (callable $callback): callable =>
-                            /**
-                             * @param T $value
-                             * @param TKey $key
-                             * @param iterable<TKey, T> $iterable
-                             */
-                            static fn (mixed $value, mixed $key, iterable $iterable): bool => $callback($value, $key, $iterable) === $value,
+                    static fn (callable $callback): callable
+/**
+ * @param T                 $value
+ * @param TKey              $key
+ * @param iterable<TKey, T> $iterable
+ */ => static fn (mixed $value, mixed $key, iterable $iterable): bool => $callback($value, $key, $iterable) === $value,
                     $callbacks
                 )
             );

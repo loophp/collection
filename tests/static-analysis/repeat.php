@@ -36,7 +36,7 @@ repeat_checkNullList(Collection::repeat(null, 3));
 
 // VALID failures
 
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 repeat_checkIntList(Collection::repeat('a', 3));
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 repeat_checkStringList(Collection::repeat(42));

@@ -26,27 +26,25 @@ final class IfThenElse extends AbstractOperation
              *
              * @return Closure(callable(T, TKey, iterable<TKey, T>): T): Closure(callable(T, TKey, iterable<TKey, T>): T): Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (callable $condition): Closure =>
-                /**
-                 * @param callable(T, TKey, iterable<TKey, T>): T $then
-                 *
-                 * @return Closure(callable(T, TKey, iterable<TKey, T>): T): Closure(iterable<TKey, T>): Generator<TKey, T>
-                 */
-                static fn (callable $then): Closure =>
-                    /**
-                     * @param callable(T, TKey, iterable<TKey, T>):T $else
-                     *
-                     * @return Closure(iterable<TKey, T>): Generator<TKey, T>
-                     */
-                    static fn (callable $else): Closure => (new Map())()(
-                        /**
-                         * @param T $value
-                         * @param TKey $key
-                         * @param iterable<TKey, T> $iterable
-                         *
-                         * @return T
-                         */
-                        static fn (mixed $value, mixed $key, iterable $iterable): mixed => $condition($value, $key, $iterable) ? $then($value, $key, $iterable) : $else($value, $key, $iterable)
-                    );
+            static fn (callable $condition): Closure
+/**
+ * @param callable(T, TKey, iterable<TKey, T>): T $then
+ *
+ * @return Closure(callable(T, TKey, iterable<TKey, T>): T): Closure(iterable<TKey, T>): Generator<TKey, T>
+ */ => static fn (callable $then): Closure
+/**
+ * @param callable(T, TKey, iterable<TKey, T>):T $else
+ *
+ * @return Closure(iterable<TKey, T>): Generator<TKey, T>
+ */ => static fn (callable $else): Closure => (new Map())()(
+    /**
+     * @param T                 $value
+     * @param TKey              $key
+     * @param iterable<TKey, T> $iterable
+     *
+     * @return T
+     */
+    static fn (mixed $value, mixed $key, iterable $iterable): mixed => $condition($value, $key, $iterable) ? $then($value, $key, $iterable) : $else($value, $key, $iterable)
+);
     }
 }

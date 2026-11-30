@@ -20,11 +20,11 @@ final class Collapse extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        $filterCallback =
+        $filterCallback
             /**
              * @param T $value
              */
-            static fn (mixed $value): bool => is_iterable($value);
+            = static fn (mixed $value): bool => is_iterable($value);
 
         /** @var Closure(iterable<TKey, (T|iterable<TKey, T>)>): Generator<TKey, T> $pipe */
         $pipe = (new Pipe())()(

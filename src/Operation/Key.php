@@ -26,13 +26,12 @@ final class Key extends AbstractOperation
              */
             static function (int $index): Closure {
                 /** @var Closure(iterable<TKey, T>): Generator<int, TKey> $pipe */
-                $pipe = (new Pipe())()(
+                return (new Pipe())()(
                     (new Limit())()(1)($index),
                     (new Flip())()
                 );
 
                 // Point free style.
-                return $pipe;
             };
     }
 }

@@ -26,38 +26,37 @@ final class Chunk extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<int, non-empty-list<T>>
              */
-            static fn (int ...$sizes): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<int, non-empty-list<T>>
-                 */
-                static function (iterable $iterable) use ($sizes): Generator {
-                    $sizesCount = count($sizes);
-                    $chunkIndex = 0;
-                    $chunk = [];
+            static fn (int ...$sizes): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, non-empty-list<T>>
+ */ => static function (iterable $iterable) use ($sizes): Generator {
+    $sizesCount = count($sizes);
+    $chunkIndex = 0;
+    $chunk = [];
 
-                    foreach ($iterable as $value) {
-                        $size = $sizes[$chunkIndex % $sizesCount];
+    foreach ($iterable as $value) {
+        $size = $sizes[$chunkIndex % $sizesCount];
 
-                        if (0 >= $size) {
-                            return;
-                        }
+        if (0 >= $size) {
+            return;
+        }
 
-                        $chunk[] = $value;
+        $chunk[] = $value;
 
-                        if (count($chunk) >= $size) {
-                            ++$chunkIndex;
+        if (count($chunk) >= $size) {
+            ++$chunkIndex;
 
-                            yield $chunk;
+            yield $chunk;
 
-                            $chunk = [];
-                        }
-                    }
+            $chunk = [];
+        }
+    }
 
-                    if ([] !== $chunk) {
-                        yield $chunk;
-                    }
-                };
+    if ([] !== $chunk) {
+        yield $chunk;
+    }
+};
     }
 }

@@ -18,9 +18,9 @@ function filter_checkList(CollectionInterface $collection): void {}
  */
 function filter_checkMap(CollectionInterface $collection): void {}
 
-$intValueCallback = static fn (int $value): bool => $value % 2 === 0;
+$intValueCallback = static fn (int $value): bool => 0 === $value % 2;
 $intValueCallback2 = static fn (int $value): bool => 2 < $value;
-$intKeyValueCallback1 = static fn (int $value, int $key): bool => $value % 2 === 0 && $key % 2 === 0;
+$intKeyValueCallback1 = static fn (int $value, int $key): bool => 0 === $value % 2 && 0 === $key % 2;
 $intKeyValueCallback2 = static fn (int $value, int $key): bool => 2 < $value && 2 < $key;
 
 $stringValueCallback = static fn (string $value): bool => 'bar' === $value;

@@ -29,13 +29,13 @@ head_checkStringElement(Collection::fromIterable(['foo' => 'bar', 'baz' => 'bar'
 head_checkStringElement(Collection::fromIterable(['foo' => 'bar', 'baz' => 'bar'])->head('not-found'));
 
 // VALID failures - `current` returns T|null
-/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 head_checkIntElement(Collection::fromIterable([1, 2, 3])->head());
-/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 head_checkStringElement(Collection::fromIterable(['foo' => 'bar'])->head());
 
 // VALID failures - these keys don't exist
-/** @psalm-suppress InvalidArrayOffset */
+/* @psalm-suppress InvalidArrayOffset */
 head_checkIntElement(Collection::fromIterable([1, 2, 3])->head(123));
-/** @psalm-suppress InvalidArrayOffset */
+/* @psalm-suppress InvalidArrayOffset */
 head_checkStringElement(Collection::fromIterable(['foo' => 'bar', 'baz' => 'bar'])->head('default'));

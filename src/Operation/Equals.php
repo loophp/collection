@@ -29,34 +29,33 @@ final class Equals extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<int, bool>
              */
-            static fn (iterable $other): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<int, bool>
-                 */
-                static function (iterable $iterable) use ($other): Generator {
-                    $otherSet = new StrictSet();
-                    $otherCount = 0;
+            static fn (iterable $other): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, bool>
+ */ => static function (iterable $iterable) use ($other): Generator {
+    $otherSet = new StrictSet();
+    $otherCount = 0;
 
-                    foreach ($other as $value) {
-                        $otherSet->add($value);
-                        ++$otherCount;
-                    }
+    foreach ($other as $value) {
+        $otherSet->add($value);
+        ++$otherCount;
+    }
 
-                    $count = 0;
+    $count = 0;
 
-                    foreach ($iterable as $value) {
-                        ++$count;
+    foreach ($iterable as $value) {
+        ++$count;
 
-                        if ($count > $otherCount || !$otherSet->has($value)) {
-                            yield false;
+        if ($count > $otherCount || !$otherSet->has($value)) {
+            yield false;
 
-                            return;
-                        }
-                    }
+            return;
+        }
+    }
 
-                    yield $count === $otherCount;
-                };
+    yield $count === $otherCount;
+};
     }
 }

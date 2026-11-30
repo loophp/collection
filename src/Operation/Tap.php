@@ -26,12 +26,11 @@ final class Tap extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (callable ...$callbacks): Closure => /**
+            static fn (callable ...$callbacks): Closure /**
              * @param iterable<TKey, T> $iterable
              *
              * @return Generator<TKey, T>
-             */
-            static function (iterable $iterable) use ($callbacks): Generator {
+             */ => static function (iterable $iterable) use ($callbacks): Generator {
                 foreach ($iterable as $key => $value) {
                     foreach ($callbacks as $callback) {
                         $callback($value, $key, $iterable);

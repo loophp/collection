@@ -27,22 +27,21 @@ final class Until extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (callable ...$callbacks): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static function (iterable $iterable) use ($callbacks): Generator {
-                    $callback = CallbacksArrayReducer::or()($callbacks);
+            static fn (callable ...$callbacks): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static function (iterable $iterable) use ($callbacks): Generator {
+    $callback = CallbacksArrayReducer::or()($callbacks);
 
-                    foreach ($iterable as $key => $current) {
-                        yield $key => $current;
+    foreach ($iterable as $key => $current) {
+        yield $key => $current;
 
-                        if ($callback($current, $key, $iterable)) {
-                            break;
-                        }
-                    }
-                };
+        if ($callback($current, $key, $iterable)) {
+            break;
+        }
+    }
+};
     }
 }

@@ -12,6 +12,8 @@ use function sprintf;
 
 /**
  * @internal
+ *
+ * @coversNothing
  */
 final class CallbacksArrayReducerTest extends TestCase
 {
@@ -21,7 +23,7 @@ final class CallbacksArrayReducerTest extends TestCase
         mixed $current,
         mixed $key,
         array $iterator,
-        bool $expected
+        bool $expected,
     ): void {
         self::assertSame($expected, CallbacksArrayReducer::or()($callbacks)($current, $key, $iterator));
     }

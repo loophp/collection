@@ -22,8 +22,8 @@ interface Sameable
      *
      * @see https://loophp-collection.readthedocs.io/en/stable/pages/api.html#same
      *
-     * @param iterable<mixed, mixed> $other
-     * @param null|callable(mixed, mixed): (Closure(mixed, mixed): bool) $comparatorCallback
+     * @param iterable<mixed, mixed>                                      $other
+     * @param callable(mixed, mixed): (Closure(mixed, mixed): bool)|null $comparatorCallback
      */
     public function same(iterable $other, ?callable $comparatorCallback = null): bool;
 }

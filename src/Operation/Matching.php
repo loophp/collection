@@ -34,7 +34,7 @@ final class Matching extends AbstractOperation
 
                 if (null !== $expr) {
                     /** @var Closure(T): bool $filterCallback */
-                    $filterCallback = (new ClosureExpressionVisitor())->dispatch($expr);
+                    $filterCallback = new ClosureExpressionVisitor()->dispatch($expr);
                     $pipes[] = (new Filter())()($filterCallback);
                 }
 
@@ -47,7 +47,7 @@ final class Matching extends AbstractOperation
                         $next = ClosureExpressionVisitor::sortByField($field, Order::Descending === $ordering ? -1 : 1, $next);
                     }
 
-                    /** @var Closure(T, T, TKey, TKey): int $next */
+                    /* @var Closure(T, T, TKey, TKey): int $next */
                     $pipes[] = (new Sort())()(Sortable::BY_VALUES)($next);
                 }
 
@@ -57,10 +57,8 @@ final class Matching extends AbstractOperation
                 $pipes[] = (new Limit())()($length ?? -1)($offset ?? 0);
 
                 /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $pipe */
-                $pipe = (new Pipe())()(...$pipes);
-
+                return (new Pipe())()(...$pipes);
                 // Point free style.
-                return $pipe;
             };
     }
 }

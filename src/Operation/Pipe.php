@@ -23,19 +23,18 @@ final class Pipe extends AbstractOperation
             /**
              * @return Closure(iterable<mixed, mixed>): iterable<mixed, mixed>
              */
-            static fn (callable ...$operations): Closure =>
-                /**
-                 * @param iterable<mixed, mixed> $iterable
-                 *
-                 * @return iterable<mixed, mixed>
-                 */
-                static function (iterable $iterable) use ($operations): iterable {
-                    foreach ($operations as $operation) {
-                        /** @var iterable<mixed, mixed> $iterable */
-                        $iterable = $operation($iterable);
-                    }
+            static fn (callable ...$operations): Closure
+/**
+ * @param iterable<mixed, mixed> $iterable
+ *
+ * @return iterable<mixed, mixed>
+ */ => static function (iterable $iterable) use ($operations): iterable {
+    foreach ($operations as $operation) {
+        /** @var iterable<mixed, mixed> $iterable */
+        $iterable = $operation($iterable);
+    }
 
-                    return $iterable;
-                };
+    return $iterable;
+};
     }
 }

@@ -26,7 +26,7 @@ final class Dispersion extends AbstractOperation
             (new ScanLeft())()(
                 /**
                  * @param array{0: float|int<0,1>, 1: T|null} $acc
-                 * @param T $value
+                 * @param T                                   $value
                  *
                  * @return array{0: float|int<0,1>, 1: T}
                  */

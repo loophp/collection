@@ -34,29 +34,29 @@ final class Reject extends AbstractOperation
                 $count = count($callbacks);
 
                 if (0 === $count) {
-                    $callback =
+                    $callback
                         /**
                          * @param T $value
                          */
-                        static fn (mixed $value): bool => !(bool) $value;
+                        = static fn (mixed $value): bool => !(bool) $value;
                 } elseif (1 === $count) {
                     $inner = $callbacks[0];
-                    $callback =
+                    $callback
                         /**
-                         * @param T $current
-                         * @param TKey $key
+                         * @param T                 $current
+                         * @param TKey              $key
                          * @param iterable<TKey, T> $iterable
                          */
-                        static fn (mixed $current, mixed $key, iterable $iterable): bool => !$inner($current, $key, $iterable);
+                        = static fn (mixed $current, mixed $key, iterable $iterable): bool => !$inner($current, $key, $iterable);
                 } else {
                     $inner = CallbacksArrayReducer::or()($callbacks);
-                    $callback =
+                    $callback
                         /**
-                         * @param T $current
-                         * @param TKey $key
+                         * @param T                 $current
+                         * @param TKey              $key
                          * @param iterable<TKey, T> $iterable
                          */
-                        static fn (mixed $current, mixed $key, iterable $iterable): bool => !$inner($current, $key, $iterable);
+                        = static fn (mixed $current, mixed $key, iterable $iterable): bool => !$inner($current, $key, $iterable);
                 }
 
                 return
@@ -65,7 +65,7 @@ final class Reject extends AbstractOperation
                      *
                      * @return Generator<TKey, T>
                      */
-                    static fn (iterable $iterable): Generator => (new FilterIterableAggregate($iterable, $callback))->getIterator();
+                    static fn (iterable $iterable): Generator => new FilterIterableAggregate($iterable, $callback)->getIterator();
             };
     }
 }

@@ -36,7 +36,7 @@ final class Map extends AbstractOperation
                      *
                      * @return Generator<TKey, V>
                      */
-                    static fn (iterable $iterable): Generator => (new MapIterableAggregate($iterable, $closure))->getIterator();
+                    static fn (iterable $iterable): Generator => new MapIterableAggregate($iterable, $closure)->getIterator();
             };
     }
 }

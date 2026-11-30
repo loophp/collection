@@ -16,11 +16,11 @@ function unfold_checkList(CollectionInterface $collection): void {}
  */
 function unfold_checkListOfLists(CollectionInterface $collection): void {}
 
-$plusTwo =
+$plusTwo
     /**
      * @return array{0: int}
      */
-    static fn (int $n = 0): array => [$n + 2];
+    = static fn (int $n = 0): array => [$n + 2];
 $fib = static fn (int $a = 0, int $b = 1): array => [$b, $a + $b];
 
 unfold_checkList(Collection::unfold($plusTwo));
@@ -28,9 +28,9 @@ unfold_checkList(Collection::unfold($plusTwo, [-2]));
 
 // VALID use cases -> PHPStan thinks the collection is of type Collection<int, array<int, mixed>>, but Psalm works
 
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 unfold_checkListOfLists(Collection::unfold($plusTwo, -2));
-/**
+/*
  * @psalm-suppress InvalidArgument
  * @psalm-suppress TooManyArguments
  *
@@ -40,12 +40,12 @@ unfold_checkListOfLists(Collection::unfold($fib, 0));
 
 // VALID use case -> `Pluck` can return various things so analysers cannot know the type is correct
 
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 unfold_checkList(Collection::unfold($fib)->pluck(0));
 
 // INVALID use case -> parameters of different types
 
-/**
+/*
  * @psalm-suppress InvalidArgument
  * @psalm-suppress InvalidOperand
  * @psalm-suppress InvalidScalarArgument
@@ -56,5 +56,5 @@ unfold_checkListOfLists(Collection::unfold(static fn (int $a = 0, float $b = 1):
 
 // INVALID use case -> returning list of different type than the closure parameter
 
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 unfold_checkListOfLists(Collection::unfold(static fn (string $n = '0'): array => [(string) ((int) $n + 2)]));

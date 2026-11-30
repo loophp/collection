@@ -30,11 +30,11 @@ has_check(Collection::fromIterable(['foo' => 'f', 'bar' => 'b'])->has($withStrin
 // These are valid and should work, however Psalm restricts the values that the callable
 // is allowed to return to the values contained in the collection
 
-/** @psalm-suppress ArgumentTypeCoercion */
+/* @psalm-suppress ArgumentTypeCoercion */
 has_check(Collection::fromIterable([1, 2, 3])->has($square));
-/** @psalm-suppress InvalidArgument */
+/* @psalm-suppress InvalidArgument */
 has_check(Collection::fromIterable(['foo' => 'f', 'bar' => 'b'])->has($letterZ));
-/** @psalm-suppress ArgumentTypeCoercion */
+/* @psalm-suppress ArgumentTypeCoercion */
 has_check(Collection::fromIterable(['foo' => 'f', 'bar' => 'b'])->has($capital));
 
 if (Collection::fromIterable([1, 2, 3])->has($number2)) {

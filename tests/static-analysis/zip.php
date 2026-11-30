@@ -33,11 +33,11 @@ function zip_checkIntString(CollectionInterface $collection): void {}
  */
 function zip_checkBoolStringInt(CollectionInterface $collection): void {}
 
-$generator =
+$generator
     /**
      * @return Generator<bool, bool>
      */
-    static function (): Generator {
+    = static function (): Generator {
         yield true => true;
 
         yield false => false;

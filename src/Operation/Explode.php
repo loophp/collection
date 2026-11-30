@@ -34,11 +34,10 @@ final class Explode extends AbstractOperation
                         /**
                          * @param T $explode
                          */
-                        static fn (mixed $explode): Closure =>
-                            /**
-                             * @param T $value
-                             */
-                            static fn (mixed $value): bool => $value === $explode,
+                        static fn (mixed $explode): Closure
+/**
+ * @param T $value
+ */ => static fn (mixed $value): bool => $value === $explode,
                         $explodes
                     )
                 );

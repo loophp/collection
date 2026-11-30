@@ -25,24 +25,22 @@ final class Repeat extends AbstractOperation
              *
              * @return Closure(int): Closure(): Generator<int, T>
              */
-            static fn (mixed $value): Closure =>
-                /**
-                 * @return Closure(): Generator<int, T>
-                 */
-                static fn (int $times = -1): Closure =>
-                    /**
-                     * @return Generator<int, T>
-                     */
-                    static function () use ($value, $times): Generator {
-                        if (-1 === $times) {
-                            while (true) {
-                                yield $value;
-                            }
-                        }
+            static fn (mixed $value): Closure
+/**
+ * @return Closure(): Generator<int, T>
+ */ => static fn (int $times = -1): Closure
+/**
+ * @return Generator<int, T>
+ */ => static function () use ($value, $times): Generator {
+    if (-1 === $times) {
+        while (true) {
+            yield $value;
+        }
+    }
 
-                        for ($i = 0; $i < $times; ++$i) {
-                            yield $value;
-                        }
-                    };
+    for ($i = 0; $i < $times; ++$i) {
+        yield $value;
+    }
+};
     }
 }

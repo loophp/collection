@@ -23,11 +23,11 @@ function dedupe_checkObjectList(CollectionInterface $collection): void {}
  */
 function dedupe_checkMap(CollectionInterface $collection): void {}
 
-$catGenerator =
+$catGenerator
     /**
      * @return Generator<int, NamedItem>
      */
-    static function (): Generator {
+    = static function (): Generator {
         $names = ['izumi', 'nakano', 'booba'];
 
         while (true) {
@@ -50,21 +50,21 @@ dedupe_checkObjectList(Collection::fromIterable($catGenerator())->dedupe(null, $
 // VALID failures
 
 // `dedupe` does not change the collection types TKey, T
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 dedupe_checkIntList(Collection::fromIterable(['a', 'b', 'c'])->dedupe());
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 dedupe_checkMap(Collection::fromIterable(['foo' => 1, 'bar' => 2, 'baz' => 'f'])->dedupe());
 
 // mixing object comparator parameter types
 $objectComparator = static fn (NamedItem $left): Closure => static fn (string $right): bool => $left->name() === $right;
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 dedupe_checkObjectList(Collection::fromIterable($catGenerator())->dedupe($objectComparator));
 
 // using wrong type parameter for accessor callback
 $accessor = static fn (string $object): string => $object;
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 dedupe_checkObjectList(Collection::fromIterable($catGenerator())->dedupe(null, $accessor));
 
 // comparator parameter types need to match accessor return type
-/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 dedupe_checkObjectList(Collection::fromIterable($catGenerator())->dedupe($objectComparator, $accessor));

@@ -7,9 +7,9 @@ $scenario = $argv[2] ?? 'all';
 $iterations = max(1, (int) ($argv[3] ?? 1));
 $vendorAutoload = __DIR__ . '/../vendor/autoload.php';
 
-/** @var \Composer\Autoload\ClassLoader $loader */
+/** @var Composer\Autoload\ClassLoader $loader */
 $loader = require $vendorAutoload;
-$loader->setPsr4('loophp\\collection\\', [rtrim($srcDir, '/') . '/']);
+$loader->setPsr4('loophp\collection\\', [rtrim($srcDir, '/') . '/']);
 
 use loophp\collection\Collection;
 
@@ -61,7 +61,7 @@ $scenarios = [
     },
     'every' => static function (): void {
         $data = range(1, 50_000);
-        Collection::fromIterable($data)->every(static fn (int $v): bool => $v > 0);
+        Collection::fromIterable($data)->every(static fn (int $v): bool => 0 < $v);
     },
     'scanLeft1' => static function (): void {
         $data = range(1, 30_000);
@@ -106,7 +106,8 @@ $scenarios = [
     },
     'column' => static function (): void {
         $rows = [];
-        for ($i = 0; $i < 1_000; ++$i) {
+
+        for ($i = 0; 1_000 > $i; ++$i) {
             $rows[] = ['id' => $i, 'a' => $i * 2, 'b' => $i * 3, 'c' => $i * 4, 'd' => $i * 5];
         }
         Collection::fromIterable($rows)->column('c')->all();
@@ -114,7 +115,8 @@ $scenarios = [
     'get' => static function (): void {
         $data = range(1, 10_000);
         $c = Collection::fromIterable($data);
-        for ($i = 0; $i < 20; ++$i) {
+
+        for ($i = 0; 20 > $i; ++$i) {
             $c->get(9_999);
         }
     },
@@ -131,9 +133,12 @@ $scenarios = [
     },
     'pluck' => static function (): void {
         $items = [];
-        for ($i = 0; $i < 5_000; ++$i) {
+
+        for ($i = 0; 5_000 > $i; ++$i) {
             $items[] = new class($i) {
-                /** @var array{bar: int} */
+                /**
+                 * @var array{bar: int}
+                 */
                 public array $foo;
 
                 public function __construct(int $i)
@@ -175,7 +180,7 @@ if ('all' === $scenario) {
 }
 
 if (!isset($scenarios[$scenario])) {
-    fwrite(STDERR, "Unknown scenario: {$scenario}\n");
+    fwrite(\STDERR, "Unknown scenario: {$scenario}\n");
 
     exit(1);
 }

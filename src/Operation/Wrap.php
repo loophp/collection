@@ -24,7 +24,7 @@ final class Wrap extends AbstractOperation
         $pipe = (new Pipe())()(
             (new Map())()(
                 /**
-                 * @param T $value
+                 * @param T         $value
                  * @param array-key $key
                  *
                  * @return array<array-key, T>

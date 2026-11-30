@@ -11,9 +11,9 @@ function find_checkNullableInt(?int $value): void {}
 function find_checkStringElement(string $value): void {}
 function find_checkNullableString(?string $value): void {}
 
-$intValueCallback = static fn (int $value): bool => $value % 2 === 0;
+$intValueCallback = static fn (int $value): bool => 0 === $value % 2;
 $intValueCallback2 = static fn (int $value): bool => 2 < $value;
-$intKeyValueCallback1 = static fn (int $value, int $key): bool => $value % 2 === 0 && $key % 2 === 0;
+$intKeyValueCallback1 = static fn (int $value, int $key): bool => 0 === $value % 2 && 0 === $key % 2;
 $intKeyValueCallback2 = static fn (int $value, int $key): bool => 2 < $value && 2 < $key;
 
 $stringValueCallback = static fn (string $value): bool => 'bar' === $value;
@@ -35,15 +35,15 @@ find_checkIntElement(Collection::fromIterable([1, 2, 3])->find(-1, $intValueCall
 find_checkStringElement(Collection::fromIterable(['foo' => 'a', 'bar' => 'b'])->find('not found', $stringValueCallback));
 
 // VALID failures - `null` as default value
-/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 find_checkIntElement(Collection::fromIterable([1, 2, 3])->find(null, $intValueCallback));
-/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 find_checkStringElement(Collection::fromIterable(['foo' => 'a', 'bar' => 'b'])->find(null, $stringValueCallback));
 
 // VALID failures - default value type mismatch
-/** @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
 find_checkIntElement(Collection::fromIterable([1, 2, 3])->find('not integer', $intValueCallback));
-/** @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
+/* @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
 find_checkStringElement(Collection::fromIterable(['foo' => 'a', 'bar' => 'b'])->find(-1, $stringValueCallback));
 
 /*

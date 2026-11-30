@@ -10,7 +10,7 @@ use loophp\collection\Operation\Filter;
 include __DIR__ . '/../../../../vendor/autoload.php';
 
 $input = [1, 2, 3, 4];
-$even = static fn (int $value): bool => $value % 2 === 0;
+$even = static fn (int $value): bool => 0 === $value % 2;
 
 // Standalone usage
 $filtered = Filter::of()($even)($input);

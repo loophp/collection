@@ -22,7 +22,7 @@ interface ScanRightable
      * @template V
      *
      * @param callable(V, T, TKey, iterable<TKey, T>): V $callback
-     * @param V $initial
+     * @param V                                          $initial
      *
      * @return Collection<TKey|int, V>
      */

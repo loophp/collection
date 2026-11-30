@@ -35,7 +35,7 @@ final class IssuesTest extends TestCase
             ->sort(callback: static fn (object $a, object $b): int => $a->weight <=> $b->weight)
             ->map(static fn (object $item): int => $item->id);
 
-        self::assertEquals([160, 150, 1, 2, 3, 1600, 1500], $input->all());
+        self::assertSame([160, 150, 1, 2, 3, 1600, 1500], $input->all());
     }
 
     public function testDecoratorCountIn(): void
@@ -111,7 +111,7 @@ final class IssuesTest extends TestCase
         self::assertSame([[1.0, 2.0, 3.0], [3.0, 4.0, 5.0], [5.0, 6.0, 7.0]], $infiniteSliding->all());
     }
 
-    public function testIssue264()
+    public function testIssue264(): void
     {
         $subject = Collection::fromCallable(static function () {
             yield 100 => 'a';
@@ -123,10 +123,10 @@ final class IssuesTest extends TestCase
             yield 400 => 'd';
         })->cache();
 
-        self::assertEquals('a', $subject->get(100));
-        self::assertEquals('b', $subject->get(200));
-        self::assertEquals('c', $subject->get(300));
-        self::assertEquals('d', $subject->get(400));
+        self::assertSame('a', $subject->get(100));
+        self::assertSame('b', $subject->get(200));
+        self::assertSame('c', $subject->get(300));
+        self::assertSame('d', $subject->get(400));
     }
 
     public function testIssue331(): void
@@ -146,7 +146,7 @@ final class IssuesTest extends TestCase
             ->sort(callback: static fn (object $a, object $b): int => $a->weight <=> $b->weight)
             ->map(static fn ($item): int => $item->id);
 
-        self::assertEquals([1, 2, 3], $input->all());
+        self::assertSame([1, 2, 3], $input->all());
     }
 
     public function testPhpSorting(): void
@@ -165,7 +165,7 @@ final class IssuesTest extends TestCase
 
         $collection = Collection::fromIterable($input)->map(static fn (object $item): int => $item->id);
 
-        self::assertEquals([160, 150, 1, 2, 3, 1600, 1500], $collection->all());
+        self::assertSame([160, 150, 1, 2, 3, 1600, 1500], $collection->all());
     }
 
     public function testScaleFiltersOutOfBoundsValues(): void

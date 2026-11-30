@@ -29,13 +29,12 @@ final class FlatMap extends AbstractOperation
              */
             static function (callable $callback): Closure {
                 /** @var Closure(iterable<TKey, T>): Generator<IKey, IValue> $flatMap */
-                $flatMap = (new Pipe())()(
+                return (new Pipe())()(
                     (new Map())()($callback),
                     (new Flatten())()(1),
                 );
 
                 // Point free style
-                return $flatMap;
             };
     }
 }

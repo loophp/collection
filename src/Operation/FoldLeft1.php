@@ -28,35 +28,34 @@ final class FoldLeft1 extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<int|TKey, V>
              */
-            static fn (callable $callback): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<int|TKey, V>
-                 */
-                static function (iterable $iterable) use ($callback): Generator {
-                    $initialized = false;
-                    $carry = null;
-                    $lastKey = 0;
+            static fn (callable $callback): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int|TKey, V>
+ */ => static function (iterable $iterable) use ($callback): Generator {
+    $initialized = false;
+    $carry = null;
+    $lastKey = 0;
 
-                    foreach ($iterable as $key => $value) {
-                        if (false === $initialized) {
-                            $carry = $value;
-                            $lastKey = 0;
-                            $initialized = true;
+    foreach ($iterable as $key => $value) {
+        if (false === $initialized) {
+            $carry = $value;
+            $lastKey = 0;
+            $initialized = true;
 
-                            continue;
-                        }
+            continue;
+        }
 
-                        /** @psalm-suppress PossiblyNullArgument */
-                        $carry = $callback($carry, $value, $key, $iterable);
-                        $lastKey = $key;
-                    }
+        /** @psalm-suppress PossiblyNullArgument */
+        $carry = $callback($carry, $value, $key, $iterable);
+        $lastKey = $key;
+    }
 
-                    if ($initialized) {
-                        /** @var V $carry */
-                        yield $lastKey => $carry;
-                    }
-                };
+    if ($initialized) {
+        /* @var V $carry */
+        yield $lastKey => $carry;
+    }
+};
     }
 }

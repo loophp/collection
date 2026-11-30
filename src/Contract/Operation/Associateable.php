@@ -21,7 +21,7 @@ interface Associateable
      * @template U
      *
      * @param callable(TKey, T, iterable<TKey, T>): UKey $callbackForKeys
-     * @param callable(T, TKey, iterable<TKey, T>): U $callbackForValues
+     * @param callable(T, TKey, iterable<TKey, T>): U    $callbackForValues
      *
      * @return Collection<UKey, U>
      */

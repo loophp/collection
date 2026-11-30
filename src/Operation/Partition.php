@@ -29,18 +29,17 @@ final class Partition extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<int, iterable<TKey, T>>
              */
-            static fn (callable ...$callbacks): Closure =>
-            /**
-             * @param iterable<TKey, T> $iterable
-             *
-             * @return Generator<int, iterable<TKey, T>>
-             */
-            static function (iterable $iterable) use ($callbacks): Generator {
-                $iteratorAggregate = (new CachingIteratorAggregate((new IterableIteratorAggregate($iterable))->getIterator()));
+            static fn (callable ...$callbacks): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, iterable<TKey, T>>
+ */ => static function (iterable $iterable) use ($callbacks): Generator {
+    $iteratorAggregate = (new CachingIteratorAggregate(new IterableIteratorAggregate($iterable)->getIterator()));
 
-                yield new ClosureIteratorAggregate(static fn (): Generator => (new Filter())()(...$callbacks)($iteratorAggregate));
+    yield new ClosureIteratorAggregate(static fn (): Generator => (new Filter())()(...$callbacks)($iteratorAggregate));
 
-                yield new ClosureIteratorAggregate(static fn (): Generator => (new Reject())()(...$callbacks)($iteratorAggregate));
-            };
+    yield new ClosureIteratorAggregate(static fn (): Generator => (new Reject())()(...$callbacks)($iteratorAggregate));
+};
     }
 }

@@ -34,11 +34,11 @@ final class Filter extends AbstractOperation
                 $count = count($callbacks);
 
                 if (0 === $count) {
-                    $callback =
+                    $callback
                         /**
                          * @param T $value
                          */
-                        static fn (mixed $value): bool => (bool) $value;
+                        = static fn (mixed $value): bool => (bool) $value;
                 } elseif (1 === $count) {
                     $callback = Closure::fromCallable($callbacks[0]);
                 } else {
@@ -51,7 +51,7 @@ final class Filter extends AbstractOperation
                      *
                      * @return Generator<TKey, T>
                      */
-                    static fn (iterable $iterable): Generator => (new FilterIterableAggregate($iterable, $callback))->getIterator();
+                    static fn (iterable $iterable): Generator => new FilterIterableAggregate($iterable, $callback)->getIterator();
             };
     }
 }

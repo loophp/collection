@@ -6,8 +6,6 @@ namespace App;
 
 use loophp\collection\Collection;
 
-use function range;
-
 include __DIR__ . '/../../../../vendor/autoload.php';
 
 $divisibleBy3 = static fn ($value): bool => 0 === $value % 3;

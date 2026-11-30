@@ -33,46 +33,44 @@ final class Get extends AbstractOperation
              *
              * @return Closure(V): Closure(iterable<TKey, T>): Generator<TKey, T|V>
              */
-            static fn (mixed $keyToGet): Closure =>
-                /**
-                 * @param V $default
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<TKey, T|V>
-                 */
-                static fn (mixed $default): Closure =>
-                    /**
-                     * @param iterable<TKey, T> $iterable
-                     *
-                     * @return Generator<TKey, T|V>
-                     */
-                    static function (iterable $iterable) use ($keyToGet, $default): Generator {
-                        if (is_array($iterable) && (is_int($keyToGet) || is_string($keyToGet))) {
-                            if (array_key_exists($keyToGet, $iterable)) {
-                                yield $keyToGet => $iterable[$keyToGet];
+            static fn (mixed $keyToGet): Closure
+/**
+ * @param V $default
+ *
+ * @return Closure(iterable<TKey, T>): Generator<TKey, T|V>
+ */ => static fn (mixed $default): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T|V>
+ */ => static function (iterable $iterable) use ($keyToGet, $default): Generator {
+    if (is_array($iterable) && (is_int($keyToGet) || is_string($keyToGet))) {
+        if (array_key_exists($keyToGet, $iterable)) {
+            yield $keyToGet => $iterable[$keyToGet];
 
-                                return;
-                            }
+            return;
+        }
 
-                            /** @var TKey $defaultKey */
-                            $defaultKey = 0;
+        /** @var TKey $defaultKey */
+        $defaultKey = 0;
 
-                            yield $defaultKey => $default;
+        yield $defaultKey => $default;
 
-                            return;
-                        }
+        return;
+    }
 
-                        foreach ($iterable as $key => $value) {
-                            if ($key === $keyToGet) {
-                                yield $key => $value;
+    foreach ($iterable as $key => $value) {
+        if ($key === $keyToGet) {
+            yield $key => $value;
 
-                                return;
-                            }
-                        }
+            return;
+        }
+    }
 
-                        /** @var TKey $defaultKey */
-                        $defaultKey = 0;
+    /** @var TKey $defaultKey */
+    $defaultKey = 0;
 
-                        yield $defaultKey => $default;
-                    };
+    yield $defaultKey => $default;
+};
     }
 }

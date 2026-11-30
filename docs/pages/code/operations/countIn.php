@@ -13,9 +13,7 @@ $collection = Collection::fromString('The quick brown fox jumps over the lazy do
     ->words()
     ->countIn($wordsCounter)
     ->map(
-        static function (string $word, int $k) use ($wordsCounter): string {
-            return sprintf('[%s/%s]: %s', $k + 1, $wordsCounter, $word);
-        }
+        static fn (string $word, int $k): string => sprintf('[%s/%s]: %s', $k + 1, $wordsCounter, $word)
     )
     ->all(); // [ "[1/9]: The", "[2/9]: quick", "[3/9]: brown", "[4/9]: fox", "[5/9]: jumps", "[6/9]: over", "[7/9]: the", "[8/9]: lazy", "[9/9]: dog" ]
 

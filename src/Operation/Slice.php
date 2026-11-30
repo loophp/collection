@@ -24,10 +24,9 @@ final class Slice extends AbstractOperation
             /**
              * @return Closure(int=): Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (int $offset): Closure =>
-                /**
-                 * @return Closure(iterable<TKey, T>): Generator<TKey, T>
-                 */
-                static fn (int $length = -1): Closure => (new Limit())()($length)($offset);
+            static fn (int $offset): Closure
+/**
+ * @return Closure(iterable<TKey, T>): Generator<TKey, T>
+ */ => static fn (int $length = -1): Closure => (new Limit())()($length)($offset);
     }
 }

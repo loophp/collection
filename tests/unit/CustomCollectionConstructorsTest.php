@@ -101,7 +101,7 @@ final class CustomCollectionConstructorsTest extends TestCase
         );
     }
 
-    public function testFromFileConstructor()
+    public function testFromFileConstructor(): void
     {
         self::assertIdenticalIterable(
             ['a', 'b', 'c'],
@@ -109,7 +109,7 @@ final class CustomCollectionConstructorsTest extends TestCase
         );
     }
 
-    public function testFromGeneratorConstructor()
+    public function testFromGeneratorConstructor(): void
     {
         $generator = static function () {
             yield 'a';
@@ -177,13 +177,13 @@ final class CustomCollectionConstructorsTest extends TestCase
         );
     }
 
-    public function testFromResourceConstructor()
+    public function testFromResourceConstructor(): void
     {
         $string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
 
         $stream = fopen('data://text/plain,' . $string, 'rb');
 
-        self::assertEquals(
+        self::assertSame(
             56,
             iterator_count(Collection::fromResource($stream))
         );

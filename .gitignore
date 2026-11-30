@@ -12,3 +12,6 @@
 /node_modules/
 /.vscode/
 /.phpunit.result.cache
+
+# PHP CS Fixer configuration
+/.php-cs-fixer.php

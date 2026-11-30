@@ -37,6 +37,7 @@
     ],
     "require": {
         "php": ">= 8.5",
+        "drupol/phpcsfixer-configs-php": "^2.0",
         "loophp/iterators": "^3.2.0"
     },
     "require-dev": {

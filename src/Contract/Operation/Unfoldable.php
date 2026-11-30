@@ -16,7 +16,7 @@ interface Unfoldable
      * @template T
      *
      * @param callable(T...): iterable<array-key, T> $callback
-     * @param iterable<array-key, T> $parameters
+     * @param iterable<array-key, T>                 $parameters
      *
      * @return Collection<int, iterable<array-key, T>>
      */

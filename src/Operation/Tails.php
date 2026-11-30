@@ -32,7 +32,7 @@ final class Tails extends AbstractOperation
              */
             static function (iterable $iterable): Generator {
                 $initial = iterator_to_array(
-                    (new IterableIteratorAggregate($iterable))->getIterator()
+                    new IterableIteratorAggregate($iterable)->getIterator()
                 );
 
                 for ($i = 0, $count = count($initial); $i <= $count; ++$i) {

@@ -18,7 +18,7 @@ interface Getable
      * @template V
      *
      * @param TKey $key
-     * @param V $default
+     * @param V    $default
      *
      * @return T|V
      */

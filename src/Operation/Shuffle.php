@@ -25,12 +25,11 @@ final class Shuffle extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (int $seed): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static fn (iterable $iterable): Generator => (new RandomIterableAggregate($iterable, $seed))->getIterator();
+            static fn (int $seed): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static fn (iterable $iterable): Generator => new RandomIterableAggregate($iterable, $seed)->getIterator();
     }
 }

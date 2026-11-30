@@ -25,12 +25,11 @@ final class Merge extends AbstractOperation
             /**
              * @param iterable<TKey, T> ...$sources
              */
-            static fn (iterable ...$sources): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static fn (iterable $iterable): Generator => (new ConcatIterableAggregate([$iterable, ...array_values($sources)]))->getIterator();
+            static fn (iterable ...$sources): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static fn (iterable $iterable): Generator => new ConcatIterableAggregate([$iterable, ...array_values($sources)])->getIterator();
     }
 }

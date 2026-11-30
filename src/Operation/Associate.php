@@ -29,22 +29,20 @@ final class Associate extends AbstractOperation
              *
              * @return Closure((callable(T, TKey, iterable<TKey, T>): NewT)): Closure(iterable<TKey, T>): Generator<NewTKey, NewT>
              */
-            static fn (callable $callbackForKeys): Closure =>
-                /**
-                 * @param callable(T, TKey, iterable<TKey, T>): NewT $callbackForValues
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<NewTKey, NewT>
-                 */
-                static fn (callable $callbackForValues): Closure =>
-                    /**
-                     * @param iterable<TKey, T> $iterable
-                     *
-                     * @return Generator<NewTKey, NewT>
-                     */
-                    static function (iterable $iterable) use ($callbackForKeys, $callbackForValues): Generator {
-                        foreach ($iterable as $key => $value) {
-                            yield $callbackForKeys($key, $value, $iterable) => $callbackForValues($value, $key, $iterable);
-                        }
-                    };
+            static fn (callable $callbackForKeys): Closure
+/**
+ * @param callable(T, TKey, iterable<TKey, T>): NewT $callbackForValues
+ *
+ * @return Closure(iterable<TKey, T>): Generator<NewTKey, NewT>
+ */ => static fn (callable $callbackForValues): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<NewTKey, NewT>
+ */ => static function (iterable $iterable) use ($callbackForKeys, $callbackForValues): Generator {
+    foreach ($iterable as $key => $value) {
+        yield $callbackForKeys($key, $value, $iterable) => $callbackForValues($value, $key, $iterable);
+    }
+};
     }
 }

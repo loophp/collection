@@ -28,29 +28,28 @@ final class ScanLeft1 extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey|int, T|V>
              */
-            static fn (callable $callback): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey|int, T|V>
-                 */
-                static function (iterable $iterable) use ($callback): Generator {
-                    /** @var array{0: T|V}|null $carry */
-                    $carry = null;
+            static fn (callable $callback): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey|int, T|V>
+ */ => static function (iterable $iterable) use ($callback): Generator {
+    /** @var array{0: T|V}|null $carry */
+    $carry = null;
 
-                    foreach ($iterable as $key => $value) {
-                        if (null === $carry) {
-                            $carry = [$value];
+    foreach ($iterable as $key => $value) {
+        if (null === $carry) {
+            $carry = [$value];
 
-                            yield $value;
+            yield $value;
 
-                            continue;
-                        }
+            continue;
+        }
 
-                        $carry = [$callback($carry[0], $value, $key, $iterable)];
+        $carry = [$callback($carry[0], $value, $key, $iterable)];
 
-                        yield $key => $carry[0];
-                    }
-                };
+        yield $key => $carry[0];
+    }
+};
     }
 }

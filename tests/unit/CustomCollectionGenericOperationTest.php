@@ -12,6 +12,8 @@ use tests\loophp\collection\Traits\GenericCollectionProviders;
 
 /**
  * @internal
+ *
+ * @coversNothing
  */
 final class CustomCollectionGenericOperationTest extends TestCase
 {
@@ -109,9 +111,9 @@ final class CustomCollectionGenericOperationTest extends TestCase
         array $parameters,
         iterable $actual,
         iterable $expected,
-        int $limit = 0
+        int $limit = 0,
     ): void {
-        $actual = (new CustomCollection(Collection::fromIterable($actual)))
+        $actual = new CustomCollection(Collection::fromIterable($actual))
             ->{$operation}(...$parameters);
 
         if (0 !== $limit) {
@@ -157,11 +159,11 @@ final class CustomCollectionGenericOperationTest extends TestCase
         string $operation,
         array $parameters,
         iterable $actual,
-        mixed $expected
+        mixed $expected,
     ): void {
         self::assertSame(
             $expected,
-            (new CustomCollection(Collection::fromIterable($actual)))->{$operation}(...$parameters)
+            new CustomCollection(Collection::fromIterable($actual))->{$operation}(...$parameters)
         );
     }
 }

@@ -22,7 +22,7 @@ final class PsrCacheIteratorTest extends TestCase
 {
     public function testCacheData(): void
     {
-        $cache = $this->createStub(CacheItemPoolInterface::class);
+        $cache = self::createStub(CacheItemPoolInterface::class);
         $it = new ArrayIterator(range('a', 'e'));
 
         $iterator = new PsrCacheIterator($it, $cache);
@@ -119,7 +119,7 @@ final class PsrCacheIteratorTest extends TestCase
         $countingCache = new class($pool, $getItemCalls) implements CacheItemPoolInterface {
             public function __construct(
                 private ArrayAdapter $inner,
-                private int &$getItemCalls
+                private int &$getItemCalls,
             ) {}
 
             public function clear(): bool

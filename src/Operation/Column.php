@@ -29,36 +29,35 @@ final class Column extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<int, mixed>
              */
-            static fn (mixed $column): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<int, mixed>
-                 */
-                static function (iterable $iterable) use ($column): Generator {
-                    $isArrayKey = is_int($column) || is_string($column);
+            static fn (mixed $column): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, mixed>
+ */ => static function (iterable $iterable) use ($column): Generator {
+    $isArrayKey = is_int($column) || is_string($column);
 
-                    foreach ($iterable as $row) {
-                        if (is_array($row)) {
-                            if ($isArrayKey && array_key_exists($column, $row)) {
-                                yield $row[$column];
-                            }
+    foreach ($iterable as $row) {
+        if (is_array($row)) {
+            if ($isArrayKey && array_key_exists($column, $row)) {
+                yield $row[$column];
+            }
 
-                            continue;
-                        }
+            continue;
+        }
 
-                        if (!is_iterable($row)) {
-                            continue;
-                        }
+        if (!is_iterable($row)) {
+            continue;
+        }
 
-                        foreach ($row as $key => $value) {
-                            if ($key === $column) {
-                                yield $value;
+        foreach ($row as $key => $value) {
+            if ($key === $column) {
+                yield $value;
 
-                                break;
-                            }
-                        }
-                    }
-                };
+                break;
+            }
+        }
+    }
+};
     }
 }

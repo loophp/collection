@@ -56,6 +56,6 @@ jobs:
             - name: Run PHP-CS-Fixer
               run: just code-style
 
-            - name: Show diff on failure
+            - name: Send feedback on GitHub
               if: ${{ failure() }}
               run: just --quiet code-style --format=checkstyle | cs2pr
