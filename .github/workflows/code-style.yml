@@ -1,32 +1,34 @@
-# https://help.github.com/en/categories/automating-your-workflow-with-github-actions
+name: "Code style"
 
 on:
     push:
+        branches:
+            - master
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
+            - ".php-cs-fixer.dist.php"
             - "composer.json"
-        branches:
-            - master
+            - "justfile"
     pull_request:
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
+            - ".php-cs-fixer.dist.php"
             - "composer.json"
+            - "justfile"
 
-name: "Code style"
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-    run:
+    code-style:
         name: "Code Style"
-        runs-on: ${{ matrix.operating-system }}
-        strategy:
-            fail-fast: false
-            matrix:
-                operating-system: [ubuntu-latest]
-                php-versions: ["8.1"]
+        runs-on: ubuntu-latest
 
         steps:
             - name: Set git to use LF
@@ -37,20 +39,23 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
 
+            - name: Install just
+              uses: extractions/setup-just@v3
+
             - name: Install PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: ${{ matrix.php-versions }}
-                  extensions: gd,mbstring,pcov
+                  php-version: "8.5"
+                  coverage: pcov
+                  extensions: mbstring
                   tools: cs2pr
 
             - name: Install dependencies
-              uses: ramsey/composer-install@v2
+              uses: ramsey/composer-install@v3
 
-            - name: Run Grumphp
-              run: vendor/bin/grumphp run --testsuite=cs -n
+            - name: Run PHP-CS-Fixer
+              run: just code-style
 
-            - name: Send feedback on Github
+            - name: Show diff on failure
               if: ${{ failure() }}
-              run: |
-                  vendor/bin/php-cs-fixer --allow-risky=yes --config=.php-cs-fixer.dist.php fix --dry-run --format=checkstyle | cs2pr
+              run: just --quiet code-style --format=checkstyle | cs2pr

@@ -1,43 +1,35 @@
-# https://help.github.com/en/categories/automating-your-workflow-with-github-actions
+name: "Unit tests"
 
 on:
     push:
+        branches:
+            - master
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
             - "composer.json"
-        branches:
-            - master
+            - "justfile"
+            - "phpunit.xml"
     pull_request:
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
             - "composer.json"
+            - "justfile"
+            - "phpunit.xml"
 
-name: "Unit tests"
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-    supported-versions-matrix:
-        name: Supported Versions Matrix
-        runs-on: ubuntu-latest
-        outputs:
-            version: ${{ steps.supported-versions-matrix.outputs.version }}
-        steps:
-            - uses: actions/checkout@v4
-            - id: supported-versions-matrix
-              uses: WyriHaximus/github-action-composer-php-versions-in-range@v1
     tests:
         name: "Unit Tests"
-        runs-on: ${{ matrix.operating-system }}
-        needs:
-            - supported-versions-matrix
-        strategy:
-            fail-fast: false
-            matrix:
-                operating-system: [ubuntu-latest, windows-latest, macOS-latest]
-                php: ${{ fromJson(needs.supported-versions-matrix.outputs.version) }}
+        runs-on: ubuntu-latest
+
         steps:
             - name: Set git to use LF
               run: |
@@ -49,21 +41,18 @@ jobs:
               with:
                   fetch-depth: 2
 
+            - name: Install just
+              uses: extractions/setup-just@v3
+
             - name: Install PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: ${{ matrix.php }}
+                  php-version: "8.5"
                   coverage: pcov
                   extensions: gd,mbstring
 
             - name: Install dependencies
-              uses: ramsey/composer-install@v2
+              uses: ramsey/composer-install@v3
 
-            - name: Run Grumphp
-              run: vendor/bin/grumphp run --tasks=phpunit,clover_coverage
-
-            - name: Send Scrutinizer data
-              run: |
-                  composer require scrutinizer/ocular --dev
-                  vendor/bin/ocular code-coverage:upload --format=php-clover build/logs/coverage/clover.xml
-              continue-on-error: true
+            - name: Run PHPUnit
+              run: just test-phpunit-coverage

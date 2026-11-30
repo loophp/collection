@@ -1,32 +1,36 @@
-# https://help.github.com/en/categories/automating-your-workflow-with-github-actions
+name: "Mutation testing"
 
 on:
     push:
+        branches:
+            - master
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
             - "composer.json"
-        branches:
-            - master
+            - "infection.json"
+            - "justfile"
+            - "phpunit.xml"
     pull_request:
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
             - "composer.json"
+            - "infection.json"
+            - "justfile"
+            - "phpunit.xml"
 
-name: "Mutations testing"
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-    run:
+    mutation-tests:
         name: "Mutation Testing"
-        runs-on: ${{ matrix.operating-system }}
-        strategy:
-            fail-fast: false
-            matrix:
-                operating-system: [ubuntu-latest]
-                php-versions: ["8.1"]
+        runs-on: ubuntu-latest
 
         steps:
             - name: Set git to use LF
@@ -37,22 +41,22 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
 
+            - name: Install just
+              uses: extractions/setup-just@v3
+
             - name: Install PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: ${{ matrix.php-versions }}
+                  php-version: "8.5"
                   coverage: pcov
                   extensions: gd,mbstring
 
             - name: Install dependencies
-              uses: ramsey/composer-install@v2
+              uses: ramsey/composer-install@v3
 
-            - name: Run Grumphp
-              env:
-                  STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
-              run: vendor/bin/grumphp run --tasks=infection -n
+            - name: Run Infection
+              run: just tests-mutation
 
-            - name: Send feedback on Github
+            - name: Send feedback on GitHub
               if: ${{ failure() }}
-              run: |
-                  vendor/bin/infection -j2 --logger-github
+              run: just tests-mutation --logger-github

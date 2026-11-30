@@ -1,0 +1,34 @@
+name: "Release"
+
+on:
+    push:
+        tags:
+            - "*"
+
+permissions:
+    contents: write
+
+jobs:
+    release:
+        name: "Release"
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Get changelog entry
+              id: changelog_reader
+              uses: mindsers/changelog-reader-action@v2
+              with:
+                  version: ${{ github.ref_name }}
+                  path: ./CHANGELOG.md
+
+            - name: Create release
+              uses: softprops/action-gh-release@v2
+              with:
+                  name: ${{ github.ref_name }}
+                  tag_name: ${{ github.ref_name }}
+                  body: ${{ steps.changelog_reader.outputs.changes }}
+                  prerelease: ${{ steps.changelog_reader.outputs.status == 'prereleased' }}
+                  draft: ${{ steps.changelog_reader.outputs.status == 'unreleased' }}

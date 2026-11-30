@@ -2,13 +2,153 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # List available recipes
 default:
-    @just --list
+    @{{just_executable()}} --list --unsorted
+
+# ==============================================================================
+# Shortcuts & QA
+# ==============================================================================
+
+alias ci := check
+alias fmt := fix
+alias cs := code-style
+alias cs-fix := code-style-fix
+alias test := tests
+alias phpunit := test-phpunit
+alias coverage := test-phpunit-coverage
+alias sa := test-static-analysis
+alias phpstan := test-phpstan
+alias psalm := test-psalm
+alias test-mutation := tests-mutation
+alias mutation := tests-mutation
+alias infection := tests-mutation
+
+# Run all fast CI checks (code style, formatting, static analysis, unit tests)
+[group('qa')]
+check: code-style oxfmt test-static-analysis test-phpunit
+
+# Autofix all formatting (PHP-CS-Fixer and Oxfmt)
+[group('qa')]
+fix: code-style-fix oxfmt-fix
+
+# ==============================================================================
+# Code style & formatting
+# ==============================================================================
+
+# Check PHP code style with PHP-CS-Fixer
+[group('style')]
+code-style *args='':
+    vendor/bin/php-cs-fixer fix --allow-risky=yes --config=.php-cs-fixer.dist.php --dry-run --diff {{args}}
+
+# Fix PHP code style with PHP-CS-Fixer
+[group('style')]
+code-style-fix *args='':
+    vendor/bin/php-cs-fixer fix --allow-risky=yes --config=.php-cs-fixer.dist.php {{args}}
+
+# Check non-PHP files formatting with Oxfmt
+[group('style')]
+oxfmt *args='':
+    nix run nixpkgs#oxfmt -- --check . {{args}}
+
+# Format non-PHP files with Oxfmt
+[group('style')]
+oxfmt-fix *args='':
+    nix run nixpkgs#oxfmt -- --write . {{args}}
+
+# ==============================================================================
+# Tests & static analysis
+# ==============================================================================
+
+# Run unit tests and static analysis
+[group('tests')]
+tests: test-phpunit test-static-analysis
+
+# Run all tests including mutation testing
+[group('tests')]
+tests-all: test-phpunit test-static-analysis tests-mutation
+
+# Run PHPUnit unit tests (without coverage)
+[group('tests')]
+test-phpunit *args='':
+    vendor/bin/phpunit --no-coverage {{args}}
+
+# Run PHPUnit unit tests with code coverage
+[group('tests')]
+test-phpunit-coverage *args='':
+    vendor/bin/phpunit {{args}}
+
+# Run all static analysis tools (PHPStan and Psalm)
+[group('tests')]
+test-static-analysis: test-phpstan test-psalm
+
+# Run PHPStan static analysis (level 8)
+[group('tests')]
+test-phpstan *args='':
+    vendor/bin/phpstan analyse --level=8 --no-progress src tests/static-analysis {{args}}
+
+# Run Psalm static analysis
+[group('tests')]
+test-psalm *args='':
+    vendor/bin/psalm --no-progress {{args}}
+
+# Run Infection mutation testing
+[group('tests')]
+tests-mutation *args='':
+    vendor/bin/infection run -j 2 {{args}}
+
+# ==============================================================================
+# Documentation
+# ==============================================================================
+
+# Build HTML documentation via Nix + Sphinx
+[group('docs')]
+docs-html:
+    nix run github:loophp/nix-sphinx#build -- -M html docs/ build/docs
+
+# Build PDF documentation via Nix + Sphinx
+[group('docs')]
+docs-pdf:
+    nix run github:loophp/nix-sphinx#build -- -M latexpdf docs/ build/docs
+
+# Serve documentation locally with live reload
+[group('docs')]
+docs-serve:
+    sphinx-autobuild ./docs ./build/docs
+
+# ==============================================================================
+# Composer & maintenance
+# ==============================================================================
+
+# Install Composer dependencies
+[group('maintenance')]
+install *args='':
+    composer install {{args}}
+
+# Update Composer dependencies
+[group('maintenance')]
+update *args='':
+    composer update {{args}}
+
+# Validate composer.json
+[group('maintenance')]
+composer-validate:
+    composer validate --no-check-publish --strict
+
+# Clean build artifacts and tool caches
+[group('maintenance')]
+clean:
+    rm -rf build/ .phpunit.cache/ .php-cs-fixer.cache
+
+# ==============================================================================
+# Benchmarks
+# ==============================================================================
 
 # List available benchmark scenarios
+[group('benchmarks')]
 bench-list:
     @php -d pcov.enabled=0 benchmarks/bench.php src list
 
 # Run hyperfine benchmarks across comma-separated git refs (use "current" for the working tree)
+[group('benchmarks')]
 bench refs="origin/master,current" scenario="" iterations="5" runs="5":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -53,10 +193,12 @@ bench refs="origin/master,current" scenario="" iterations="5" runs="5":
     done
 
 # Run the combined benchmark suite across all scenarios at once
+[group('benchmarks')]
 bench-all refs="origin/master,current" iterations="10" runs="5":
-    @just bench "{{refs}}" all "{{iterations}}" "{{runs}}"
+    @{{just_executable()}} bench "{{refs}}" all "{{iterations}}" "{{runs}}"
 
 # Benchmark the PHPUnit test suite across comma-separated git refs (use "current" for the working tree)
+[group('benchmarks')]
 bench-tests refs="origin/master,current" runs="10":
     #!/usr/bin/env bash
     set -euo pipefail

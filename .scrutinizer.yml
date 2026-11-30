@@ -1,7 +1,7 @@
 build:
     environment:
         php:
-            version: 8.1.12
+            version: 8.5
             ini:
                 xdebug.mode: off
             pecl_extensions:

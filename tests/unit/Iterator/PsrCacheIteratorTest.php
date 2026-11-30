@@ -22,7 +22,7 @@ final class PsrCacheIteratorTest extends TestCase
 {
     public function testCacheData(): void
     {
-        $cache = $this->createMock(CacheItemPoolInterface::class);
+        $cache = $this->createStub(CacheItemPoolInterface::class);
         $it = new ArrayIterator(range('a', 'e'));
 
         $iterator = new PsrCacheIterator($it, $cache);

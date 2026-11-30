@@ -6,107 +6,104 @@ namespace tests\loophp\collection;
 
 use loophp\collection\Collection;
 use loophp\PhpUnitIterableAssertions\Traits\IterableAssertions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use tests\loophp\collection\Traits\GenericCollectionProviders;
 
 /**
  * @internal
- *
- * @coversDefaultClass \loophp\collection
  */
 final class CustomCollectionGenericOperationTest extends TestCase
 {
     use GenericCollectionProviders;
     use IterableAssertions;
 
-    /**
-     * @dataProvider allOperationProvider
-     * @dataProvider appendOperationProvider
-     * @dataProvider applyOperationProvider
-     * @dataProvider associateOperationProvider
-     * @dataProvider averagesOperationProvider
-     * @dataProvider cacheOperationProvider
-     * @dataProvider chunkOperationProvider
-     * @dataProvider coalesceOperationProvider
-     * @dataProvider collapseOperationProvider
-     * @dataProvider columnOperationProvider
-     * @dataProvider combinateOperationProvider
-     * @dataProvider combineOperationProvider
-     * @dataProvider compactOperationProvider
-     * @dataProvider cycleOperationProvider
-     * @dataProvider dedupeOperationProvider
-     * @dataProvider diffOperationProvider
-     * @dataProvider diffKeysOperationProvider
-     * @dataProvider distinctOperationProvider
-     * @dataProvider dropOperationProvider
-     * @dataProvider dropWhileOperationProvider
-     * @dataProvider dumpOperationProvider
-     * @dataProvider duplicateOperationProvider
-     * @dataProvider explodeOperationProvider
-     * @dataProvider filterOperationProvider
-     * @dataProvider flatMapOperationProvider
-     * @dataProvider flattenOperationProvider
-     * @dataProvider flipOperationProvider
-     * @dataProvider forgetOperationProvider
-     * @dataProvider frequencyOperationProvider
-     * @dataProvider groupOperationProvider
-     * @dataProvider groupByOperationProvider
-     * @dataProvider ifThenElseOperationProvider
-     * @dataProvider initOperationProvider
-     * @dataProvider initsOperationProvider
-     * @dataProvider interleaveOperationProvider
-     * @dataProvider intersectOperationProvider
-     * @dataProvider intersectKeysOperationProvider
-     * @dataProvider intersperseOperationProvider
-     * @dataProvider keysOperationProvider
-     * @dataProvider limitOperationProvider
-     * @dataProvider linesOperationProvider
-     * @dataProvider mapOperationProvider
-     * @dataProvider mapNOperationProvider
-     * @dataProvider matchingOperationProvider
-     * @dataProvider mergeOperationProvider
-     * @dataProvider normalizeOperationProvider
-     * @dataProvider nthOperationProvider
-     * @dataProvider packOperationProvider
-     * @dataProvider padOperationProvider
-     * @dataProvider pairOperationProvider
-     * @dataProvider permutateOperationProvider
-     * @dataProvider pipeOperationProvider
-     * @dataProvider pluckOperationProvider
-     * @dataProvider prependOperationProvider
-     * @dataProvider productOperationProvider
-     * @dataProvider reductionOperationProvider
-     * @dataProvider rejectOperationProvider
-     * @dataProvider reverseOperationProvider
-     * @dataProvider scaleOperationProvider
-     * @dataProvider scanLeftOperationProvider
-     * @dataProvider scanLeft1OperationProvider
-     * @dataProvider scanRightOperationProvider
-     * @dataProvider scanRight1OperationProvider
-     * @dataProvider shuffleOperationProvider
-     * @dataProvider sinceOperationProvider
-     * @dataProvider sliceOperationProvider
-     * @dataProvider slidingOperationProvider
-     * @dataProvider sortOperationProvider
-     * @dataProvider splitOperationProvider
-     * @dataProvider squashOperationProvider
-     * @dataProvider strictOperationProvider
-     * @dataProvider tailOperationProvider
-     * @dataProvider tailsOperationProvider
-     * @dataProvider takeWhileOperationProvider
-     * @dataProvider transposeOperationProvider
-     * @dataProvider unpackOperationProvider
-     * @dataProvider unpairOperationProvider
-     * @dataProvider untilOperationProvider
-     * @dataProvider unwindowOperationProvider
-     * @dataProvider unwrapOperationProvider
-     * @dataProvider unzipOperationProvider
-     * @dataProvider whenOperationProvider
-     * @dataProvider windowOperationProvider
-     * @dataProvider wordsOperationProvider
-     * @dataProvider wrapOperationProvider
-     * @dataProvider zipOperationProvider
-     */
+    #[DataProvider('allOperationProvider')]
+    #[DataProvider('appendOperationProvider')]
+    #[DataProvider('applyOperationProvider')]
+    #[DataProvider('associateOperationProvider')]
+    #[DataProvider('averagesOperationProvider')]
+    #[DataProvider('cacheOperationProvider')]
+    #[DataProvider('chunkOperationProvider')]
+    #[DataProvider('coalesceOperationProvider')]
+    #[DataProvider('collapseOperationProvider')]
+    #[DataProvider('columnOperationProvider')]
+    #[DataProvider('combinateOperationProvider')]
+    #[DataProvider('combineOperationProvider')]
+    #[DataProvider('compactOperationProvider')]
+    #[DataProvider('cycleOperationProvider')]
+    #[DataProvider('dedupeOperationProvider')]
+    #[DataProvider('diffOperationProvider')]
+    #[DataProvider('diffKeysOperationProvider')]
+    #[DataProvider('distinctOperationProvider')]
+    #[DataProvider('dropOperationProvider')]
+    #[DataProvider('dropWhileOperationProvider')]
+    #[DataProvider('dumpOperationProvider')]
+    #[DataProvider('duplicateOperationProvider')]
+    #[DataProvider('explodeOperationProvider')]
+    #[DataProvider('filterOperationProvider')]
+    #[DataProvider('flatMapOperationProvider')]
+    #[DataProvider('flattenOperationProvider')]
+    #[DataProvider('flipOperationProvider')]
+    #[DataProvider('forgetOperationProvider')]
+    #[DataProvider('frequencyOperationProvider')]
+    #[DataProvider('groupOperationProvider')]
+    #[DataProvider('groupByOperationProvider')]
+    #[DataProvider('ifThenElseOperationProvider')]
+    #[DataProvider('initOperationProvider')]
+    #[DataProvider('initsOperationProvider')]
+    #[DataProvider('interleaveOperationProvider')]
+    #[DataProvider('intersectOperationProvider')]
+    #[DataProvider('intersectKeysOperationProvider')]
+    #[DataProvider('intersperseOperationProvider')]
+    #[DataProvider('keysOperationProvider')]
+    #[DataProvider('limitOperationProvider')]
+    #[DataProvider('linesOperationProvider')]
+    #[DataProvider('mapOperationProvider')]
+    #[DataProvider('mapNOperationProvider')]
+    #[DataProvider('matchingOperationProvider')]
+    #[DataProvider('mergeOperationProvider')]
+    #[DataProvider('normalizeOperationProvider')]
+    #[DataProvider('nthOperationProvider')]
+    #[DataProvider('packOperationProvider')]
+    #[DataProvider('padOperationProvider')]
+    #[DataProvider('pairOperationProvider')]
+    #[DataProvider('permutateOperationProvider')]
+    #[DataProvider('pipeOperationProvider')]
+    #[DataProvider('pluckOperationProvider')]
+    #[DataProvider('prependOperationProvider')]
+    #[DataProvider('productOperationProvider')]
+    #[DataProvider('reductionOperationProvider')]
+    #[DataProvider('rejectOperationProvider')]
+    #[DataProvider('reverseOperationProvider')]
+    #[DataProvider('scaleOperationProvider')]
+    #[DataProvider('scanLeftOperationProvider')]
+    #[DataProvider('scanLeft1OperationProvider')]
+    #[DataProvider('scanRightOperationProvider')]
+    #[DataProvider('scanRight1OperationProvider')]
+    #[DataProvider('shuffleOperationProvider')]
+    #[DataProvider('sinceOperationProvider')]
+    #[DataProvider('sliceOperationProvider')]
+    #[DataProvider('slidingOperationProvider')]
+    #[DataProvider('sortOperationProvider')]
+    #[DataProvider('splitOperationProvider')]
+    #[DataProvider('squashOperationProvider')]
+    #[DataProvider('strictOperationProvider')]
+    #[DataProvider('tailOperationProvider')]
+    #[DataProvider('tailsOperationProvider')]
+    #[DataProvider('takeWhileOperationProvider')]
+    #[DataProvider('transposeOperationProvider')]
+    #[DataProvider('unpackOperationProvider')]
+    #[DataProvider('unpairOperationProvider')]
+    #[DataProvider('untilOperationProvider')]
+    #[DataProvider('unwindowOperationProvider')]
+    #[DataProvider('unwrapOperationProvider')]
+    #[DataProvider('unzipOperationProvider')]
+    #[DataProvider('whenOperationProvider')]
+    #[DataProvider('windowOperationProvider')]
+    #[DataProvider('wordsOperationProvider')]
+    #[DataProvider('wrapOperationProvider')]
+    #[DataProvider('zipOperationProvider')]
     public function testCollectionGeneric(
         string $operation,
         array $parameters,
@@ -127,37 +124,35 @@ final class CustomCollectionGenericOperationTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider compareOperationProvider
-     * @dataProvider containsOperationProvider
-     * @dataProvider currentOperationProvider
-     * @dataProvider equalsOperationProvider
-     * @dataProvider everyOperationProvider
-     * @dataProvider falsyOperationProvider
-     * @dataProvider findOperationProvider
-     * @dataProvider firstOperationProvider
-     * @dataProvider foldLeftOperationProvider
-     * @dataProvider foldLeft1OperationProvider
-     * @dataProvider foldRightOperationProvider
-     * @dataProvider foldRight1OperationProvider
-     * @dataProvider getOperationProvider
-     * @dataProvider hasOperationProvider
-     * @dataProvider headOperationProvider
-     * @dataProvider implodeOperationProvider
-     * @dataProvider isEmptyOperationProvider
-     * @dataProvider isNotEmptyOperationProvider
-     * @dataProvider keyOperationProvider
-     * @dataProvider lastOperationProvider
-     * @dataProvider matchOperationProvider
-     * @dataProvider maxOperationProvider
-     * @dataProvider minOperationProvider
-     * @dataProvider nullsyOperationProvider
-     * @dataProvider reduceOperationProvider
-     * @dataProvider sameOperationProvider
-     * @dataProvider truthyOperationProvider
-     * @dataProvider unlinesOperationProvider
-     * @dataProvider unwordsOperationProvider
-     */
+    #[DataProvider('compareOperationProvider')]
+    #[DataProvider('containsOperationProvider')]
+    #[DataProvider('currentOperationProvider')]
+    #[DataProvider('equalsOperationProvider')]
+    #[DataProvider('everyOperationProvider')]
+    #[DataProvider('falsyOperationProvider')]
+    #[DataProvider('findOperationProvider')]
+    #[DataProvider('firstOperationProvider')]
+    #[DataProvider('foldLeftOperationProvider')]
+    #[DataProvider('foldLeft1OperationProvider')]
+    #[DataProvider('foldRightOperationProvider')]
+    #[DataProvider('foldRight1OperationProvider')]
+    #[DataProvider('getOperationProvider')]
+    #[DataProvider('hasOperationProvider')]
+    #[DataProvider('headOperationProvider')]
+    #[DataProvider('implodeOperationProvider')]
+    #[DataProvider('isEmptyOperationProvider')]
+    #[DataProvider('isNotEmptyOperationProvider')]
+    #[DataProvider('keyOperationProvider')]
+    #[DataProvider('lastOperationProvider')]
+    #[DataProvider('matchOperationProvider')]
+    #[DataProvider('maxOperationProvider')]
+    #[DataProvider('minOperationProvider')]
+    #[DataProvider('nullsyOperationProvider')]
+    #[DataProvider('reduceOperationProvider')]
+    #[DataProvider('sameOperationProvider')]
+    #[DataProvider('truthyOperationProvider')]
+    #[DataProvider('unlinesOperationProvider')]
+    #[DataProvider('unwordsOperationProvider')]
     public function testGenericScalar(
         string $operation,
         array $parameters,

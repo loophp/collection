@@ -14,14 +14,16 @@ Unit tests are written with `PHPUnit`_ and can be executed locally with:
 
 .. code-block:: bash
 
-    ./vendor/bin/phpunit
+    just test-phpunit
+    # with coverage:
+    just test-phpunit-coverage
 
 `PHPInfection`_ is also used for mutation testing to ensure the code is
 thoroughly tested:
 
 .. code-block:: bash
 
-    ./vendor/bin/infection run -j 2
+    just tests-mutation
 
 Static analysis
 ---------------
@@ -31,8 +33,10 @@ Type-level tests live in ``tests/static-analysis``.
 
 .. code-block:: bash
 
-    ./vendor/bin/phpstan analyse --level=8 src tests/static-analysis
-    ./vendor/bin/psalm
+    just test-static-analysis
+    # or individually:
+    just test-phpstan
+    just test-psalm
 
 Benchmarks
 ----------
@@ -59,24 +63,29 @@ tree) using isolated ``git worktree`` checkouts:
 Code style
 ----------
 
-The PHP code style is based on `PSR-12`_ plus project-specific conventions.
-To format non-PHP files across the project with `Prettier`_:
+The PHP code style is based on `PSR-12`_ plus project-specific conventions,
+enforced with `PHP-CS-Fixer`_. Non-PHP files are formatted with `Oxfmt`_:
 
 .. code-block:: bash
 
-    nix run nixpkgs#nodePackages.prettier --impure -- --write .
+    just code-style       # or: just cs
+    just code-style-fix   # or: just cs-fix
+    just oxfmt
+    just oxfmt-fix
+
+    # Run all fast QA checks (code style, formatting, static analysis, unit tests):
+    just check
 
 Documentation
 -------------
 
 The project's documentation is built with `Sphinx`_.
-To run a local documentation server and preview your changes:
 
 .. code-block:: bash
 
-    composer doc-server
-    # or:
-    sphinx-autobuild ./docs ./build/docs
+    just docs-html
+    just docs-pdf
+    just docs-serve
 
 .. _PSR-12: https://www.php-fig.org/psr/psr-12/
 .. _GitHub Actions: https://github.com/loophp/collection/actions
@@ -84,8 +93,8 @@ To run a local documentation server and preview your changes:
 .. _PHPInfection: https://github.com/infection/infection
 .. _PHPStan: https://github.com/phpstan/phpstan
 .. _Psalm: https://github.com/vimeo/psalm
-.. _Mago: https://mago.carthage.software/
+.. _PHP-CS-Fixer: https://cs.symfony.com/
 .. _hyperfine: https://github.com/sharkdp/hyperfine
 .. _just: https://github.com/casey/just
-.. _Prettier: https://prettier.io/
+.. _Oxfmt: https://oxc.rs/docs/guide/usage/formatter.html
 .. _Sphinx: https://www.sphinx-doc.org/
