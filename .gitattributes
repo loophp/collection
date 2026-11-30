@@ -11,7 +11,6 @@
 /.oxfmtrc.json export-ignore
 /.php-cs-fixer.dist.php export-ignore
 /.readthedocs.yml export-ignore
-/.scrutinizer.yml export-ignore
 /CHANGELOG.md export-ignore
 /infection.json export-ignore
 /justfile export-ignore
