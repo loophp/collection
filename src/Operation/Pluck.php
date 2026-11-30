@@ -8,10 +8,10 @@ use ArrayAccess;
 use Closure;
 use Generator;
 use loophp\collection\Contract\Collection;
-use ReflectionClass;
+use ReflectionProperty;
 
 use function array_key_exists;
-use function in_array;
+use function count;
 use function is_array;
 use function is_object;
 use function is_scalar;
@@ -25,83 +25,106 @@ use function is_scalar;
 final class Pluck extends AbstractOperation
 {
     /**
-     * @return Closure(T):Closure(T):Closure(iterable<TKey, T>):Generator<int, T|iterable<int, T>, mixed, void>
+     * @return Closure(array<int, string>|array-key): (Closure(mixed): (Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>))
      */
     public function __invoke(): Closure
     {
         return
             /**
-             * @param T $key
+             * @param array<int, string>|array-key $key
              *
-             * @return Closure(T): Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>
+             * @return Closure(mixed): (Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>)
              */
-            static fn (mixed $key): Closure =>
-                /**
-                 * @param T $default
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>
-                 */
-                static fn (mixed $default): Closure =>
+            static function (mixed $key): Closure {
+                /** @var list<array-key> $segments */
+                $segments = is_scalar($key) ? explode('.', trim((string) $key, '.')) : array_values($key);
+                $segmentCount = count($segments);
+                /** @var array<int, bool> $hasWildcardAfter */
+                $hasWildcardAfter = [];
+                $seenWildcard = false;
+
+                for ($i = $segmentCount - 1; 0 <= $i; --$i) {
+                    $hasWildcardAfter[$i] = $seenWildcard;
+
+                    if ('*' === $segments[$i]) {
+                        $seenWildcard = true;
+                    }
+                }
+
+                return
                     /**
-                     * @param iterable<TKey, T> $iterable
-                     *
-                     * @return Generator<int, T|iterable<int, T>, mixed, void>
+                     * @return Closure(iterable<TKey, T>): Generator<int, T|iterable<int, T>, mixed, void>
                      */
-                    static function (iterable $iterable) use ($key, $default): Generator {
-                        $pick =
-                            /**
-                             * @param iterable<TKey, T> $iterable
-                             * @param iterable<TKey, T>|T $target
-                             * @param array<int, string> $key
-                             * @param T $default
-                             *
-                             * @return iterable<int, T>|T
-                             */
-                            static function (iterable $iterable, mixed $target, array $key, mixed $default = null) use (&$pick) {
-                                while (null !== $segment = array_shift($key)) {
-                                    if ('*' === $segment) {
-                                        if (!is_iterable($target)) {
-                                            return $default;
-                                        }
+                    static fn (mixed $default): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, T|iterable<int, T>, mixed, void>
+ */ => static function (iterable $iterable) use ($segments, $segmentCount, $hasWildcardAfter, $default): Generator {
+    /** @var array<string, ReflectionProperty> $propertyCache */
+    $propertyCache = [];
 
-                                        /** @var array<int, T> $result */
-                                        $result = [];
+    $pick =
+        /**
+         * @param iterable<TKey, T>|T $target
+         *
+         * @return iterable<int, T>|T
+         */
+        static function (mixed $target, int $offset, mixed $default = null) use (&$pick, &$propertyCache, $segments, $segmentCount, $hasWildcardAfter): mixed {
+            for ($i = $offset; $i < $segmentCount; ++$i) {
+                $segment = $segments[$i];
 
-                                        foreach ($target as $item) {
-                                            $result[] = $pick($iterable, $item, $key);
-                                        }
+                if ('*' === $segment) {
+                    if (!is_iterable($target)) {
+                        /** @var T $default */
+                        return $default;
+                    }
 
-                                        /** @var Generator<TKey, T> $collapse */
-                                        $collapse = (new Collapse())()($result);
+                    /** @var array<int, T> $result */
+                    $result = [];
 
-                                        return in_array('*', $key, true) ? $collapse : $result;
-                                    }
+                    /** @var iterable<TKey, T>|T $item */
+                    foreach ($target as $item) {
+                        /** @var T $picked */
+                        $picked = $pick($item, $i + 1);
+                        $result[] = $picked;
+                    }
 
-                                    if (is_array($target) && array_key_exists($segment, $target)) {
-                                        /** @var T $target */
-                                        $target = $target[$segment];
-                                    } elseif (($target instanceof ArrayAccess) && ($target->offsetExists($segment))) {
-                                        /** @var T $target */
-                                        $target = $target[$segment];
-                                    } elseif ($target instanceof Collection) {
-                                        /** @var T $target */
-                                        $target = ((new Get())()($segment)($default)($target))->current();
-                                    } elseif (is_object($target) && property_exists($target, $segment)) {
-                                        /** @var T $target */
-                                        $target = (new ReflectionClass($target))->getProperty($segment)->getValue($target);
-                                    } else {
-                                        $target = $default;
-                                    }
-                                }
+                    if ($hasWildcardAfter[$i]) {
+                        return (new Collapse())()($result);
+                    }
 
-                                return $target;
-                            };
+                    return $result;
+                }
 
-                        $key = is_scalar($key) ? explode('.', trim((string) $key, '.')) : $key;
+                if (is_array($target) && array_key_exists($segment, $target)) {
+                    /** @var T $target */
+                    $target = $target[$segment];
+                } elseif (($target instanceof ArrayAccess) && $target->offsetExists($segment)) {
+                    /** @var T $target */
+                    $target = $target[$segment];
+                } elseif ($target instanceof Collection) {
+                    /** @var T $target */
+                    $target = $target->get($segment, $default);
+                } elseif (is_object($target) && property_exists($target, (string) $segment)) {
+                    $propName = (string) $segment;
+                    $cacheKey = $target::class . "\0" . $propName;
+                    $property = $propertyCache[$cacheKey] ??= new ReflectionProperty($target, $propName);
+                    /** @var T $target */
+                    $target = $property->getValue($target);
+                } else {
+                    /** @var T $target */
+                    $target = $default;
+                }
+            }
 
-                        foreach ($iterable as $value) {
-                            yield $pick($iterable, $value, $key, $default);
-                        }
-                    };
+            return $target;
+        };
+
+    foreach ($iterable as $value) {
+        yield $pick($value, 0, $default);
+    }
+};
+            };
     }
 }

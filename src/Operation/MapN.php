@@ -16,7 +16,7 @@ use Generator;
 final class MapN extends AbstractOperation
 {
     /**
-     * @return Closure(callable(mixed, mixed, iterable<TKey, T>): mixed ...): Closure(iterable<TKey, T>): Generator<mixed, mixed>
+     * @return Closure((callable(mixed, mixed, iterable<TKey, T>): mixed) ...): (Closure(iterable<TKey, T>): Generator<mixed, mixed>)
      */
     public function __invoke(): Closure
     {
@@ -24,26 +24,19 @@ final class MapN extends AbstractOperation
             /**
              * @param callable(mixed, mixed, iterable<TKey, T>): mixed ...$callbacks
              */
-            static fn (callable ...$callbacks): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<mixed, mixed>
-                 */
-                static function (iterable $iterable) use ($callbacks): Generator {
-                    $callbackFactory =
-                        /**
-                         * @return Closure(mixed, callable(mixed, mixed, iterable<TKey, T>): mixed): mixed
-                         */
-                        static fn (mixed $key): Closure =>
-                            /**
-                             * @param callable(mixed, mixed, iterable<TKey, T>): mixed $callback
-                             */
-                            static fn (mixed $carry, callable $callback): mixed => $callback($carry, $key, $iterable);
+            static fn (callable ...$callbacks): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<mixed, mixed>
+ */ => static function (iterable $iterable) use ($callbacks): Generator {
+    foreach ($iterable as $key => $value) {
+        foreach ($callbacks as $callback) {
+            $value = $callback($value, $key, $iterable);
+        }
 
-                    foreach ($iterable as $key => $value) {
-                        yield $key => array_reduce($callbacks, $callbackFactory($key), $value);
-                    }
-                };
+        yield $key => $value;
+    }
+};
     }
 }

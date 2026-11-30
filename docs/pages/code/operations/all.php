@@ -36,7 +36,7 @@ print_r($collection->all(false)); // ['foo' => 1, 'bar' => 2]
 print_r($collection->all()); // [1, 2]
 
 // Example 3 -> standalone operation usage
-$even = static fn (int $value): bool => $value % 2 === 0;
+$even = static fn (int $value): bool => 0 === $value % 2;
 
 $piped = Pipe::of()(Filter::of()($even), All::of()(true))([1, 2, 3, 4]);
 print_r(iterator_to_array($piped)); // [2, 4]

@@ -17,14 +17,14 @@ use loophp\iterators\UnpackIterableAggregate;
 final class Unpack extends AbstractOperation
 {
     /**
-     * @return Closure(iterable<mixed, array{0: TKey, 1: T}>): Generator<TKey, T>
+     * @return Closure(iterable<array-key, array{0: TKey, 1: T}>): Generator<TKey, T>
      */
     public function __invoke(): Closure
     {
         return
            /**
-            * @param iterable<mixed, array{0: TKey, 1: T}> $iterable
+            * @param iterable<array-key, array{0: TKey, 1: T}> $iterable
             */
-           static fn (iterable $iterable): Generator => yield from new UnpackIterableAggregate($iterable);
+           static fn (iterable $iterable): Generator => new UnpackIterableAggregate($iterable)->getIterator();
     }
 }

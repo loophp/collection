@@ -17,26 +17,29 @@ use Stringable;
 final class Implode extends AbstractOperation
 {
     /**
-     * @return Closure(string): Closure(iterable<TKey, T>): Generator<TKey, string>
+     * @return Closure(string): (Closure(iterable<TKey, T>): Generator<int, string>)
      */
     public function __invoke(): Closure
     {
         return
             /**
-             * @return Closure(iterable<TKey, T>): Generator<TKey, string>
+             * @return Closure(iterable<TKey, T>): Generator<int, string>
              */
-            static function (string $glue): Closure {
-                /** @var Closure(iterable<TKey, T>): Generator<TKey, string> $pipe */
-                $pipe = (new Pipe())()(
-                    (new Intersperse())()($glue)(1)(0),
-                    (new Limit())()(-1)(1),
-                    (new Reduce())()(
-                        static fn (string $carry, string|Stringable $item): string => $carry .= (string) $item
-                    )('')
-                );
+            static fn (string $glue): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, string>
+ */ => static function (iterable $iterable) use ($glue): Generator {
+    /** @var list<string> $parts */
+    $parts = [];
 
-                // Point free style.
-                return $pipe;
-            };
+    foreach ($iterable as $item) {
+        /* @var string|Stringable $item */
+        $parts[] = (string) $item;
+    }
+
+    yield implode($glue, $parts);
+};
     }
 }

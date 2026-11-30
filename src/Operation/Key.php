@@ -16,7 +16,7 @@ use Generator;
 final class Key extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(iterable<TKey, T>): Generator<int, TKey>
+     * @return Closure(int): (Closure(iterable<TKey, T>): Generator<int, TKey>)
      */
     public function __invoke(): Closure
     {
@@ -25,14 +25,13 @@ final class Key extends AbstractOperation
              * @return Closure(iterable<TKey, T>): Generator<int, TKey>
              */
             static function (int $index): Closure {
-                /** @var Closure(iterable<TKey, T>): Generator<int, TKey> $pipe */
-                $pipe = (new Pipe())()(
+                /** @var Closure(iterable<TKey, T>): Generator<int, TKey> */
+                return (new Pipe())()(
                     (new Limit())()(1)($index),
                     (new Flip())()
                 );
 
                 // Point free style.
-                return $pipe;
             };
     }
 }

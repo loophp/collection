@@ -20,14 +20,14 @@ final class Max extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        $comparator =
+        $comparator
             /**
              * @param T $carry
              * @param T $value
              *
              * @return T
              */
-            static fn (mixed $carry, mixed $value): mixed => max($value, $carry);
+            = static fn (mixed $carry, mixed $value): mixed => max($value, $carry);
 
         return (new Compare())()($comparator);
     }

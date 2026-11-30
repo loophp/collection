@@ -24,10 +24,10 @@ final class Wrap extends AbstractOperation
         $pipe = (new Pipe())()(
             (new Map())()(
                 /**
-                 * @param T $value
-                 * @param TKey $key
+                 * @param T         $value
+                 * @param array-key $key
                  *
-                 * @return array<TKey, T>
+                 * @return array<array-key, T>
                  */
                 static fn (mixed $value, mixed $key): array => [$key => $value]
             ),

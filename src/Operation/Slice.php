@@ -16,7 +16,7 @@ use Generator;
 final class Slice extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(int=): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(int): (Closure(int=): (Closure(iterable<TKey, T>): Generator<TKey, T>))
      */
     public function __invoke(): Closure
     {
@@ -24,26 +24,9 @@ final class Slice extends AbstractOperation
             /**
              * @return Closure(int=): Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (int $offset): Closure =>
-                /**
-                 * @return Closure(iterable<TKey, T>): Generator<TKey, T>
-                 */
-                static function (int $length = -1) use ($offset): Closure {
-                    /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $skip */
-                    $skip = (new Limit())()(-1)($offset);
-
-                    if (-1 === $length) {
-                        return $skip;
-                    }
-
-                    /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $pipe */
-                    $pipe = (new Pipe())()(
-                        $skip,
-                        (new Limit())()($length)(0)
-                    );
-
-                    // Point free style.
-                    return $pipe;
-                };
+            static fn (int $offset): Closure
+/**
+ * @return Closure(iterable<TKey, T>): Generator<TKey, T>
+ */ => static fn (int $length = -1): Closure => (new Limit())()($length)($offset);
     }
 }

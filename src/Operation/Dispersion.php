@@ -25,21 +25,21 @@ final class Dispersion extends AbstractOperation
             (new Normalize())(),
             (new ScanLeft())()(
                 /**
-                 * @param array<numeric-string|int<0,1>, T> $acc
-                 * @param T $value
+                 * @param array{0: float|int<0,1>, 1: T|null} $acc
+                 * @param T                                   $value
                  *
-                 * @return list{float|int<0,1>, T}
+                 * @return array{0: float|int<0,1>, 1: T}
                  */
                 static function (array $acc, mixed $value, int $key): array {
                     [$c, $v] = $acc;
 
-                    return [(0 === $key) ? 0 : (($c * ($key - 1) + (($v === $value) ? 0 : 1)) / $key), $value];
+                    return [(0 === $key) ? 0 : (((float) $c * (float) ($key - 1) + (($v === $value) ? 0.0 : 1.0)) / (float) $key), $value];
                 }
             )([0, null]),
             (new Drop())()(1),
             (new Map())()(
                 /**
-                 * @param array<numeric-string|int<0,1>, T> $value
+                 * @param array{0: float|int<0,1>, 1: T|null} $value
                  *
                  * @return float|int<0,1>
                  */

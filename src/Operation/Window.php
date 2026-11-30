@@ -6,10 +6,8 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use loophp\iterators\LimitIterableAggregate;
-use loophp\iterators\ReductionIterableAggregate;
 
-use function array_slice;
+use function count;
 
 /**
  * @immutable
@@ -20,7 +18,7 @@ use function array_slice;
 final class Window extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(iterable<TKey, T>): Generator<TKey|int, list<T>>
+     * @return Closure(int): (Closure(iterable<TKey, T>): Generator<TKey|int, list<T>>)
      */
     public function __invoke(): Closure
     {
@@ -28,22 +26,54 @@ final class Window extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<TKey|int, list<T>>
              */
-            static fn (int $size): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey|int, list<T>>
-                 */
-                static fn (iterable $iterable): Generator => yield from new LimitIterableAggregate(new ReductionIterableAggregate(
-                    $iterable,
-                    /**
-                     * @param list<T> $stack
-                     * @param T $current
-                     *
-                     * @return list<T>
-                     */
-                    static fn (array $stack, mixed $current): array => array_slice([...$stack, $current], ++$size * -1),
-                    []
-                ), 1);
+            static fn (int $size): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey|int, list<T>>
+ */ => static function (iterable $iterable) use ($size): Generator {
+    if (-1 > $size) {
+        foreach ($iterable as $key => $_) {
+            yield $key => [];
+        }
+
+        return;
+    }
+
+    if (-1 === $size) {
+        /** @var list<T> $stack */
+        $stack = [];
+
+        foreach ($iterable as $key => $value) {
+            $stack[] = $value;
+
+            yield $key => $stack;
+        }
+
+        return;
+    }
+
+    if (0 === $size) {
+        foreach ($iterable as $key => $value) {
+            yield $key => [$value];
+        }
+
+        return;
+    }
+
+    $maxLength = $size + 1;
+    /** @var list<T> $stack */
+    $stack = [];
+
+    foreach ($iterable as $key => $value) {
+        $stack[] = $value;
+
+        if (count($stack) > $maxLength) {
+            array_shift($stack);
+        }
+
+        yield $key => $stack;
+    }
+};
     }
 }

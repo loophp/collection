@@ -6,8 +6,7 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-
-use function in_array;
+use loophp\collection\Utils\StrictSet;
 
 /**
  * @immutable
@@ -18,7 +17,12 @@ use function in_array;
 final class Compact extends AbstractOperation
 {
     /**
-     * @return Closure(array<T>): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @var array{0: null, 1: array<mixed>, 2: int, 3: bool, 4: string}
+     */
+    public const VALUES = [null, [], 0, false, ''];
+
+    /**
+     * @return Closure(array<T>): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -29,22 +33,13 @@ final class Compact extends AbstractOperation
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
             static function (array $values): Closure {
-                $filterCallback =
-                    /**
-                     * @param non-empty-array<int, (null|array|int|bool|string|T)> $values
-                     */
-                    static fn (array $values): Closure =>
-                        /**
-                         * @param T $value
-                         */
-                        static fn (mixed $value): bool => !in_array($value, $values, true);
+                $set = StrictSet::fromIterable([] === $values ? self::VALUES : $values);
 
                 return (new Filter())()(
-                    $filterCallback(
-                        [] === $values ?
-                            Nullsy::VALUES :
-                            $values
-                    )
+                    /**
+                     * @param T $value
+                     */
+                    static fn (mixed $value): bool => !$set->has($value)
                 );
             };
     }

@@ -6,7 +6,6 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use Iterator;
 
 /**
  * @immutable
@@ -17,32 +16,36 @@ use Iterator;
 final class Times extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(null|callable(int): (int|T)): Closure(null|Iterator<TKey, T>): Generator<int, int|T>
+     * @return Closure(int): (Closure(callable(int): (int|T)|null): (Closure(): Generator<int, int|T>))
      */
     public function __invoke(): Closure
     {
         return
             /**
-             * @return Closure(null|callable(int): (int|T)): Closure(): Generator<int, int|T>
+             * @return Closure(callable(int): (int|T)|null): Closure(): Generator<int, int|T>
              */
-            static fn (int $number = 0): Closure =>
-                /**
-                 * @return Closure(): Generator<int, int|T>
-                 */
-                static fn (?callable $callback = null): Closure =>
-                    /**
-                     * @return Generator<int, int|T>
-                     */
-                    static function () use ($number, $callback): Generator {
-                        if (1 > $number) {
-                            return;
-                        }
+            static fn (int $number = 0): Closure
+/**
+ * @return Closure(): Generator<int, int|T>
+ */ => static fn (?callable $callback = null): Closure
+/**
+ * @return Generator<int, int|T>
+ */ => static function () use ($number, $callback): Generator {
+    if (1 > $number) {
+        return;
+    }
 
-                        $callback ??= static fn (int $value): int => $value;
+    if (null === $callback) {
+        for ($current = 1; $current <= $number; ++$current) {
+            yield $current;
+        }
 
-                        for ($current = 1; $current <= $number; ++$current) {
-                            yield $callback($current);
-                        }
-                    };
+        return;
+    }
+
+    for ($current = 1; $current <= $number; ++$current) {
+        yield $callback($current);
+    }
+};
     }
 }

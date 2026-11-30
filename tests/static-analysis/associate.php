@@ -12,20 +12,20 @@ use loophp\collection\Contract\Collection as CollectionInterface;
  */
 function associate_checkIntInt(CollectionInterface $collection): void {}
 /**
- * @phpstan-param CollectionInterface<string, string> $collection
+ * @phpstan-param CollectionInterface<non-falsy-string, non-falsy-string> $collection
  *
  * @psalm-param CollectionInterface<non-empty-string, non-empty-string> $collection
  */
 function associate_checkStringString(CollectionInterface $collection): void {}
 /**
- * @phpstan-param CollectionInterface<string, bool> $collection
+ * @phpstan-param CollectionInterface<non-falsy-string, bool> $collection
  *
  * @psalm-param CollectionInterface<non-empty-string, bool> $collection
  */
 function associate_checkStringBool(CollectionInterface $collection): void {}
 
 $square = static fn (int $val): int => $val ** 2;
-$toBoldString = static fn (int $val): string => sprintf('*%s*', $val);
+$toBoldString = static fn (int $val): string => sprintf('Item %s', $val);
 $isEven = static fn (int $val): bool => 0 === $val % 2;
 
 associate_checkIntInt(Collection::fromIterable([1, 2, 3])->associate($square, $square));

@@ -16,9 +16,9 @@ $primesGenerator = static function (Iterator $iterator) use (&$primesGenerator):
 
     $iterator->next();
 
-    return $iterator->valid() ?
-        yield from $primesGenerator($iterator) :
-        null;
+    return $iterator->valid()
+        ? yield from $primesGenerator($iterator)
+        : null;
 };
 
 $integerGenerator = static function (int $init, callable $succ) use (&$integerGenerator): Generator {

@@ -26,15 +26,15 @@ final class Pair extends AbstractOperation
             (new Chunk())()(2),
             (new Associate())()(
                 /**
-                 * @param TKey $key
-                 * @param array{0: TKey, 1: T} $value
+                 * @param TKey                   $key
+                 * @param array{0?: TKey, 1?: T} $value
                  *
                  * @return TKey|null
                  */
                 static fn (mixed $key, array $value): mixed => $value[0] ?? null
             )(
                 /**
-                 * @param array{0: TKey, 1: T} $value
+                 * @param array{0?: TKey, 1?: T} $value
                  *
                  * @return T|null
                  */

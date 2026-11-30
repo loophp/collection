@@ -25,6 +25,6 @@ interface Scaleable
         float $upperBound,
         float $wantedLowerBound = 0.0,
         float $wantedUpperBound = 1.0,
-        float $base = 0.0
+        float $base = 0.0,
     ): Collection;
 }

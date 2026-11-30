@@ -16,7 +16,7 @@ use Generator;
 final class Drop extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(int): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {

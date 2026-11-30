@@ -18,7 +18,7 @@ use loophp\collection\Utils\CallbacksArrayReducer;
 final class Split extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure((callable(T, TKey): bool)...): Closure(iterable<TKey, T>): Generator<int, list<T>>
+     * @return Closure(int): (Closure((callable(T, TKey): bool) ...): (Closure(iterable<TKey, T>): Generator<int, list<T>>))
      */
     public function __invoke(): Closure
     {
@@ -26,51 +26,49 @@ final class Split extends AbstractOperation
             /**
              * @return Closure((callable(T, TKey): bool)...): Closure(iterable<TKey, T>): Generator<int, list<T>>
              */
-            static fn (int $type = Splitable::BEFORE): Closure =>
-                /**
-                 * @param callable(T, TKey): bool ...$callbacks
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<int, list<T>>
-                 */
-                static fn (callable ...$callbacks): Closure =>
-                    /**
-                     * @param iterable<TKey, T> $iterable
-                     *
-                     * @return Generator<int, list<T>>
-                     */
-                    static function (iterable $iterable) use ($type, $callbacks): Generator {
-                        $carry = [];
-                        $callback = CallbacksArrayReducer::or()($callbacks);
+            static fn (int $type = Splitable::BEFORE): Closure
+/**
+ * @param callable(T, TKey): bool ...$callbacks
+ *
+ * @return Closure(iterable<TKey, T>): Generator<int, list<T>>
+ */ => static fn (callable ...$callbacks): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int, list<T>>
+ */ => static function (iterable $iterable) use ($type, $callbacks): Generator {
+    $carry = [];
+    $callback = CallbacksArrayReducer::or()($callbacks);
 
-                        foreach ($iterable as $key => $current) {
-                            $callbackReturn = $callback($current, $key, $iterable);
+    foreach ($iterable as $key => $current) {
+        $callbackReturn = $callback($current, $key, $iterable);
 
-                            if (Splitable::AFTER === $type) {
-                                $carry[] = $current;
-                            }
+        if (Splitable::AFTER === $type) {
+            $carry[] = $current;
+        }
 
-                            if ($callbackReturn && (Splitable::REMOVE === $type)) {
-                                yield $carry;
+        if ($callbackReturn && (Splitable::REMOVE === $type)) {
+            yield $carry;
 
-                                $carry = [];
+            $carry = [];
 
-                                continue;
-                            }
+            continue;
+        }
 
-                            if ($callbackReturn && ([] !== $carry)) {
-                                yield $carry;
+        if ($callbackReturn && ([] !== $carry)) {
+            yield $carry;
 
-                                $carry = [];
-                            }
+            $carry = [];
+        }
 
-                            if (Splitable::AFTER !== $type) {
-                                $carry[] = $current;
-                            }
-                        }
+        if (Splitable::AFTER !== $type) {
+            $carry[] = $current;
+        }
+    }
 
-                        if ([] !== $carry) {
-                            yield $carry;
-                        }
-                    };
+    if ([] !== $carry) {
+        yield $carry;
+    }
+};
     }
 }

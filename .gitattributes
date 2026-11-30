@@ -8,13 +8,12 @@
 /.envrc export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore
+/.oxfmtrc.json export-ignore
 /.php-cs-fixer.dist.php export-ignore
-/.prettierignore export-ignore
-/.prettierrc export-ignore
 /.readthedocs.yml export-ignore
-/.scrutinizer.yml export-ignore
 /CHANGELOG.md export-ignore
 /infection.json export-ignore
+/justfile export-ignore
 /LICENSE export-ignore
 /grumphp.yml export-ignore
 /phpstan-baseline.neon export-ignore

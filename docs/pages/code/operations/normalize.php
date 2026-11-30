@@ -29,5 +29,5 @@ $collection = Collection::fromIterable($generator())
 
 // Example 3 -> "missing" numeric keys
 $collection = Collection::fromIterable(range(1, 5))
-    ->filter(static fn (int $val): bool => $val % 2 === 0) // [1 => 2, 3 => 4]
+    ->filter(static fn (int $val): bool => 0 === $val % 2) // [1 => 2, 3 => 4]
     ->normalize(); // [0 => 2, 1 => 4]

@@ -6,6 +6,8 @@ namespace loophp\collection\Utils;
 
 use Closure;
 
+use function count;
+
 /**
  * @internal
  *
@@ -14,23 +16,38 @@ use Closure;
 final class CallbacksArrayReducer
 {
     /**
-     * @return Closure(array<array-key, callable(mixed...): bool>): Closure(mixed...): bool
+     * @return Closure(array<array-key, callable>): (Closure(mixed ...): bool)
      */
     public static function or(): Closure
     {
         return
             /**
-             * @param array<array-key, callable(mixed...): bool> $callbacks
+             * @param array<array-key, callable> $callbacks
              *
-             * @return Closure(mixed...): bool
+             * @return Closure(mixed ...): bool
              */
-            static fn (array $callbacks): Closure => static fn (mixed ...$parameters): bool => array_reduce(
-                $callbacks,
-                /**
-                 * @param callable(mixed...): bool $callable
-                 */
-                static fn (bool $carry, callable $callable): bool => $carry || $callable(...$parameters),
-                false
-            );
+            static function (array $callbacks): Closure {
+                $count = count($callbacks);
+
+                if (0 === $count) {
+                    return static fn (): bool => false;
+                }
+
+                if (1 === $count) {
+                    foreach ($callbacks as $callback) {
+                        return static fn (mixed ...$parameters): bool => (bool) $callback(...$parameters);
+                    }
+                }
+
+                return static function (mixed ...$parameters) use ($callbacks): bool {
+                    foreach ($callbacks as $callback) {
+                        if ((bool) $callback(...$parameters)) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                };
+            };
     }
 }

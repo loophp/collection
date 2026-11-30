@@ -3,9 +3,7 @@
 [![GitHub stars][github stars]][packagist link]
 [![Total Downloads][total downloads]][packagist link]
 [![GitHub Workflow Status][github workflow status]][github actions link]
-[![Scrutinizer code quality][code quality]][scrutinizer link]
 [![Type Coverage][type coverage]][shepherd link]
-[![Code Coverage][code coverage]][scrutinizer link]
 [![Mutation testing badge][mutation badge url]][mutation badge link]
 [![License][license]][packagist link]
 [![Donate!][donate github]][github sponsors link]
@@ -212,8 +210,6 @@ For more detailed changelogs, please check [the release changelogs][45].
 [phpsandbox link]: https://play.phpsandbox.io/loophp/collection
 [packagist link]: https://packagist.org/packages/loophp/collection
 [github actions link]: https://github.com/loophp/collection/actions
-[scrutinizer link]:
-  https://scrutinizer-ci.com/g/loophp/collection/?branch=master
 [shepherd link]: https://shepherd.dev/github/loophp/collection
 [github sponsors link]: https://github.com/sponsors/drupol
 [latest stable version]:
@@ -224,12 +220,8 @@ For more detailed changelogs, please check [the release changelogs][45].
   https://img.shields.io/packagist/dt/loophp/collection.svg?style=flat-square
 [github workflow status]:
   https://img.shields.io/github/actions/workflow/status/loophp/collection/tests.yml?branch=master&style=flat-square
-[code quality]:
-  https://img.shields.io/scrutinizer/quality/g/loophp/collection/master.svg?style=flat-square
 [type coverage]:
   https://img.shields.io/badge/dynamic/json?style=flat-square&color=color&label=Type%20coverage&query=message&url=https%3A%2F%2Fshepherd.dev%2Fgithub%2Floophp%2Fcollection%2Fcoverage
-[code coverage]:
-  https://img.shields.io/scrutinizer/coverage/g/loophp/collection/master.svg?style=flat-square
 [license]:
   https://img.shields.io/packagist/l/loophp/collection.svg?style=flat-square
 [donate github]:

@@ -28,7 +28,7 @@ function span_checkMapCollectionString(CollectionInterface $collection): void {}
  */
 function span_checkMapString(CollectionInterface $collection): void {}
 
-$intValueCallback = static fn (int $value): bool => $value % 2 === 0;
+$intValueCallback = static fn (int $value): bool => 0 === $value % 2;
 $intSecondCallback = static fn (int $value): bool => 3 > $value;
 $stringValueCallback = static fn (string $value): bool => 'bar' === $value;
 $stringSecondCallback = static fn (string $value): bool => 'foo' === $value;

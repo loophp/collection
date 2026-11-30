@@ -7,7 +7,7 @@ and guides on how to get the most out of the package.
 Immutability
 ------------
 
-Most :ref:`operations <Methods (operations)>` return a new collection object
+Most :ref:`operations <pages/api:Methods (operations)>` return a new collection object
 rather than modifying the original one.
 
 Immutability usually makes our code:
@@ -16,8 +16,8 @@ Immutability usually makes our code:
 * easier to debug
 * more robust and consistent
 
-A few notable exceptions to this are methods that return scalar values like
-``count``; read more about them in the :ref:`operations background <Background>`
+A few notable exceptions to this are terminal methods that return scalar values like
+``count``; read more about them in the :ref:`API methods <pages/api:Methods (operations)>`
 section.
 
 Laziness
@@ -32,7 +32,7 @@ evaluation strategy which delays the evaluation of an expression until its value
 is really needed.
 
 Collection operations are executed on the input stream only when iterating over
-it, or when using very specific operations like ``all`` or ``squash``.
+it, or when using terminal/eager operations like ``all``, ``count``, or ``squash``.
 
 Behaviour
 ~~~~~~~~~
@@ -40,7 +40,7 @@ Behaviour
 ``Collection`` leverages PHP ``Generators`` and ``Closures`` to allow working
 with large data sets while using as little memory as possible. Thanks to lazy
 evaluation, we can even deal with potentially infinite data sets or streams of
-data - see the :ref:`advanced usage <Advanced>` section for more examples.
+data - see the :ref:`advanced usage <pages/usage:Advanced>` section for more examples.
 
 .. code-block:: php
 
@@ -62,16 +62,20 @@ data - see the :ref:`advanced usage <Advanced>` section for more examples.
 Internals
 ~~~~~~~~~
 
-The ``Collection`` object is assisted by a couple of powerful components:
+The ``Collection`` object is built around two core concepts:
 
-`ClosureIterator`_ - allows iterating over the collection object by creating
-a new PHP Generator each time iteration is started.
+A **flat operation pipeline** - each ``Collection`` instance holds an immutable
+``$source`` (an iterable or lazy factory closure) and a flat list of operations
+(``$pipe``). Chaining operations simply appends the next operation closure to
+``$pipe`` in ``O(1)`` time without executing anything. When iteration begins,
+the source is passed sequentially through the pipeline.
 
 `AbstractOperation`_ and the `Operation Interface`_ - provide the blueprint
 for collection operations, which are pure functions defined as final classes
-with the `invoke`_ PHP magic method. Operations return a ``Closure`` when
-called, which itself returns an ``Iterator``; they can thus be used inside
-``ClosureIterator`` to create new generators when needed.
+with the `invoke`_ PHP magic method. Operations return a curried ``Closure``
+when called, which takes an ``iterable`` and returns a ``Generator`` or
+``Iterator``; they can be composed directly inside ``Collection`` or used
+standalone.
 
 Side-Effects
 ~~~~~~~~~~~~
@@ -86,7 +90,7 @@ Exception handling is one scenario where we might find ourselves wanting
 ``Collection`` to behave eagerly. If we want an exception to be thrown and
 handled in a specific function, during an operation, rather than when the
 collection is later iterated on, we can take advantage of the
-:ref:`squash <Squash>` operation.
+:ref:`squash <pages/api:squash>` operation.
 
 Testing
 ~~~~~~~
@@ -97,9 +101,9 @@ comparing collections objects returned by a function.
 
 ``Collection`` already provides two operations which can be used for comparison:
 
-* :ref:`Equals <Equals>` - allows usage of the `assertObjectEquals`_ assertion
+* :ref:`Equals <pages/api:equals>` - allows usage of the `assertObjectEquals`_ assertion
   in *PHPUnit*
-* :ref:`Same <Same>` - allows customizing precisely how elements are compared
+* :ref:`Same <pages/api:same>` - allows customizing precisely how elements are compared
   using a callback
 
 Note that these operations will traverse both collections as part of the
@@ -113,7 +117,7 @@ In addition to these, in *PHPUnit* we can use the `assertIdenticalIterable`_
 assertion to assert how our final collection object will iterate.
 
 The last option is to transform the collection object into an array with the
-:ref:`all <All>` operation and use any assertion that we would normally use for
+:ref:`all <pages/api:all>` operation and use any assertion that we would normally use for
 arrays.
 
 Usability
@@ -131,7 +135,7 @@ Variadic parameters are used wherever possible in operations, allowing us to
 more succinctly apply multiple transformations or predicates. They will *always*
 be evaluated by the operation as a *logical OR*.
 
-For example, the :ref:`contains <Contains>` operation allows us to easily check
+For example, the :ref:`contains <pages/api:contains>` operation allows us to easily check
 whether one or more values are contained in the collection:
 
 .. literalinclude:: code/operations/contains.php
@@ -139,7 +143,7 @@ whether one or more values are contained in the collection:
 
 If we want to instead achieve a *logical AND* behaviour, we can make multiple
 calls to the same operation. The following example using the
-:ref:`filter <Filter>` operation illustrates this:
+:ref:`filter <pages/api:filter>` operation illustrates this:
 
 .. literalinclude:: code/operations/filter.php
   :language: php
@@ -151,7 +155,7 @@ Many operations allow us to customize their behaviour through custom callbacks.
 This gives us the power to achieve what we need with the operation if the
 default behaviour is not the best fit for our use case.
 
-For example, by default the :ref:`same <Same>` operation will compare collection
+For example, by default the :ref:`same <pages/api:same>` operation will compare collection
 elements using strict equality (``===``). However, when dealing with objects we
 might want a different behaviour:
 
@@ -170,7 +174,7 @@ Independent Operations
 Operations are pure functions that can be used to transform an iterator, either
 directly or through the ``Collection`` object.
 
-For example, the :ref:`filter <Filter>` operation can be used on another
+For example, the :ref:`filter <pages/api:filter>` operation can be used on another
 iterator, independently of the ``Collection`` object. Because all operations
 return an iterator at the end, we can use `iterator_to_array`_ to convert this
 back to a normal array when needed.
@@ -179,8 +183,7 @@ back to a normal array when needed.
   :language: php
 
 .. _AbstractOperation: https://github.com/loophp/collection/blob/master/src/Operation/AbstractOperation.php
-.. _assertObjectEquals: https://phpunit.readthedocs.io/en/9.5/assertions.html#assertobjectequals
-.. _ClosureIterator: https://github.com/loophp/collection/blob/master/src/Iterator/ClosureIterator.php
+.. _assertObjectEquals: https://docs.phpunit.de/en/10.5/assertions.html#assertobjectequals
 .. _invoke: https://www.php.net/manual/en/language.oop5.magic.php#object.invoke
 .. _iterator_to_array: https://www.php.net/manual/en/function.iterator-to-array.php
 .. _assertIdenticalIterable: https://github.com/loophp/phpunit-iterable-assertions

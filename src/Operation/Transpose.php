@@ -22,24 +22,29 @@ final class Transpose extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        $callbackForKeys =
+        $callbackForKeys
             /**
              * @param non-empty-array<int, TKey> $key
              *
              * @return TKey
              */
-            static fn (array $key): mixed => reset($key);
+            = static fn (array $key): mixed => reset($key);
 
-        $callbackForValues =
+        $callbackForValues
             /**
              * @param array<int, T> $value
              *
              * @return array<int, T>
              */
-            static fn (array $value): array => $value;
+            = static fn (array $value): array => $value;
 
         /** @var Closure(iterable<TKey, T>): Generator<TKey, list<T>> $pipe */
         $pipe = (new Pipe())()(
+            /**
+             * @param iterable<array-key, iterable<TKey, T>> $iterables
+             *
+             * @return MultipleIterableAggregate<TKey, T>
+             */
             static fn (iterable $iterables): MultipleIterableAggregate => new MultipleIterableAggregate($iterables, MultipleIterator::MIT_NEED_ANY),
             (new Associate())()($callbackForKeys)($callbackForValues)
         );

@@ -36,21 +36,24 @@
         }
     ],
     "require": {
-        "php": ">= 8.1",
+        "php": ">= 8.5",
+        "drupol/phpcsfixer-configs-php": "^2.0",
         "loophp/iterators": "^3.2.0"
     },
     "require-dev": {
         "ext-pcov": "*",
         "doctrine/collections": "^2",
-        "drupol/php-conventions": "^6",
-        "infection/infection": "^0.27 || ^0.28 || ^0.29 || ^0.30",
+        "drupol/phpcsfixer-configs-php": "^2.0",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "infection/infection": "^0.35",
         "loophp/phpunit-iterable-assertions": "^1.0",
-        "phpstan/phpstan-strict-rules": "^2.0",
-        "phpunit/php-code-coverage": "^10",
-        "phpunit/phpunit": "^10",
-        "psr/cache": "^2.0 || 3.0",
-        "symfony/cache": "^6",
-        "vimeo/psalm": "^6"
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-strict-rules": "^2",
+        "phpunit/php-code-coverage": "^14",
+        "phpunit/phpunit": "^13",
+        "psr/cache": "3.0",
+        "symfony/cache": "^8",
+        "vimeo/psalm": "^7.24"
     },
     "autoload": {
         "psr-4": {

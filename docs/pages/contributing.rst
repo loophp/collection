@@ -1,76 +1,56 @@
 Contributing
 ============
 
-Feel free to contribute by sending pull requests. We are a usually very
-responsive team and we will help you going through your pull request from the
-beginning to the end.
+Feel free to contribute by sending pull requests. We are usually very
+responsive and will help guide your pull request from beginning to end.
 
-The developers team is always more than happy to receive feedback and pull
-requests in this project. Discussions, bug reports, feedback, everything is ok
-as long as it is polite and respectful.
+The maintainers are always happy to receive feedback and pull requests in this
+project. Discussions, bug reports, and feedback are all welcome as long as they
+are polite and respectful.
 
-The process to contribute is clear and open, everything **must** done on GitHub.
+The contribution process is clear and open; everything **must** be done on GitHub.
 
-You are more than welcome to contribute to this library for any kind of
-modification, as long as they make sense.
+You are more than welcome to contribute any kind of modification, as long as it
+makes sense for the library.
 
-If you prefer, you can start by `creating an issue`_ and discuss with us what
-you want to do in ``loophp/collection``.
+If you prefer, you can start by `creating an issue`_ and discussing what you
+want to do in ``loophp/collection``.
 
 Development environment
 -----------------------
 
 This library provides a reproducible development environment based on Nix_.
 
-There are many operating systems, too many Linux distributions and too many
-different ways to install the development requirements in this project. If
-someone wants to contribute to this project, they either need to be using the
-same operating system or they need to spend time figuring out how to install all
-the required dependencies, if they exists.
+There are many operating systems, Linux distributions, and ways to install
+development dependencies. To avoid "works on my machine" issues, you can use
+the Nix_ package manager, which runs on Linux and macOS.
 
-Given that, the best way to build the book is using the Nix_ universal package
-manager.
-
-Nix is a tool that takes a unique approach to package management and system
-configuration. Nix is platform-agnostic: it runs on any Linux distro and macOS.
-Nix can therefore be used as a truly universal package manager.
-
-On top of that, Nix will ensure reproducibility by pinning the dependencies
-needed to build the document in the `flake.lock` file. As long as this file stay
-the same, we have the guarantee that anyone will be able to contribute to this
-library without any trouble.
-
-After `installing Nix`_, if you're using a non-NixOS operating system, you need
-to install `nix` in your environment following the steps described on the
-`Nix wiki`_ and enable the upcoming Nix `commands` and `flake` support.
+After `installing Nix`_, if you are using a non-NixOS operating system, enable
+Nix ``nix-command`` and ``flakes`` support as described on the `Nix wiki`_.
 
 Once this is done, you can optionally install `nix-direnv`_ to automatically
-load the PHP environment upon directory change, thanks to the file ``.envrc``
-available at the root of this project.
+load the PHP environment upon entering the project directory, using the
+``.envrc`` file at the root of this repository.
 
-The ``.envrc`` file will make sure that the tools you need to develop and
-contribute to this projects are available in your shell without typing any
-command to install them. The provided developments tools are:
-
-* `php`_ for developing and running the tests,
-* `auto-changelog`_ for generating the changelog,
-* `sphinx`_ to generate the documentation.
-
-If you're not using `nix-direnv`, you just have to run the following commands to
-create a shell containing all the tools you need to develop:
+If you are not using `nix-direnv`_, you can enter the development shell manually:
 
 .. code-block:: bash
 
-    nix shell github:loophp/nix-shell#env-php81-nts --impure
+    nix shell github:loophp/nix-shell#env-php85 --impure
+
+Additional tools for changelog generation and documentation builds can also be
+loaded via Nix:
+
+.. code-block:: bash
+
     nix shell github:loophp/nix-auto-changelog
     nix shell github:loophp/nix-sphinx
 
 Sponsoring
 ----------
 
-For some reasons, if you can't contribute to the code and willing to help,
-sponsoring is a good, sound and safe way to show us some gratitude for the hours
-we invested in this package.
+If you cannot contribute to the code and are willing to help, sponsoring is a
+great way to show gratitude for the hours invested in this package.
 
 Sponsor any of `the contributors`_ through GitHub.
 
@@ -80,6 +60,3 @@ Sponsor any of `the contributors`_ through GitHub.
 .. _Nix wiki: https://nixos.wiki/wiki/Flakes
 .. _nix-direnv: https://github.com/nix-community/nix-direnv
 .. _the contributors: https://github.com/loophp/collection/graphs/contributors
-.. _php: https://www.php.net/
-.. _auto-changelog: https://www.npmjs.com/package/auto-changelog
-.. _Sphinx: https://www.sphinx-doc.org/

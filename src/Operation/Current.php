@@ -18,7 +18,7 @@ final class Current extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(int): Closure(V): Closure(iterable<TKey, T>): Generator<int, T|V>
+     * @return Closure(int): (Closure(V): (Closure(iterable<TKey, T>): Generator<int, T|V>))
      */
     public function __invoke(): Closure
     {
@@ -26,21 +26,19 @@ final class Current extends AbstractOperation
             /**
              * @return Closure(V): Closure(iterable<TKey, T>): Generator<int, T|V>
              */
-            static fn (int $index): Closure =>
-            /**
-             * @param V $default
-             *
-             * @return Closure(iterable<TKey, T>): Generator<int, T|V>
-             */
-            static function (mixed $default) use ($index): Closure {
-                /** @var Closure(iterable<TKey, T>): Generator<int, T|V> $pipe */
-                $pipe = (new Pipe())()(
-                    (new Normalize())(),
-                    (new Get())()($index)($default)
-                );
+            static fn (int $index): Closure
+/**
+ * @param V $default
+ *
+ * @return Closure(iterable<TKey, T>): Generator<int, T|V>
+ */ => static function (mixed $default) use ($index): Closure {
+    /** @var Closure(iterable<TKey, T>): Generator<int, T|V> */
+    return (new Pipe())()(
+        (new Normalize())(),
+        (new Get())()($index)($default)
+    );
 
-                // Point free style.
-                return $pipe;
-            };
+    // Point free style.
+};
     }
 }

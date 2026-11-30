@@ -37,7 +37,7 @@ compare_takeInt(Collection::fromIterable([1, 2, 3, -2, 4])->compare($compareInt)
 compare_takeString(Collection::fromIterable(['f' => 'foo', 'b' => 'bar'])->compare($compareString));
 
 // usage of callback with different types for `carry` and `value`
-/** @psalm-suppress ArgumentTypeCoercion @phpstan-ignore-next-line */
+/** @psalm-suppress ArgumentTypeCoercion,InvalidArgument @phpstan-ignore-next-line */
 compare_takeIntOrNull(Collection::fromIterable([1, 2, 3, -2, 4])->compare($compareNullableInt));
-/** @psalm-suppress ArgumentTypeCoercion @phpstan-ignore-next-line */
+/** @psalm-suppress ArgumentTypeCoercion,InvalidArgument @phpstan-ignore-next-line */
 compare_takeStringOrNull(Collection::fromIterable(['f' => 'foo', 'b' => 'bar'])->compare($compareNullableString));

@@ -20,7 +20,7 @@ final class Combine extends AbstractOperation
     /**
      * @template U
      *
-     * @return Closure(array<U>): Closure(iterable<TKey, T>): Generator<null|U, null|T>
+     * @return Closure(array<U>): (Closure(iterable<TKey, T>): Generator<U|null, T|null>)
      */
     public function __invoke(): Closure
     {
@@ -28,16 +28,16 @@ final class Combine extends AbstractOperation
             /**
              * @param array<U> $keys
              *
-             * @return Closure(iterable<TKey, T>): Generator<null|U, null|T>
+             * @return Closure(iterable<TKey, T>): Generator<U|null, T|null>
              */
             static function (array $keys): Closure {
-                $buildMultipleIterable =
+                $buildMultipleIterable
                     /**
                      * @param iterable<TKey, T> $iterable
                      */
-                    static fn (iterable $iterable): Generator => yield from new MultipleIterableAggregate([$keys, $iterable], MultipleIterator::MIT_NEED_ANY);
+                    = static fn (iterable $iterable): Generator => new MultipleIterableAggregate([$keys, $iterable], MultipleIterator::MIT_NEED_ANY)->getIterator();
 
-                /** @var Closure(iterable<TKey, T>): Generator<null|U, null|T> $pipe */
+                /** @var Closure(iterable<TKey, T>): Generator<U|null, T|null> $pipe */
                 $pipe = (new Pipe())()(
                     $buildMultipleIterable,
                     (new Flatten())()(1),

@@ -6,6 +6,7 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
+use loophp\iterators\IterableIteratorAggregate;
 
 /**
  * @immutable
@@ -16,7 +17,7 @@ use Generator;
 final class Flatten extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(iterable<TKey, T>): Generator<mixed, mixed>
+     * @return Closure(int): (Closure(iterable<TKey, T>): Generator<mixed, mixed>)
      */
     public function __invoke(): Closure
     {
@@ -24,22 +25,23 @@ final class Flatten extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<mixed, mixed>
              */
-            static fn (int $depth): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 */
-                static function (iterable $iterable) use ($depth): Generator {
-                    foreach ($iterable as $key => $value) {
-                        if (!is_iterable($value)) {
-                            yield $key => $value;
+            static fn (int $depth): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ */ => static function (iterable $iterable) use ($depth): Generator {
+    foreach ($iterable as $key => $value) {
+        if (!is_iterable($value)) {
+            yield $key => $value;
 
-                            continue;
-                        }
+            continue;
+        }
 
-                        yield from (1 !== $depth)
-                            ? (new Flatten())()($depth - 1)($value)
-                            : $value;
-                    }
-                };
+        if (1 !== $depth) {
+            yield from (new Flatten())()($depth - 1)($value);
+        } else {
+            yield from new IterableIteratorAggregate($value);
+        }
+    }
+};
     }
 }

@@ -4,7 +4,16 @@ API
 ===
 
 On this page you'll find a description of all the methods available in this
-library and their signature.
+library, their signature, and their time/space complexity.
+
+.. note:: **Complexity notation**
+
+    - ``n`` is the number of elements in the collection (or elements consumed for infinite streams).
+    - ``m`` is the size of secondary inputs (other iterables, values, keys, or callbacks).
+    - ``k`` is an operation-specific parameter (distinct elements, window/chunk size, index, or number of iterables).
+    - **lazy**: constructing the operation is ``O(1)``; listed time and space apply when iterating over the collection.
+    - **eager**: evaluates immediately (short-circuiting operations stop as soon as the result is known).
+    - User callbacks are assumed to run in ``O(1)`` time and space unless noted otherwise.
 
 Static constructors
 -------------------
@@ -17,6 +26,8 @@ empty
 Create an empty Collection.
 
 Signature: ``Collection::empty(): Collection;``
+
+Complexity: Time ``O(1)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -31,6 +42,8 @@ Create a collection from a callable.
     object to behave as if the Generator was rewindable.
 
 Signature: ``Collection::fromCallable(callable $callable, iterable $parameters = []): Collection;``
+
+Complexity: Time ``O(1)`` construction (``O(n)`` on iteration), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -49,6 +62,8 @@ Create a collection from a file.
 
 Signature: ``Collection::fromFile(string $filepath, ?Closure $consumer = null): Collection;``
 
+Complexity: Time ``O(n)`` on iteration (``n`` = lines/chunks read), Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/fromFile.php
   :language: php
 
@@ -57,15 +72,18 @@ fromGenerator
 
 Create a collection from a `Generator`_.
 
-.. warning:: The difference between this constructor and ``fromIterable`` is that
-    the generator is decorated with a caching Iterator. ``Generators`` are not
-    **rewindable** by design and using ``fromGenerator`` automatically adds the
-    caching layer for you.
+.. warning:: PHP ``Generators`` are not **rewindable** by design. ``fromGenerator``
+    wraps the generator in a ``NoRewindIterator`` so an already-started generator
+    can be consumed from its current position without throwing on rewind, but it
+    can still only be iterated once.
 
-.. tip:: You can reproduce the same behaviour by using ``fromIterable`` directly
-    followed by the ``cache`` operation.
+.. tip:: If you need to iterate over the generated items multiple times, chain
+    ``->cache()`` or use ``Collection::fromCallable()`` with the generator
+    factory callable instead.
 
 Signature: ``Collection::fromGenerator(Generator $generator): Collection;``
+
+Complexity: Time ``O(n)`` on iteration, Space ``O(1)`` — lazy (single-pass generator wrapped in ``NoRewindIterator``).
 
 .. code-block:: php
 
@@ -81,13 +99,14 @@ fromIterable
 
 Create a collection from an iterable.
 
-.. warning:: When instantiating from a PHP `Generator`_, the collection object will inherit its behaviour:
-    it will only be iterable a single time, and an exception will be thrown if multiple operations which attempt
-    to re-iterate are applied, for example ``count()``. To circumvent this internal PHP limitation, use
-    ``Collection::fromGenerator()`` or better ``Collection::fromCallable()`` which requires the generating
-    callable not yet initialized.
+.. warning:: When instantiating from a PHP `Generator`_, the collection wraps it in a
+    ``NoRewindIterator`` and can only be iterated a single time. If you need to iterate
+    multiple times, chain ``->cache()`` or use ``Collection::fromCallable()`` with the
+    generator factory callable instead.
 
 Signature: ``Collection::fromIterable(iterable $iterable): Collection;``
+
+Complexity: Time ``O(1)`` construction (``O(n)`` on iteration), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -99,6 +118,8 @@ fromResource
 Create a collection from a resource.
 
 Signature: ``Collection::fromResource($resource): Collection;``
+
+Complexity: Time ``O(n)`` on iteration, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -113,6 +134,8 @@ Create a collection from a string.
 
 Signature: ``Collection::fromString(string $string, string $delimiter = ''): Collection;``
 
+Complexity: Time ``O(n)`` on iteration (``n`` = string length), Space ``O(1)`` (``O(n)`` with a delimiter) — lazy.
+
 .. code-block:: php
 
     $data = file_get_contents('http://loripsum.net/api');
@@ -126,9 +149,26 @@ Build a collection from a range of values.
 
 Signature: ``Collection::range(float $start = 0.0, float $end = INF, float $step = 1.0): Collection;``
 
+Complexity: Time ``O(n)`` on iteration, Space ``O(1)`` — lazy (supports infinite ranges).
+
 .. code-block:: php
 
-    $even = Collection::range(0, 20, 2); // [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+    $even = Collection::range(0, 20, 2); // [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0]
+
+repeat
+~~~~~~
+
+Create a collection by repeating a value a given number of times, or
+indefinitely when ``$times`` is ``-1``.
+
+Interface: `Repeatable`_
+
+Signature: ``Collection::repeat(mixed $value, int $times = -1): Collection;``
+
+Complexity: Time ``O(n)`` on iteration, Space ``O(1)`` — lazy (supports infinite repetition when ``$times = -1``).
+
+.. literalinclude:: code/operations/repeat.php
+  :language: php
 
 times
 ~~~~~
@@ -138,6 +178,8 @@ Create a collection by invoking a callback a given amount of times.
 If no callback is provided, then it will create a simple list of incremented integers.
 
 Signature: ``Collection::times(int $number = 0, ?callable $callback = null): Collection;``
+
+Complexity: Time ``O(n)`` on iteration (``n = $number``), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -152,7 +194,9 @@ Create a collection by yielding from a callback with an initial value.
             on the next callback call. Therefore, the returned list should contain values of the same type
             as the parameters for the callback function.
 
-Signature: ``Collection::unfold(callable $callback, array $parameters = []): Collection;``
+Signature: ``Collection::unfold(callable $callback, iterable $parameters = []): Collection;``
+
+Complexity: Time ``O(n)`` on iteration, Space ``O(1)`` — lazy (infinite stream).
 
 .. literalinclude:: code/operations/unfold.php
   :language: php
@@ -169,11 +213,11 @@ or through the ``Collection`` object.
 When used separately, operations typically return a PHP `Generator`_ or an `Iterator`_.
 When used as a ``Collection`` method, operations fall into a few main categories based on the return type:
 
-1. Operations that return a ``boolean`` or ``scalar`` value: ``Contains``, ``Count``, ``Equals``, ``Every``, ``Falsy``, ``Has``, ``IsEmpty``, ``Match`` (or ``MatchOne``), ``Nullsy``, ``Truthy``.
+1. Operations that return a ``boolean`` or ``scalar`` value: ``Contains``, ``Count``, ``Equals``, ``Every``, ``Falsy``, ``Has``, ``Implode``, ``IsEmpty``, ``IsNotEmpty``, ``Match`` (or ``MatchOne``), ``Nullsy``, ``Same``, ``Truthy``, ``Unlines``, ``Unwords``.
 
 2. Operations that return a ``Collection`` of ``Collection`` objects: ``Partition``, ``Span``.
 
-3. Operations that return keys/values from the collection: ``All``, ``Current``, ``Key``.
+3. Operations that return keys/values from the collection: ``All``, ``Compare``, ``Current``, ``Find``, ``First``, ``FoldLeft``, ``FoldLeft1``, ``FoldRight``, ``FoldRight1``, ``Get``, ``Head``, ``Key``, ``Last``, ``Max``, ``Min``, ``Reduce``.
 
 4. Operations that return a new ``Collection`` object: all other operations.
 
@@ -198,6 +242,8 @@ Interface: `Allable`_
 
 Signature: ``Collection::all(bool $normalize = true): array;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` — eager (materializes the collection into an array).
+
 .. literalinclude:: code/operations/all.php
   :language: php
 
@@ -213,6 +259,8 @@ Add one or more items to a collection.
 Interface: `Appendable`_
 
 Signature: ``Collection::append(mixed ...$items): Collection;``
+
+Complexity: Time ``O(n + m)`` (``m`` = appended items), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -237,6 +285,8 @@ Interface: `Applyable`_
 
 Signature: ``Collection::apply(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n * m)`` (``m`` = active callbacks), Space ``O(m)`` — lazy.
+
 .. literalinclude:: code/operations/apply.php
   :language: php
 
@@ -248,6 +298,8 @@ Transform keys and values of the collection independently and combine them.
 Interface: `Associateable`_
 
 Signature: ``Collection::associate(?callable $callbackForKeys = null, ?callable $callbackForValues = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. literalinclude:: code/operations/associate.php
   :language: php
@@ -268,6 +320,8 @@ Interface: `Averagesable`_
 
 Signature: ``Collection::averages(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/averages.php
   :language: php
 
@@ -279,6 +333,8 @@ Useful when using a resource as input and you need to run through the collection
 Interface: `Cacheable`_
 
 Signature: ``Collection::cache(?CacheItemPoolInterface $cache = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(n)`` (stored in the PSR-6 cache pool) — lazy.
 
 .. code-block:: php
 
@@ -295,6 +351,8 @@ Chunk a collection of items into chunks of items of a given size.
 Interface: `Chunkable`_
 
 Signature: ``Collection::chunk(int ...$sizes): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(k)`` (``k`` = chunk size) — lazy.
 
 .. code-block:: php
 
@@ -321,6 +379,8 @@ Interface: `Coalesceable`_
 
 Signature: ``Collection::coalesce(): Collection;``
 
+Complexity: Time ``O(n)`` worst case (short-circuits on first non-nullsy item), Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/coalesce.php
   :language: php
 
@@ -334,6 +394,8 @@ Collapse a collection of items into a simple flat collection.
 Interface: `Collapseable`_
 
 Signature: ``Collection::collapse(): Collection;``
+
+Complexity: Time ``O(n)`` (``n`` = total elements across nested iterables), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -354,6 +416,8 @@ Return the values from a single column in the input iterables.
 Interface: `Columnable`_
 
 Signature: ``Collection::column(mixed $column): Collection;``
+
+Complexity: Time ``O(n)`` for array rows (``O(n * m)`` for non-array iterable rows of width ``m``), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -395,6 +459,8 @@ Interface: `Combinateable`_
 
 Signature: ``Collection::combinate(?int $length = null): Collection;``
 
+Complexity: Time ``O(n * C(n, k))`` (or ``O(n * 2^n)`` when ``$length`` is ``null``), Space ``O(n)`` — buffers input before yielding.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(['a', 'b', 'c'])
@@ -410,6 +476,8 @@ Combine a collection of items with some other keys.
 Interface: `Combineable`_
 
 Signature: ``Collection::combine(mixed ...$keys): Collection;``
+
+Complexity: Time ``O(max(n, m))`` (``m`` = number of keys), Space ``O(1)`` — lazy.
 
 .. literalinclude:: code/operations/combine.php
   :language: php
@@ -430,6 +498,8 @@ Remove given values from the collection; if no values are provided, it removes *
 Interface: `Compactable`_
 
 Signature: ``Collection::compact(mixed ...$values): Collection;``
+
+Complexity: Time ``O(n + m)`` (``m`` = excluded values, ``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — lazy.
 
 .. code-block:: php
 
@@ -453,7 +523,9 @@ can be used instead.
 
 Interface: `Comparable`_
 
-Signature: ``Collection::compare(callable $comparator, mixed $default = null): Collection;``
+Signature: ``Collection::compare(callable $comparator, mixed $default = null): mixed;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — eager.
 
 .. literalinclude:: code/operations/compare.php
   :language: php
@@ -469,6 +541,8 @@ Interface: `Containsable`_
 
 Signature: ``Collection::contains(mixed ...$values): bool;``
 
+Complexity: Time ``O(n + m)`` worst case (short-circuits on first match; ``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — eager.
+
 .. literalinclude:: code/operations/contains.php
   :language: php
 
@@ -483,6 +557,8 @@ Returns the number of elements in a collection.
 Interface: `Countable`_
 
 Signature: ``Collection::count(): int;``
+
+Complexity: Time ``O(1)`` on arrays, ``O(n)`` on iterators, Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -503,6 +579,8 @@ Interface: `CountInAble`_
 
 Signature: ``Collection::countIn(int &$counter): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/countIn.php
   :language: php
 
@@ -518,6 +596,8 @@ Interface: `Currentable`_
 
 Signature: ``Collection::current(int $index = 0, mixed $default = null);``
 
+Complexity: Time ``O(k)`` (``k = $index``), Space ``O(1)`` — eager (short-circuits at ``$index``).
+
 .. literalinclude:: code/operations/current.php
   :language: php
 
@@ -530,10 +610,40 @@ Interface: `Cycleable`_
 
 Signature: ``Collection::cycle(): Collection;``
 
+Complexity: Time ``O(n)`` per cycle (infinite stream), Space ``O(1)`` on rewindable iterables — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(['a', 'b', 'c', 'd'])
         ->cycle();
+
+dedupe
+~~~~~~
+
+Remove consecutive duplicated values from a collection, preserving keys.
+
+Unlike `distinct`, only adjacent duplicate values are removed. Because it only
+keeps track of the previously emitted value, it runs in O(1) memory and works
+lazily on infinite collections.
+
+The operation has 2 optional parameters that allow you to customize precisely
+how values are accessed and compared to each other.
+
+The first parameter is the comparator. This is a curried function which takes
+first the previous value, then the current value and then returns a boolean.
+
+The second parameter is the accessor. This binary function takes the value and
+the key of the current iterated value and then returns the value to compare.
+This is useful when you want to compare objects.
+
+Interface: `Dedupeable`_
+
+Signature: ``Collection::dedupe(?callable $comparatorCallback = null, ?callable $accessorCallback = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy (supports infinite collections).
+
+.. literalinclude:: code/operations/dedupe.php
+  :language: php
 
 diff
 ~~~~
@@ -544,6 +654,8 @@ This method will return the values in the original collection that are not prese
 Interface: `Diffable`_
 
 Signature: ``Collection::diff(mixed ...$values): Collection;``
+
+Complexity: Time ``O(n + m)`` (``m`` = excluded values, ``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — lazy.
 
 .. code-block:: php
 
@@ -559,6 +671,8 @@ This method will return the key / value pairs in the original collection that ar
 Interface: `Diffkeysable`_
 
 Signature: ``Collection::diffKeys(mixed ...$keys): Collection;``
+
+Complexity: Time ``O(n + m)`` (``m`` = excluded keys, ``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — lazy.
 
 .. code-block:: php
 
@@ -582,6 +696,8 @@ Interface: `Dispersionable`_
 
 Signature: ``Collection::dispersion(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/dispersion.php
   :language: php
 
@@ -604,6 +720,8 @@ Interface: `Distinctable`_
 
 Signature: ``Collection::distinct(?callable $comparatorCallback = null, ?callable $accessorCallback = null): Collection;``
 
+Complexity: Time ``O(n)`` with default comparator (``O(n * k)`` with custom comparator), Space ``O(k)`` (``k`` = distinct items) — lazy.
+
 .. literalinclude:: code/operations/distinct.php
   :language: php
 
@@ -615,6 +733,8 @@ Drop the first ``n`` items of the collection.
 Interface: `Dropable`_
 
 Signature: ``Collection::drop(int $count): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -635,6 +755,8 @@ Interface: `DropWhileable`_
 
 Signature: ``Collection::dropWhile(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     $isSmallerThanThree = static function (int $value): bool {
@@ -653,6 +775,8 @@ Dump one or multiple items. It uses `symfony/var-dumper`_ if it is available,
 Interface: `Dumpable`_
 
 Signature: ``Collection::dump(string $name = '', int $size = 1, ?Closure $closure = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -677,6 +801,8 @@ This is useful when you want to compare objects.
 Interface: `Duplicateable`_
 
 Signature: ``Collection::duplicate(?callable $comparatorCallback = null, ?callable $accessorCallback = null): Collection;``
+
+Complexity: Time ``O(n)`` with default comparator (``O(n * k)`` with custom comparator), Space ``O(k)`` (``k`` = distinct items) — lazy.
 
 .. literalinclude:: code/operations/duplicate.php
   :language: php
@@ -703,6 +829,8 @@ Interface: `Entropyable`_
 
 Signature: ``Collection::entropy(): Collection;``
 
+Complexity: Time ``O(n * k)`` (``k`` = distinct items), Space ``O(k)`` — lazy.
+
 .. literalinclude:: code/operations/entropy.php
   :language: php
 
@@ -727,7 +855,9 @@ are compared or the order in which the keys/values appear is important, use the 
 
 Interface: `Equalsable`_
 
-Signature: ``Collection::equals(Collection $other): bool;``
+Signature: ``Collection::equals(iterable $other): bool;``
+
+Complexity: Time ``O(n + m)`` (``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — eager (short-circuits on mismatch).
 
 .. literalinclude:: code/operations/equals.php
   :language: php
@@ -742,6 +872,8 @@ Check whether all elements in the collection pass the test implemented by the pr
 Interface: `Everyable`_
 
 Signature: ``Collection::every(callable ...$callbacks): bool;``
+
+Complexity: Time ``O(n)`` worst case (short-circuits on first ``false``), Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -769,6 +901,8 @@ Interface: `Explodeable`_
 
 Signature: ``Collection::explode(mixed ...$explodes): Collection;``
 
+Complexity: Time ``O(n * m)`` (``m`` = delimiter values), Space ``O(k)`` (``k`` = largest segment) — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromString('I am a text.')
@@ -782,6 +916,8 @@ Check if the collection contains *only falsy* values. A value is determined to b
 Interface: `Falsyable`_
 
 Signature: ``Collection::falsy(): bool;``
+
+Complexity: Time ``O(n)`` worst case (short-circuits on first truthy value), Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -811,6 +947,8 @@ Interface: `Filterable`_
 
 Signature: ``Collection::filter(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n * m)`` (``m`` = callbacks; ``O(n)`` for a single callback), Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/filter.php
   :language: php
 
@@ -832,6 +970,8 @@ Interface: `Findable`_
 
 Signature: ``Collection::find(mixed $default = null, callable ...$callbacks);``
 
+Complexity: Time ``O(n)`` worst case (short-circuits on first match), Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/find.php
   :language: php
 
@@ -843,6 +983,8 @@ Get the first item from the collection in a separate collection. Alias for ``hea
 Interface: `Firstable`_
 
 Signature: ``Collection::first(mixed $default = null): mixed;``
+
+Complexity: Time ``O(1)``, Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -868,6 +1010,8 @@ The supplied callback needs to return an ``iterable``: either an ``array`` or a 
 Interface: `FlatMapable`_
 
 Signature: ``Collection::flatMap(callable $callback): Collection;``
+
+Complexity: Time ``O(n)`` (``n`` = total yielded items), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -898,6 +1042,8 @@ Interface: `Flattenable`_
 
 Signature: ``Collection::flatten(int $depth = PHP_INT_MAX): Collection;``
 
+Complexity: Time ``O(n)`` (``n`` = total yielded items), Space ``O(d)`` (``d`` = nesting depth) — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable([0, [1, 2], [3, [4, [5, 6]]]])
@@ -914,6 +1060,8 @@ Flip keys and items in a collection.
 Interface: `Flipable`_
 
 Signature: ``Collection::flip(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -954,6 +1102,8 @@ Interface: `FoldLeftable`_
 
 Signature: ``Collection::foldLeft(callable $callback, mixed $initial): mixed;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/foldleft.php
   :language: php
 
@@ -967,6 +1117,8 @@ See ``scanLeft1`` for intermediate results.
 Interface: `FoldLeft1able`_
 
 Signature: ``Collection::foldLeft1(callable $callback): mixed;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -988,6 +1140,8 @@ See ``scanRight`` for intermediate results.
 Interface: `FoldRightable`_
 
 Signature: ``Collection::foldRight(callable $callback, mixed $initial): mixed;``
+
+Complexity: Time ``O(n)``, Space ``O(n)`` (reverses input) — eager.
 
 .. code-block:: php
 
@@ -1012,6 +1166,8 @@ Interface: `FoldRight1able`_
 
 Signature: ``Collection::foldRight1(callable $callback): mixed;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` (reverses input) — eager.
+
 .. code-block:: php
 
     $callback = static fn(int $carry, int $value): int => $carry + $value;
@@ -1031,6 +1187,8 @@ Interface: `Forgetable`_
 
 Signature: ``Collection::forget(mixed ...$keys): Collection;``
 
+Complexity: Time ``O(n + m)`` (``m`` = excluded keys, ``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(range('a', 'e'))
@@ -1047,6 +1205,8 @@ Interface: `Frequencyable`_
 
 Signature: ``Collection::frequency(): Collection;``
 
+Complexity: Time ``O(n)`` (``O(1)`` counting via ``StrictFrequencyMap``), Space ``O(k)`` (``k`` = distinct items) — buffers all items before yielding.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(['a', 'b', 'c', 'b', 'c', 'c'])
@@ -1060,7 +1220,9 @@ Get a specific element of the collection from a key; if the key doesn't exist, r
 
 Interface: `Getable`_
 
-Signature: ``Collection::get(mixed $key, mixed $default = null): Collection;``
+Signature: ``Collection::get(mixed $key, mixed $default = null): mixed;``
+
+Complexity: Time ``O(1)`` on arrays (``O(n)`` worst case on iterators, short-circuits on match), Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -1077,6 +1239,8 @@ Moreover, each sublist in the result contains only equal elements.
 Interface: `Groupable`_
 
 Signature: ``Collection::group(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(k)`` (``k`` = largest consecutive group) — lazy.
 
 .. code-block:: php
 
@@ -1095,6 +1259,8 @@ Interface: `GroupByable`_
 
 Signature: ``Collection::groupBy(callable $callback): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` — buffers all items before yielding groups.
+
 .. literalinclude:: code/operations/groupBy.php
   :language: php
 
@@ -1108,6 +1274,8 @@ Check if the collection has values with the help of one or more callables.
 Interface: `Hasable`_
 
 Signature: ``Collection::has(callable ...$callbacks): bool;``
+
+Complexity: Time ``O(n * m)`` worst case (``m`` = callbacks; short-circuits on first match), Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -1131,6 +1299,8 @@ Get the first item from the collection in a separate collection. Same as ``first
 Interface: `Headable`_
 
 Signature: ``Collection::head(mixed $default = null): mixed;``
+
+Complexity: Time ``O(1)``, Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -1156,6 +1326,8 @@ If no ``else`` callback is provided, the identity function is applied (elements 
 Interface: `IfThenElseable`_
 
 Signature: ``Collection::ifThenElse(callable $condition, callable $then, ?callable $else = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1188,6 +1360,8 @@ Interface: `Implodeable`_
 
 Signature: ``Collection::implode(string $glue = ''): string;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` — eager.
+
 .. code-block:: php
 
     Collection::fromIterable(range('a', 'c'))
@@ -1201,6 +1375,8 @@ Returns the collection without its last item.
 Interface: `Initable`_
 
 Signature: ``Collection::init(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1216,7 +1392,31 @@ Interface: `Initsable`_
 
 Signature: ``Collection::inits(): Collection;``
 
+Complexity: Time ``O(n^2)`` (total elements across all prefixes), Space ``O(n)`` — lazy.
+
 .. literalinclude:: code/operations/inits.php
+  :language: php
+
+interleave
+~~~~~~~~~~
+
+Interleave a collection with one or more iterables in round-robin order,
+preserving keys.
+
+When iterables have different lengths, remaining elements from the longer
+iterables continue to be yielded in round-robin order until all iterables are
+exhausted.
+
+Because elements are pulled one at a time from each iterable, `interleave` works
+lazily on infinite collections.
+
+Interface: `Interleaveable`_
+
+Signature: ``Collection::interleave(iterable ...$iterables): Collection;``
+
+Complexity: Time ``O(n)`` (``n`` = total elements across all iterables), Space ``O(k)`` (``k`` = number of iterables) — lazy (supports infinite collections).
+
+.. literalinclude:: code/operations/interleave.php
   :language: php
 
 intersect
@@ -1227,6 +1427,8 @@ Removes any values from the original collection that are not present in the give
 Interface: `Intersectable`_
 
 Signature: ``Collection::intersect(mixed ...$values): Collection;``
+
+Complexity: Time ``O(n + m)`` (``m`` = allowed values, ``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — lazy.
 
 .. code-block:: php
 
@@ -1242,6 +1444,8 @@ Interface: `Intersectkeysable`_
 
 Signature: ``Collection::intersectKeys(mixed ...$keys): Collection;``
 
+Complexity: Time ``O(n + m)`` (``m`` = allowed keys, ``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(range('a', 'e'))
@@ -1255,6 +1459,8 @@ Insert a given value at every ``n`` element of a collection; indices are not pre
 Interface: `Intersperseable`_
 
 Signature: ``Collection::intersperse(mixed $element, int $every = 1, int $startAt = 0): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1274,6 +1480,8 @@ Interface: `IsEmptyable`_
 
 Signature: ``Collection::isEmpty(): bool;``
 
+Complexity: Time ``O(1)``, Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/isEmpty.php
   :language: php
 
@@ -1286,6 +1494,8 @@ Interface: `IsNotEmptyable`_
 
 Signature: ``Collection::isNotEmpty(): bool;``
 
+Complexity: Time ``O(1)``, Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/isNotEmpty.php
   :language: php
 
@@ -1295,11 +1505,13 @@ jsonSerialize
 Returns the collection items as an array, allowing serialization. Essentially calls ``all(false)``,
 which means the collection is not normalized by default.
 
-See the section on :ref:`serialization <Serialization>`.
+See the section on :ref:`serialization <pages/usage:Serialization>`.
 
 Interface: `JsonSerializable`_
 
 Signature: ``Collection::jsonSerialize(): array;``
+
+Complexity: Time ``O(n)``, Space ``O(n)`` — eager.
 
 .. literalinclude:: code/operations/jsonSerialize.php
   :language: php
@@ -1312,6 +1524,8 @@ Get the key of an item in the collection given a numeric index, default index is
 Interface: `Keyable`_
 
 Signature: ``Collection::key(int $index = 0);``
+
+Complexity: Time ``O(k)`` (``k = $index``), Space ``O(1)`` — eager (short-circuits at ``$index``).
 
 .. code-block:: php
 
@@ -1329,6 +1543,8 @@ Interface: `Keysable`_
 
 Signature: ``Collection::keys(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(range('a', 'd'))
@@ -1343,6 +1559,8 @@ Interface: `Lastable`_
 
 Signature: ``Collection::last(mixed $default = null): Collection;``
 
+Complexity: Time ``O(1)`` on arrays, ``O(n)`` on iterators, Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/last.php
   :language: php
 
@@ -1353,7 +1571,9 @@ Limit the number of values in the collection.
 
 Interface: `Limitable`_
 
-Signature: ``Collection::limit(int count = -1, int $offset = 0): Collection;``
+Signature: ``Collection::limit(int $count = -1, int $offset = 0): Collection;``
+
+Complexity: Time ``O(offset + count)`` (or ``O(n)`` if ``$count = -1``), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1368,6 +1588,8 @@ Split a string into lines.
 Interface: `Linesable`_
 
 Signature: ``Collection::lines(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(k)`` (``k`` = longest line) — lazy.
 
 .. code-block:: php
 
@@ -1395,6 +1617,8 @@ Interface: `Mapable`_
 
 Signature: ``Collection::map(callable $callback): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     $square = static fn (int $val): int => $val ** 2;
@@ -1419,6 +1643,8 @@ Apply one or more callbacks to every item of a collection and use the return val
 Interface: `MapNable`_
 
 Signature: ``Collection::mapN(callable ...$callbacks): Collection;``
+
+Complexity: Time ``O(n * m)`` (``m`` = number of callbacks), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1449,6 +1675,8 @@ Interface: `Matchable`_
 
 Signature: ``Collection::match(callable $callback, ?callable $matcher = null): bool;``
 
+Complexity: Time ``O(n)`` worst case (short-circuits on first match), Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/match.php
   :language: php
 
@@ -1461,6 +1689,8 @@ but in a lazy way.
 Interface: `Matchingable`_
 
 Signature: ``Collection::matching(Criteria $criteria): Collection;``
+
+Complexity: Time ``O(n)`` (``O(n log n)`` when ``Criteria`` specifies orderings), Space ``O(1)`` (``O(n)`` when sorting) — lazy.
 
 .. literalinclude:: code/operations/matching.php
   :language: php
@@ -1478,6 +1708,8 @@ Interface: `Maxable`_
 
 Signature: ``Collection::max(mixed $default = null): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/max.php
   :language: php
 
@@ -1489,6 +1721,8 @@ Merge one or more iterables onto a collection.
 Interface: `Mergeable`_
 
 Signature: ``Collection::merge(iterable ...$sources): Collection;``
+
+Complexity: Time ``O(n + m)`` (``m`` = total items in merged sources), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1513,6 +1747,8 @@ Interface: `Minable`_
 
 Signature: ``Collection::min(mixed $default = null): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/min.php
   :language: php
 
@@ -1525,6 +1761,8 @@ Interface: `Normalizeable`_
 
 Signature: ``Collection::normalize(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/normalize.php
   :language: php
 
@@ -1536,6 +1774,8 @@ Get every n-th element of a collection.
 Interface: `Nthable`_
 
 Signature: ``Collection::nth(int $step, int $offset = 0): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1559,6 +1799,8 @@ Interface: `Nullsyable`_
 
 Signature: ``Collection::nullsy(): bool;``
 
+Complexity: Time ``O(n)`` worst case (short-circuits on first non-nullsy item), Space ``O(1)`` — eager.
+
 .. code-block:: php
 
     $result = Collection::fromIterable([null, false])
@@ -1575,6 +1817,8 @@ Wrap each item into an array containing 2 items: the key and the value.
 Interface: `Packable`_
 
 Signature: ``Collection::pack(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1598,6 +1842,8 @@ Interface: `Padable`_
 
 Signature: ``Collection::pad(int $size, mixed $value): Collection;``
 
+Complexity: Time ``O(max(n, k))`` (``k = $size``), Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(range(1, 5))
@@ -1611,6 +1857,8 @@ Make an associative collection from pairs of values.
 Interface: `Pairable`_
 
 Signature: ``Collection::pair(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1677,6 +1925,8 @@ Interface: `Partitionable`_
 
 Signature: ``Collection::partition(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` (caches source to allow iterating both partitions) — lazy.
+
 .. literalinclude:: code/operations/partition.php
   :language: php
 
@@ -1688,6 +1938,8 @@ Find all the `permutations <https://en.wikipedia.org/wiki/Permutation>`_ of a co
 Interface: `Permutateable`_
 
 Signature: ``Collection::permutate(): Collection;``
+
+Complexity: Time ``O(n * n!)``, Space ``O(n)`` — buffers input before yielding.
 
 .. code-block:: php
 
@@ -1705,6 +1957,8 @@ Interface: `Pipeable`_
 
 Signature: ``Collection::pipe(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n * m)`` (``m`` = piped operations, assuming ``O(n)`` per operation), Space depends on the composed operations — lazy.
+
 .. literalinclude:: code/operations/pipe.php
   :language: php
 
@@ -1717,6 +1971,8 @@ Nested values can be retrieved using "dot notation" and the wildcard character `
 Interface: `Pluckable`_
 
 Signature: ``Collection::pluck(mixed $pluck, mixed $default = null): Collection;``
+
+Complexity: Time ``O(n * d)`` (``d`` = key path depth), Space ``O(1)`` (``O(k)`` for wildcard segments) — lazy.
 
 .. literalinclude:: code/operations/pluck.php
   :language: php
@@ -1733,6 +1989,8 @@ Push an item onto the beginning of the collection.
 Interface: `Prependable`_
 
 Signature: ``Collection::prepend(mixed ...$items): Collection;``
+
+Complexity: Time ``O(n + m)`` (``m`` = prepended items), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1753,6 +2011,8 @@ Interface: `Productable`_
 
 Signature: ``Collection::product(iterable ...$iterables): Collection;``
 
+Complexity: Time ``O(∏ n_i)`` (product of input lengths), Space ``O(k)`` (``k`` = number of iterables) — lazy.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(range('A', 'C'))
@@ -1769,6 +2029,8 @@ An optional seed can be passed as well.
 Interface: `Randomable`_
 
 Signature: ``Collection::random(int $size = 1, ?int $seed = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(n)`` — buffers input to sample uniformly.
 
 .. code-block:: php
 
@@ -1788,6 +2050,8 @@ Interface: `Reduceable`_
 
 Signature: ``Collection::reduce(callable $callback, mixed $initial = null): mixed;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — eager.
+
 .. literalinclude:: code/operations/reduce.php
   :language: php
 
@@ -1803,6 +2067,8 @@ When the collection is empty, the initial value is yielded.
 Interface: `Reductionable`_
 
 Signature: ``Collection::reduction(callable $callback, mixed $initial = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1828,6 +2094,8 @@ Interface: `Rejectable`_
 
 Signature: ``Collection::reject(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n * m)`` (``m`` = callbacks; ``O(n)`` for a single callback), Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/reject.php
   :language: php
 
@@ -1839,6 +2107,8 @@ Reverse the order of items in a collection.
 Interface: `Reverseable`_
 
 Signature: ``Collection::reverse(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(n)`` — buffers all items before yielding in reverse order.
 
 .. code-block:: php
 
@@ -1855,6 +2125,8 @@ sampling close to the entire collection.
 Interface: `RSampleable`_
 
 Signature: ``Collection::rsample(float $probability): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1879,7 +2151,9 @@ or as soon as the comparison yields *false* for any key-value pair.
 
 Interface: `Sameable`_
 
-Signature: ``Collection::same(Collection $other, ?callable $comparatorCallback = null): bool;``
+Signature: ``Collection::same(iterable $other, ?callable $comparatorCallback = null): bool;``
+
+Complexity: Time ``O(min(n, m))`` (short-circuits on first difference), Space ``O(1)`` — eager.
 
 .. literalinclude:: code/operations/same.php
     :language: php
@@ -1893,6 +2167,8 @@ Values will be scaled between ``0`` and ``1`` by default, if no desired bounds a
 Interface: `Scaleable`_
 
 Signature: ``Collection::scale(float $lowerBound, float $upperBound, float $wantedLowerBound = 0.0, float $wantedUpperBound = 1.0, float $base = 0.0): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1917,6 +2193,8 @@ When the collection is empty, the initial value is yielded.
 Interface: `ScanLeftable`_
 
 Signature: ``Collection::scanLeft(callable $callback, mixed $initial): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1944,6 +2222,8 @@ It returns the list of intermediate and final results.
 Interface: `ScanLeft1able`_
 
 Signature: ``Collection::scanLeft1(callable $callback): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -1973,6 +2253,8 @@ Interface: `ScanRightable`_
 
 Signature: ``Collection::scanRight(callable $callback, mixed $initial): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` (reverses input and output) — buffers all items.
+
 .. code-block:: php
 
     $callback = static function ($carry, $value) {
@@ -1998,6 +2280,8 @@ Interface: `ScanRight1able`_
 
 Signature: ``Collection::scanRight1(callable $callback): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` (reverses input and output) — buffers all items.
+
 .. code-block:: php
 
     $callback = static function ($carry, $value) {
@@ -2022,6 +2306,8 @@ Interface: `Shuffleable`_
 
 Signature: ``Collection::shuffle(?int $seed = null): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` — buffers all items before yielding.
+
 .. code-block:: php
 
     $collection = Collection::fromIterable(['4', '5', '6'])
@@ -2043,6 +2329,8 @@ Interface: `Sinceable`_
 
 Signature: ``Collection::since(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/since.php
   :language: php
 
@@ -2053,12 +2341,33 @@ Get a slice of a collection.
 
 Interface: `Sliceable`_
 
-Signature: ``Collection::slice(int $offset, ?int $length = -1): Collection;``
+Signature: ``Collection::slice(int $offset, int $length = -1): Collection;``
+
+Complexity: Time ``O(offset + length)`` (or ``O(n)`` if ``$length = -1``), Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
     $collection = Collection::fromIterable(range('a', 'z'))
         ->slice(5, 3); // [5 => 'f', 6 => 'g', 7 => 'h']
+
+sliding
+~~~~~~~
+
+Yield fixed-size sliding windows of ``$size`` elements, advancing by ``$step``
+elements between consecutive windows.
+
+Unlike `window`, only complete windows of exact length ``$size`` are yielded
+(no partial leading or trailing windows). It runs lazily in O(``$size``) memory
+and supports infinite collections.
+
+Interface: `Slidingable`_
+
+Signature: ``Collection::sliding(int $size, int $step = 1): Collection;``
+
+Complexity: Time ``O(n * k)`` (``k = $size``; ``O(n)`` when ``$step >= $size``), Space ``O(k)`` — lazy (supports infinite collections).
+
+.. literalinclude:: code/operations/sliding.php
+  :language: php
 
 sort
 ~~~~
@@ -2074,7 +2383,9 @@ equal elements in the same order that they appear in the input.
 
 Interface: `Sortable`_
 
-Signature: ``Collection::sort(int $type = Sortable::BY_VALUES, ?callable $callback = null): Collection;``
+Signature: ``Collection::sort(int $type = Sortable::BY_VALUES, callable|Closure|null $callback = null): Collection;``
+
+Complexity: Time ``O(n log n)``, Space ``O(n)`` — buffers all items before sorting.
 
 Callback signature: ``Closure(mixed $right, mixed $left, mixed $rightKey, mixed $leftKey): int``
 
@@ -2100,6 +2411,8 @@ Interface: `Spanable`_
 
 Signature: ``Collection::span(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` (caches source to allow iterating both spans) — lazy.
+
 .. literalinclude:: code/operations/span.php
   :language: php
 
@@ -2114,6 +2427,8 @@ of a chunk, at the beginning of a chunk, or completely removed.
 Interface: `Splitable`_
 
 Signature: ``Collection::split(int $type = Splitable::BEFORE, callable ...$callbacks): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(k)`` (``k`` = largest chunk) — lazy.
 
 .. code-block:: php
 
@@ -2137,6 +2452,8 @@ Interface: `Squashable`_
 
 Signature: ``Collection::squash(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(n)`` — eager (evaluates and materializes the pipeline immediately).
+
 .. literalinclude:: code/operations/squash.php
   :language: php
 
@@ -2150,12 +2467,14 @@ Note that the current logic allows *arrays* of any type in the collection, as we
 
 .. warning:: This will trigger an ``InvalidArgumentException`` if the collection contains elements of mixed types when consumed.
 
-.. tip:: The logic for determining the type of items comes from the `TypedIterator`_.
+.. tip:: The logic for determining the type of items comes from `TypedIterableAggregate`_ (from ``loophp/iterators``).
     In addition, an optional callback can be provided to this operation if a different logic for type enforcement is desired.
 
 Interface: `Strictable`_
 
 Signature: ``Collection::strict(?callable $callback = null): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. literalinclude:: code/operations/strict.php
     :language: php
@@ -2168,6 +2487,8 @@ Get the collection items except the first.
 Interface: `Tailable`_
 
 Signature: ``Collection::tail(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -2183,6 +2504,8 @@ Similar to applying ``tail`` successively and collecting all results in one list
 Interface: `Tailsable`_
 
 Signature: ``Collection::tails(): Collection;``
+
+Complexity: Time ``O(n^2)`` (total elements across all suffixes), Space ``O(n)`` — buffers input before yielding suffixes.
 
 .. code-block:: php
 
@@ -2206,6 +2529,8 @@ Interface: `TakeWhileable`_
 
 Signature: ``Collection::takeWhile(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n)`` worst case (short-circuits when predicate fails), Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     $isSmallerThanThree = static function (int $value): bool {
@@ -2228,6 +2553,8 @@ Interface: `Tappable`_
 
 Signature: ``Collection::tap(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n * m)`` (``m`` = callbacks), Space ``O(1)`` — lazy.
+
 .. literalinclude:: code/operations/tap.php
   :language: php
 
@@ -2239,6 +2566,8 @@ Computes the `transpose <https://en.wikipedia.org/wiki/Transpose>`_ of a matrix.
 Interface: `Transposeable`_
 
 Signature: ``Collection::transpose(): Collection;``
+
+Complexity: Time ``O(r * c)`` (``r`` = rows, ``c`` = columns), Space ``O(r)`` — lazy.
 
 .. literalinclude:: code/operations/transpose.php
   :language: php
@@ -2253,6 +2582,8 @@ A value is determined to be *truthy* by applying a ``bool`` cast.
 Interface: `Truthyable`_
 
 Signature: ``Collection::truthy(): bool;``
+
+Complexity: Time ``O(n)`` worst case (short-circuits on first falsy value), Space ``O(1)`` — eager.
 
 .. code-block:: php
 
@@ -2270,6 +2601,8 @@ Opposite of ``lines``, creates a single string from multiple lines using ``PHP_E
 Interface: `Unlinesable`_
 
 Signature: ``Collection::unlines(): string;``
+
+Complexity: Time ``O(n)``, Space ``O(n)`` — eager.
 
 .. code-block:: php
 
@@ -2294,6 +2627,8 @@ Interface: `Unpackable`_
 
 Signature: ``Collection::unpack(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     $input = [['a', 'b'], ['c', 'd'], ['e', 'f']];
@@ -2315,6 +2650,8 @@ Opposite of ``pair``, creates a flat list of values from a collection of key-val
 Interface: `Unpairable`_
 
 Signature: ``Collection::unpair(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -2341,6 +2678,8 @@ Interface: `Untilable`_
 
 Signature: ``Collection::until(callable ...$callbacks): Collection;``
 
+Complexity: Time ``O(n)`` worst case (short-circuits once predicate matches), Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     // The Collatz conjecture (https://en.wikipedia.org/wiki/Collatz_conjecture)
@@ -2361,6 +2700,8 @@ Turns already-created windows back into a flat list.
 Interface: `Unwindowable`_
 
 Signature: ``Collection::unwindow(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
 
 .. code-block:: php
 
@@ -2383,6 +2724,8 @@ creates a single string from multiple strings using one space as the glue.
 Interface: `Unwordsable`_
 
 Signature: ``Collection::unwords(): string;``
+
+Complexity: Time ``O(n)``, Space ``O(n)`` — eager.
 
 .. code-block:: php
 
@@ -2411,6 +2754,8 @@ Interface: `Unwrapable`_
 
 Signature: ``Collection::unwrap(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
     $asociative = Collection::fromIterable([['a' => 'A'], ['b' => 'B'], ['c' => 'C']])
@@ -2427,6 +2772,8 @@ Opposite of ``zip``, splits zipped items in a collection.
 Interface: `Unzipable`_
 
 Signature: ``Collection::unzip(): Collection;``
+
+Complexity: Time ``O(r * c)`` (``r`` = rows, ``c`` = tuple width), Space ``O(r * c)`` — buffers all items before yielding columns.
 
 .. code-block:: php
 
@@ -2448,6 +2795,8 @@ this operation operates on the collection directly.
 Interface: `Whenable`_
 
 Signature: ``Collection::when(callable $predicate, callable $whenTrue, ?callable $whenFalse = null): Collection;``
+
+Complexity: Time ``O(n)`` (plus predicate and chosen branch), Space depends on predicate and chosen branch — lazy.
 
 .. code-block:: php
 
@@ -2471,6 +2820,8 @@ Interface: `Windowable`_
 
 Signature: ``Collection::window(int $size): Collection;``
 
+Complexity: Time ``O(n * k)`` (``k = $size + 1``; ``O(n)`` for ``$size = 0``), Space ``O(k)`` — lazy.
+
 .. literalinclude:: code/operations/window.php
   :language: php
 
@@ -2482,6 +2833,8 @@ Get a list of words from a string, splitting based on the character set: ``\t, \
 Interface: `Wordsable`_
 
 Signature: ``Collection::words(): Collection;``
+
+Complexity: Time ``O(n)``, Space ``O(k)`` (``k`` = longest word) — lazy.
 
 .. code-block:: php
 
@@ -2504,6 +2857,8 @@ Interface: `Wrapable`_
 
 Signature: ``Collection::wrap(): Collection;``
 
+Complexity: Time ``O(n)``, Space ``O(1)`` — lazy.
+
 .. code-block:: php
 
      $associative = Collection::fromIterable(['a' => 'A', 'b' => 'B', 'c' => 'C'])
@@ -2520,6 +2875,8 @@ Zip a collection together with one or more iterables.
 Interface: `Zipable`_
 
 Signature: ``Collection::zip(iterable ...$iterables): Collection;``
+
+Complexity: Time ``O(max(n_i))``, Space ``O(k)`` (``k`` = number of iterables) — lazy.
 
 .. code-block:: php
 
@@ -2549,6 +2906,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _CountInAble: https://github.com/loophp/collection/blob/master/src/Contract/Operation/CountInAble.php
 .. _Currentable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Currentable.php
 .. _Cycleable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Cycleable.php
+.. _Dedupeable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Dedupeable.php
 .. _Diffable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Diffable.php
 .. _Diffkeysable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Diffkeysable.php
 .. _Dispersionable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Dispersionable.php
@@ -2583,6 +2941,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _Implodeable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Implodeable.php
 .. _Initable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Initable.php
 .. _Initsable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Initsable.php
+.. _Interleaveable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Interleaveable.php
 .. _Intersectable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Intersectable.php
 .. _Intersectkeysable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Intersectkeysable.php
 .. _Intersperseable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Intersperseable.php
@@ -2616,6 +2975,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _Reduceable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Reduceable.php
 .. _Reductionable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Reductionable.php
 .. _Rejectable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Rejectable.php
+.. _Repeatable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Repeatable.php
 .. _Reverseable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Reverseable.php
 .. _RSampleable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/RSampleable.php
 .. _Sameable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sameable.php
@@ -2627,6 +2987,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _Shuffleable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Shuffleable.php
 .. _Sinceable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sinceable.php
 .. _Sliceable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sliceable.php
+.. _Slidingable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Slidingable.php
 .. _Sortable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Sortable.php
 .. _Spanable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Spanable.php
 .. _Splitable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Splitable.php
@@ -2639,7 +3000,7 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _Transposeable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Transposeable.php
 .. _Truthyable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Truthyable.php
 .. _Unlinesable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unlinesable.php
-.. _Unpackable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unpackagle.php
+.. _Unpackable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unpackable.php
 .. _Unpairable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unpairable.php
 .. _Untilable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Untilable.php
 .. _Unwindowable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unwindowable.php
@@ -2662,5 +3023,5 @@ Signature: ``Collection::zip(iterable ...$iterables): Collection;``
 .. _JsonSerializable: https://www.php.net/manual/en/class.jsonserializable.php
 .. _symfony/var-dumper: https://packagist.org/packages/symfony/var-dumper
 .. _Traversable: https://www.php.net/manual/en/class.traversable.php
-.. _TypedIterator: https://github.com/loophp/collection/blob/master/src/Iterator/TypedIterator.php
+.. _TypedIterableAggregate: https://github.com/loophp/iterators/blob/master/src/TypedIterableAggregate.php
 .. _var_dump(): https://www.php.net/var_dump

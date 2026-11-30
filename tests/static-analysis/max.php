@@ -7,7 +7,7 @@ include __DIR__ . '/../../vendor/autoload.php';
 use loophp\collection\Collection;
 
 /**
- * @param null|mixed $_
+ * @param mixed|null $_
  */
 function max_takeNull($_): void {}
 function max_takeInt(int $int): void {}

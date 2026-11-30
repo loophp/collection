@@ -17,7 +17,7 @@ use loophp\collection\Utils\CallbacksArrayReducer;
 final class TakeWhile extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -27,22 +27,21 @@ final class TakeWhile extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (callable ...$callbacks): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static function (iterable $iterable) use ($callbacks): Generator {
-                    $callback = CallbacksArrayReducer::or()($callbacks);
+            static fn (callable ...$callbacks): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static function (iterable $iterable) use ($callbacks): Generator {
+    $callback = CallbacksArrayReducer::or()($callbacks);
 
-                    foreach ($iterable as $key => $current) {
-                        if (false === $callback($current, $key, $iterable)) {
-                            break;
-                        }
+    foreach ($iterable as $key => $current) {
+        if (false === $callback($current, $key, $iterable)) {
+            break;
+        }
 
-                        yield $key => $current;
-                    }
-                };
+        yield $key => $current;
+    }
+};
     }
 }

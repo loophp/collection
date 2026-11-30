@@ -6,6 +6,7 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
+use loophp\collection\Utils\StrictFrequencyMap;
 
 /**
  * @immutable
@@ -20,42 +21,23 @@ final class Frequency extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        $reduceCallback =
+        return
             /**
-             * @param array<int, array{0: int, 1: T}> $storage
-             * @param T $value
+             * @param iterable<TKey, T> $iterable
              *
-             * @return array<int, array{0: int, 1: T}>
+             * @return Generator<int, T>
              */
-            static function (array $storage, $value): array {
-                $added = false;
+            static function (iterable $iterable): Generator {
+                /** @var StrictFrequencyMap<T> $map */
+                $map = new StrictFrequencyMap();
 
-                foreach ($storage as $key => $data) {
-                    if ($data[1] !== $value) {
-                        continue;
-                    }
-
-                    ++$storage[$key][0];
-                    $added = true;
-
-                    break;
+                foreach ($iterable as $value) {
+                    $map->increment($value);
                 }
 
-                if (true !== $added) {
-                    $storage[] = [1, $value];
+                foreach ($map->entries() as [$frequency, $value]) {
+                    yield $frequency => $value;
                 }
-
-                return $storage;
             };
-
-        /** @var Closure(iterable<TKey, T>): Generator<int, T> $pipe */
-        $pipe = (new Pipe())()(
-            (new Reduce())()($reduceCallback)([]),
-            (new Flatten())()(1),
-            (new Unpack())()
-        );
-
-        // Point free style.
-        return $pipe;
     }
 }

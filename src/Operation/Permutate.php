@@ -6,7 +6,6 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use loophp\iterators\IterableIteratorAggregate;
 
 /**
  * @immutable
@@ -16,29 +15,31 @@ use loophp\iterators\IterableIteratorAggregate;
  */
 final class Permutate extends AbstractOperation
 {
+    /**
+     * @return Closure(iterable<TKey, T>): Generator<int, list<T>>
+     */
     public function __invoke(): Closure
     {
-        $getPermutations =
-            /**
-             * @param list<T> $dataset
-             *
-             * @return Generator<int, list<T>>
-             */
-            fn (array $dataset): Generator => $this->getPermutations($dataset);
-
         return
             /**
              * @param iterable<TKey, T> $iterable
              *
              * @return Generator<int, list<T>>
-             *
-             * @psalm-suppress InvalidOperand
              */
-            static fn (iterable $iterable): Generator => $getPermutations([...(new IterableIteratorAggregate($iterable))]);
+            function (iterable $iterable): Generator {
+                /** @var list<T> $dataset */
+                $dataset = [];
+
+                foreach ($iterable as $value) {
+                    $dataset[] = $value;
+                }
+
+                yield from $this->getPermutations($dataset);
+            };
     }
 
     /**
-     * @param array<array-key, T> $dataset
+     * @param list<T> $dataset
      *
      * @return Generator<int, list<T>>
      */

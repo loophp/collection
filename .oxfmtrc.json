@@ -1,0 +1,5 @@
+{
+    "proseWrap": "always",
+    "sortPackageJson": false,
+    "ignorePatterns": ["/.direnv/", "/.idea/", "/vendor/", "/docs/", "/build/", "CHANGELOG.md"]
+}

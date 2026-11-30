@@ -24,9 +24,9 @@ interface Sortable
      *
      * @see https://loophp-collection.readthedocs.io/en/stable/pages/api.html#sort
      *
-     * @param null|callable|Closure(T, T, TKey, TKey): int $callback
+     * @param (callable(T, T, TKey, TKey): int)|null $callback
      *
      * @return Collection<TKey, T>
      */
-    public function sort(int $type = Sortable::BY_VALUES, null|callable|Closure $callback = null): Collection;
+    public function sort(int $type = self::BY_VALUES, callable|Closure|null $callback = null): Collection;
 }

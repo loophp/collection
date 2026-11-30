@@ -9,7 +9,7 @@ use loophp\collection\Collection;
 function has_check(bool $value): void {}
 
 $number2 = static fn (): int => 2;
-$number3 = static fn (): int => 2;
+$number3 = static fn (): int => 3;
 $square = static fn (int $value): int => $value ** 2;
 $withKey = static fn (int $value, int $key): int => 1 < $key ? 3 : 1;
 
@@ -20,7 +20,7 @@ $capital = static fn (string $value): string => strtoupper($value);
 $withStringKey = static fn (string $value, string $key): string => 'foo' === $key ? 'f' : 'b';
 
 has_check(Collection::fromIterable([1, 2, 3])->has($number2));
-has_check(Collection::fromIterable(range(1, 3))->has($number2, $number2));
+has_check(Collection::fromIterable(range(1, 3))->has($number2, $number3));
 has_check(Collection::fromIterable([1, 2, 3])->has($withKey));
 
 has_check(Collection::fromIterable(['foo' => 'f', 'bar' => 'b'])->has($letterF));

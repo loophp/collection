@@ -19,7 +19,7 @@ final class ScanLeft extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable(mixed, mixed, mixed, iterable<mixed, mixed>): mixed): Closure(mixed): Closure(iterable<TKey, T>): Generator<TKey|int, mixed>
+     * @return Closure(callable(mixed, mixed, mixed, iterable<mixed, mixed>): mixed): (Closure(mixed): (Closure(iterable<TKey, T>): Generator<TKey|int, mixed>))
      */
     public function __invoke(): Closure
     {
@@ -29,18 +29,21 @@ final class ScanLeft extends AbstractOperation
              *
              * @return Closure(V): Closure(iterable<TKey, T>): Generator<TKey|int, V>
              */
-            static fn (callable $callback): Closure =>
-                /**
-                 * @param V $initial
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<TKey|int, V>
-                 */
-                static fn (mixed $initial): Closure =>
+            static function (callable $callback): Closure {
+                $closure = Closure::fromCallable($callback);
+
+                return
                     /**
-                     * @param iterable<TKey, T> $iterable
+                     * @param V $initial
                      *
-                     * @return Generator<TKey|int, V>
+                     * @return Closure(iterable<TKey, T>): Generator<TKey|int, V>
                      */
-                    static fn (iterable $iterable): Generator => yield from new ReductionIterableAggregate($iterable, Closure::fromCallable($callback), $initial);
+                    static fn (mixed $initial): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey|int, V>
+ */ => static fn (iterable $iterable): Generator => new ReductionIterableAggregate($iterable, $closure, $initial)->getIterator();
+            };
     }
 }

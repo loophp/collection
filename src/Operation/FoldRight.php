@@ -18,7 +18,7 @@ final class FoldRight extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable(V, T, TKey, iterable<TKey, T>): V): Closure(V): Closure(iterable<TKey, T>): Generator<int, V>
+     * @return Closure(callable(V, T, TKey, iterable<TKey, T>): V): (Closure(V): (Closure(iterable<TKey, T>): Generator<int, V>))
      */
     public function __invoke(): Closure
     {
@@ -28,21 +28,19 @@ final class FoldRight extends AbstractOperation
              *
              * @return Closure(V): Closure(iterable<TKey, T>): Generator<int, V>
              */
-            static fn (callable $callback): Closure =>
-                /**
-                 * @param V $initial
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<int, V>
-                 */
-                static function (mixed $initial = null) use ($callback): Closure {
-                    /** @var Closure(iterable<TKey, T>): Generator<int, V> $pipe */
-                    $pipe = (new Pipe())()(
-                        (new ScanRight())()($callback)($initial),
-                        (new Head())()
-                    );
+            static fn (callable $callback): Closure
+/**
+ * @param V $initial
+ *
+ * @return Closure(iterable<TKey, T>): Generator<int, V>
+ */ => static function (mixed $initial = null) use ($callback): Closure {
+    /** @var Closure(iterable<TKey, T>): Generator<int, V> */
+    return (new Pipe())()(
+        (new Reverse())(),
+        (new FoldLeft())()($callback)($initial)
+    );
 
-                    // Point free style.
-                    return $pipe;
-                };
+    // Point free style.
+};
     }
 }

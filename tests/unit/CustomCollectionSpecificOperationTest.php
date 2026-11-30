@@ -41,7 +41,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $this::assertIdenticalIterable(
             $input,
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->apply(
                     static function ($item) use (&$stack): bool {
                         $stack += [$item => []];
@@ -66,7 +66,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $this::assertIdenticalIterable(
             $input,
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->apply(
                     static function ($item) use (&$stack): bool {
                         $stack += [$item => []];
@@ -87,7 +87,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $this::assertIdenticalIterable(
             $input,
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->apply(
                     static function ($item) use (&$stack): bool {
                         $stack += [$item => []];
@@ -118,7 +118,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $this::assertIdenticalIterable(
             $input,
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->apply(
                     static function ($item) use (&$stack): bool {
                         $stack += [$item => []];
@@ -158,7 +158,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $coalesce = new Coalesce();
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($coalesce->__invoke()($input)))
         );
@@ -172,7 +172,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $input = ['', null, 'foo', false, ...range('a', 'e')];
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($coalesce->__invoke()($input)))
         );
@@ -196,7 +196,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
             new CachingIteratorAggregate($current->__invoke()(0)(null)($input))
         );
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($current->__invoke()(0)(null)($input)))
         );
@@ -236,11 +236,11 @@ final class CustomCollectionSpecificOperationTest extends TestCase
         $count = 0;
         $input = range('a', 'e');
 
-        $callback = static function (string $name, $key, $value) use (&$count) {
+        $callback = static function (string $name, $key, $value) use (&$count): void {
             ++$count;
         };
 
-        $test1 = (new CustomCollection(Collection::fromIterable($input)))
+        $test1 = new CustomCollection(Collection::fromIterable($input))
             ->dump('here', 0, $callback);
 
         self::assertIdenticalIterable(
@@ -252,11 +252,11 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $count = 0;
 
-        $callback = static function (string $name, $key, $value) use (&$count) {
+        $callback = static function (string $name, $key, $value) use (&$count): void {
             ++$count;
         };
 
-        $test2 = (new CustomCollection(Collection::fromIterable($input)))->dump('here', -1, $callback);
+        $test2 = new CustomCollection(Collection::fromIterable($input))->dump('here', -1, $callback);
 
         self::assertIdenticalIterable(
             $input,
@@ -265,11 +265,11 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         self::assertSame(0, $count);
 
-        $callback = static function (string $name, $key, $value) use (&$count) {
+        $callback = static function (string $name, $key, $value) use (&$count): void {
             ++$count;
         };
 
-        $test3 = (new CustomCollection(Collection::fromIterable($input)))
+        $test3 = new CustomCollection(Collection::fromIterable($input))
             ->dump('here', 2, $callback);
 
         self::assertIdenticalIterable(
@@ -299,7 +299,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
             EOF;
 
-        $test4 = (new CustomCollection(Collection::fromIterable($input)))->dump('debug', 2);
+        $test4 = new CustomCollection(Collection::fromIterable($input))->dump('debug', 2);
         $this->expectOutputString($expectedOutput);
         self::assertIdenticalIterable($input, $test4);
     }
@@ -309,12 +309,12 @@ final class CustomCollectionSpecificOperationTest extends TestCase
         $limit = new Limit();
         $input = range('a', 'e');
 
-        self::assertEquals(
+        self::assertSame(
             1,
             iterator_count(new CachingIteratorAggregate($limit()(1)(0)($input)))
         );
 
-        self::assertEquals(
+        self::assertSame(
             2,
             iterator_count(new CachingIteratorAggregate($limit()(2)(0)($input)))
         );
@@ -324,7 +324,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
             new CachingIteratorAggregate($limit()(1)(2)($input))
         );
 
-        self::assertEquals(
+        self::assertSame(
             2,
             iterator_count(new CachingIteratorAggregate($limit()(2)(2)($input)))
         );
@@ -341,8 +341,8 @@ final class CustomCollectionSpecificOperationTest extends TestCase
         $input = array_combine(range('a', 'l'), [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3]);
 
         // Using `first` and `last`, single callback
-        $subject = (new CustomCollection(Collection::fromIterable($input)))->partition($isGreaterThan(5));
-        self::assertEquals(
+        $subject = new CustomCollection(Collection::fromIterable($input))->partition($isGreaterThan(5));
+        self::assertSame(
             2,
             iterator_count($subject)
         );
@@ -353,8 +353,8 @@ final class CustomCollectionSpecificOperationTest extends TestCase
         self::assertInstanceOf(CollectionInterface::class, $first);
         self::assertInstanceOf(CollectionInterface::class, $last);
 
-        self::assertEquals(4, iterator_count($first));
-        self::assertEquals(8, iterator_count($last));
+        self::assertSame(4, iterator_count($first));
+        self::assertSame(8, iterator_count($last));
 
         self::assertIdenticalIterable(
             ['f' => 6, 'g' => 7, 'h' => 8, 'i' => 9],
@@ -367,7 +367,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         // Using `all` and array destructuring, single callback
 
-        [$passed, $rejected] = (new CustomCollection(Collection::fromIterable($input)))->partition($isGreaterThan(5))->all();
+        [$passed, $rejected] = new CustomCollection(Collection::fromIterable($input))->partition($isGreaterThan(5))->all();
         self::assertInstanceOf(CollectionInterface::class, $passed);
         self::assertInstanceOf(CollectionInterface::class, $rejected);
 
@@ -386,14 +386,14 @@ final class CustomCollectionSpecificOperationTest extends TestCase
         // Using multiple callbacks
         self::assertIdenticalIterable(
             ['d' => 4, 'e' => 5, 'f' => 6, 'g' => 7, 'h' => 8, 'i' => 9],
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->partition($isGreaterThan(5), $isGreaterThan(3))
                 ->first()
         );
 
         self::assertIdenticalIterable(
             ['a' => 1, 'b' => 2, 'c' => 3, 'j' => 1, 'k' => 2, 'l' => 3],
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->partition($isGreaterThan(5), $isGreaterThan(3))
                 ->last()
         );
@@ -403,14 +403,14 @@ final class CustomCollectionSpecificOperationTest extends TestCase
     {
         $input = range('a', 'z');
 
-        self::assertEquals(
+        self::assertSame(
             1,
-            iterator_count((new CustomCollection(Collection::fromIterable($input)))->random())
+            iterator_count(new CustomCollection(Collection::fromIterable($input))->random())
         );
 
-        self::assertEquals(
+        self::assertSame(
             26,
-            iterator_count((new CustomCollection(Collection::fromIterable($input)))->random(100))
+            iterator_count(new CustomCollection(Collection::fromIterable($input))->random(100))
         );
 
         // TODO: Implements assertNotIdenticalIterable in PHPunit
@@ -427,7 +427,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $this->expectException(OutOfBoundsException::class);
 
-        (new CustomCollection(Collection::fromIterable($input)))->random(0)->all();
+        new CustomCollection(Collection::fromIterable($input))->random(0)->all();
     }
 
     public function testRsampleOperation(): void
@@ -443,7 +443,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
         );
     }
 
-    public function testSortInvalidSortType()
+    public function testSortInvalidSortType(): void
     {
         $this->expectException(Exception::class);
 
@@ -458,8 +458,8 @@ final class CustomCollectionSpecificOperationTest extends TestCase
             static fn (int $x): bool => 4 > $x,
         ];
 
-        $subject = (new CustomCollection(Collection::fromIterable($input)))->span(...$callbacks);
-        self::assertEquals(
+        $subject = new CustomCollection(Collection::fromIterable($input))->span(...$callbacks);
+        self::assertSame(
             2,
             iterator_count($subject)
         );
@@ -475,11 +475,11 @@ final class CustomCollectionSpecificOperationTest extends TestCase
         $first = $subject->first();
         $last = $subject->last();
 
-        self::assertEquals(
+        self::assertSame(
             3,
             iterator_count($first)
         );
-        self::assertEquals(
+        self::assertSame(
             7,
             iterator_count($last)
         );
@@ -495,10 +495,10 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $callbacks = [
             static fn (int $x): bool => 4 > $x,
-            static fn (int $x): bool => $x % 2 === 0,
+            static fn (int $x): bool => 0 === $x % 2,
         ];
-        $subject = (new CustomCollection(Collection::fromIterable($input)))->span(...$callbacks);
-        self::assertEquals(
+        $subject = new CustomCollection(Collection::fromIterable($input))->span(...$callbacks);
+        self::assertSame(
             2,
             iterator_count($subject)
         );
@@ -585,7 +585,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $this::assertIdenticalIterable(
             $input,
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->tap(
                     static function ($item) use (&$stack): void {
                         $stack += [$item => []];
@@ -608,7 +608,7 @@ final class CustomCollectionSpecificOperationTest extends TestCase
 
         $this::assertIdenticalIterable(
             $input,
-            (new CustomCollection(Collection::fromIterable($input)))
+            new CustomCollection(Collection::fromIterable($input))
                 ->apply(
                     static function ($item) use (&$stack): void {
                         $stack += [$item => []];

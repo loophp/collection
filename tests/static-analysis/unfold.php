@@ -8,9 +8,7 @@ use loophp\collection\Collection;
 use loophp\collection\Contract\Collection as CollectionInterface;
 
 /**
- * @phpstan-param CollectionInterface<int, iterable<int|string, mixed>> $collection
- *
- * @psalm-param CollectionInterface<int, iterable<int|string, int>> $collection
+ * @param CollectionInterface<int, iterable<int|string, int>> $collection
  */
 function unfold_checkList(CollectionInterface $collection): void {}
 /**
@@ -18,11 +16,11 @@ function unfold_checkList(CollectionInterface $collection): void {}
  */
 function unfold_checkListOfLists(CollectionInterface $collection): void {}
 
-$plusTwo =
+$plusTwo
     /**
      * @return array{0: int}
      */
-    static fn (int $n = 0): array => [$n + 2];
+    = static fn (int $n = 0): array => [$n + 2];
 $fib = static fn (int $a = 0, int $b = 1): array => [$b, $a + $b];
 
 unfold_checkList(Collection::unfold($plusTwo));
@@ -42,13 +40,14 @@ unfold_checkListOfLists(Collection::unfold($fib, 0));
 
 // VALID use case -> `Pluck` can return various things so analysers cannot know the type is correct
 
-/** @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 unfold_checkList(Collection::unfold($fib)->pluck(0));
 
 // INVALID use case -> parameters of different types
 
 /**
  * @psalm-suppress InvalidArgument
+ * @psalm-suppress InvalidOperand
  * @psalm-suppress InvalidScalarArgument
  *
  * @phpstan-ignore-next-line

@@ -10,6 +10,8 @@
 /.phpunit.cache/
 /test.php
 /node_modules/
-/benchmarks/
 /.vscode/
 /.phpunit.result.cache
+
+# PHP CS Fixer configuration
+/.php-cs-fixer.php

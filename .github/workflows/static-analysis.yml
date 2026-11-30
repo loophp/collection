@@ -1,32 +1,40 @@
-# https://help.github.com/en/categories/automating-your-workflow-with-github-actions
+name: "Static analysis"
 
 on:
     push:
+        branches:
+            - master
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
             - "composer.json"
-        branches:
-            - master
+            - "justfile"
+            - "phpstan.neon.dist"
+            - "phpstan-baseline.neon"
+            - "psalm.xml"
+            - "psalm-baseline.xml"
     pull_request:
         paths:
             - "**.php"
             - ".github/workflows/*.yml"
-            - ".scrutinizer.yml"
             - "composer.json"
+            - "justfile"
+            - "phpstan.neon.dist"
+            - "phpstan-baseline.neon"
+            - "psalm.xml"
+            - "psalm-baseline.xml"
 
-name: "Static analysis"
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-    run:
+    static-analysis:
         name: "Static Analysis"
-        runs-on: ${{ matrix.operating-system }}
-        strategy:
-            fail-fast: false
-            matrix:
-                operating-system: [ubuntu-latest]
-                php-versions: ["8.1"]
+        runs-on: ubuntu-latest
 
         steps:
             - name: Set git to use LF
@@ -37,26 +45,35 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
 
+            - name: Install just
+              uses: extractions/setup-just@v3
+
             - name: Install PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: ${{ matrix.php-versions }}
-                  extensions: mbstring
+                  php-version: "8.5"
                   coverage: pcov
-                  tools: cs2pr
+                  extensions: mbstring
 
             - name: Install dependencies
-              uses: ramsey/composer-install@v2
+              uses: ramsey/composer-install@v3
 
-            - name: Run Grumphp
-              run: vendor/bin/grumphp run --tasks=psalm,phpstan -n
+            - name: Run PHPStan
+              id: phpstan
+              run: just test-phpstan
 
-            - name: Send feedback on Github
-              if: ${{ failure() }}
-              run: |
-                  vendor/bin/phpstan analyse -l max --error-format=checkstyle src/ | cs2pr
-                  vendor/bin/psalm --output-format=github | cs2pr
+            - name: Send PHPStan feedback on GitHub
+              if: ${{ failure() && steps.phpstan.outcome == 'failure' }}
+              run: just test-phpstan --error-format=github
 
-            - name: Send PSALM data
-              run: vendor/bin/psalm --shepherd --stats src/
+            - name: Run Psalm
+              id: psalm
+              run: just test-psalm
+
+            - name: Send Psalm feedback on GitHub
+              if: ${{ failure() && steps.psalm.outcome == 'failure' }}
+              run: just test-psalm --output-format=github
+
+            - name: Send Psalm data
+              run: just test-psalm --shepherd --stats
               continue-on-error: true

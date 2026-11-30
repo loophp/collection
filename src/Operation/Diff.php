@@ -6,8 +6,7 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-
-use function in_array;
+use loophp\collection\Utils\StrictSet;
 
 /**
  * @immutable
@@ -18,7 +17,7 @@ use function in_array;
 final class Diff extends AbstractOperation
 {
     /**
-     * @return Closure(array<T>): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(array<T>): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -28,11 +27,15 @@ final class Diff extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (array $values): Closure => (new Filter())()(
-                /**
-                 * @param T $value
-                 */
-                static fn (mixed $value): bool => !in_array($value, $values, true)
-            );
+            static function (array $values): Closure {
+                $set = StrictSet::fromIterable($values);
+
+                return (new Filter())()(
+                    /**
+                     * @param T $value
+                     */
+                    static fn (mixed $value): bool => !$set->has($value)
+                );
+            };
     }
 }

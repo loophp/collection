@@ -9,6 +9,8 @@ use loophp\PhpUnitIterableAssertions\Traits\IterableAssertions;
 use PHPUnit\Framework\TestCase;
 use tests\loophp\collection\Traits\GenericCollectionProviders;
 
+use const INF;
+
 /**
  * @internal
  *
@@ -33,10 +35,83 @@ final class IssuesTest extends TestCase
             ->sort(callback: static fn (object $a, object $b): int => $a->weight <=> $b->weight)
             ->map(static fn (object $item): int => $item->id);
 
-        self::assertEquals([160, 150, 1, 2, 3, 1600, 1500], $input->all());
+        self::assertSame([160, 150, 1, 2, 3, 1600, 1500], $input->all());
     }
 
-    public function testIssue264()
+    public function testDecoratorCountIn(): void
+    {
+        $counter = 0;
+
+        $result = CustomCollection::fromIterable(['a', 'b', 'c'])
+            ->countIn($counter)
+            ->all();
+
+        self::assertSame(['a', 'b', 'c'], $result);
+        self::assertSame(3, $counter);
+    }
+
+    public function testDecoratorScaleForwardsBase(): void
+    {
+        $expected = Collection::fromIterable([0, 2, 4, 6, 8, 10])
+            ->scale(0, 10, 5, 15, 3)
+            ->all();
+
+        $actual = CustomCollection::fromIterable([0, 2, 4, 6, 8, 10])
+            ->scale(0, 10, 5, 15, 3)
+            ->all();
+
+        self::assertSame($expected, $actual);
+    }
+
+    public function testDistinctAndDuplicateCanBeIteratedMultipleTimes(): void
+    {
+        $distinct = Collection::fromIterable([1, 2, 2, 3])->distinct();
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinct->all(false));
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinct->all(false));
+
+        $distinctCustom = Collection::fromIterable([1, 2, 2, 3])->distinct(
+            static fn (int $left) => static fn (int $right): bool => $left === $right
+        );
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinctCustom->all(false));
+        self::assertSame([0 => 1, 1 => 2, 3 => 3], $distinctCustom->all(false));
+
+        $duplicate = Collection::fromIterable([1, 2, 2, 3])->duplicate();
+        self::assertSame([2 => 2], $duplicate->all(false));
+        self::assertSame([2 => 2], $duplicate->all(false));
+
+        $duplicateCustom = Collection::fromIterable([1, 2, 2, 3])->duplicate(
+            static fn (int $left) => static fn (int $right): bool => $left === $right
+        );
+        self::assertSame([2 => 2], $duplicateCustom->all(false));
+        self::assertSame([2 => 2], $duplicateCustom->all(false));
+
+        $dedupe = Collection::fromIterable([1, 1, 2, 2, 1])->dedupe();
+        self::assertSame([0 => 1, 2 => 2, 4 => 1], $dedupe->all(false));
+        self::assertSame([0 => 1, 2 => 2, 4 => 1], $dedupe->all(false));
+
+        $infinite = Collection::fromIterable([1, 1, 2, 2])->cycle()->dedupe()->limit(6);
+        self::assertSame([1, 2, 1, 2, 1, 2], $infinite->all());
+
+        $interleaved = Collection::fromIterable(['a' => 1, 'b' => 2])->interleave(['c' => 3, 'd' => 4]);
+        self::assertSame(['a' => 1, 'c' => 3, 'b' => 2, 'd' => 4], $interleaved->all(false));
+        self::assertSame(['a' => 1, 'c' => 3, 'b' => 2, 'd' => 4], $interleaved->all(false));
+
+        $infiniteInterleave = Collection::range(0, INF, 2)
+            ->interleave(Collection::range(1, INF, 2))
+            ->limit(6);
+        self::assertSame([0.0, 1.0, 2.0, 3.0, 4.0, 5.0], $infiniteInterleave->all());
+
+        $sliding = Collection::fromIterable([1, 2, 3, 4])->sliding(2);
+        self::assertSame([[1, 2], [2, 3], [3, 4]], $sliding->all());
+        self::assertSame([[1, 2], [2, 3], [3, 4]], $sliding->all());
+
+        $infiniteSliding = Collection::range(1, INF)
+            ->sliding(3, 2)
+            ->limit(3);
+        self::assertSame([[1.0, 2.0, 3.0], [3.0, 4.0, 5.0], [5.0, 6.0, 7.0]], $infiniteSliding->all());
+    }
+
+    public function testIssue264(): void
     {
         $subject = Collection::fromCallable(static function () {
             yield 100 => 'a';
@@ -48,10 +123,10 @@ final class IssuesTest extends TestCase
             yield 400 => 'd';
         })->cache();
 
-        self::assertEquals('a', $subject->get(100));
-        self::assertEquals('b', $subject->get(200));
-        self::assertEquals('c', $subject->get(300));
-        self::assertEquals('d', $subject->get(400));
+        self::assertSame('a', $subject->get(100));
+        self::assertSame('b', $subject->get(200));
+        self::assertSame('c', $subject->get(300));
+        self::assertSame('d', $subject->get(400));
     }
 
     public function testIssue331(): void
@@ -71,7 +146,7 @@ final class IssuesTest extends TestCase
             ->sort(callback: static fn (object $a, object $b): int => $a->weight <=> $b->weight)
             ->map(static fn ($item): int => $item->id);
 
-        self::assertEquals([1, 2, 3], $input->all());
+        self::assertSame([1, 2, 3], $input->all());
     }
 
     public function testPhpSorting(): void
@@ -90,7 +165,16 @@ final class IssuesTest extends TestCase
 
         $collection = Collection::fromIterable($input)->map(static fn (object $item): int => $item->id);
 
-        self::assertEquals([160, 150, 1, 2, 3, 1600, 1500], $collection->all());
+        self::assertSame([160, 150, 1, 2, 3, 1600, 1500], $collection->all());
+    }
+
+    public function testScaleFiltersOutOfBoundsValues(): void
+    {
+        $result = Collection::fromIterable([-5, 0, 5, 10, 15])
+            ->scale(0, 10)
+            ->all(false);
+
+        self::assertSame([1 => 0.0, 2 => 0.5, 3 => 1.0], $result);
     }
 
     private static function createValueObject(int $id, int $weight): object

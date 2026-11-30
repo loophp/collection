@@ -6,7 +6,6 @@ namespace loophp\collection\Operation;
 
 use Closure;
 use Generator;
-use loophp\iterators\IterableIteratorAggregate;
 
 /**
  * @immutable
@@ -19,7 +18,7 @@ final class ScanLeft1 extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable((T|V), T, TKey, iterable<TKey, T>): (T|V)): Closure(iterable<TKey, T>): Generator<TKey|int, T|V>
+     * @return Closure(callable((T|V), T, TKey, iterable<TKey, T>): (T|V)): (Closure(iterable<TKey, T>): Generator<TKey|int, T|V>)
      */
     public function __invoke(): Closure
     {
@@ -29,30 +28,28 @@ final class ScanLeft1 extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey|int, T|V>
              */
-            static fn (callable $callback): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey|int, T|V>
-                 */
-                static function (iterable $iterable) use ($callback): Generator {
-                    $iteratorAggregate = new IterableIteratorAggregate($iterable);
+            static fn (callable $callback): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey|int, T|V>
+ */ => static function (iterable $iterable) use ($callback): Generator {
+    /** @var array{0: T|V}|null $carry */
+    $carry = null;
 
-                    $iteratorInitial = $iteratorAggregate->getIterator();
+    foreach ($iterable as $key => $value) {
+        if (null === $carry) {
+            $carry = [$value];
 
-                    if (false === $iteratorInitial->valid()) {
-                        return;
-                    }
+            yield $value;
 
-                    $initial = $iteratorInitial->current();
+            continue;
+        }
 
-                    /** @var Closure(iterable<TKey, T>): Generator<TKey|int, T|V> $pipe */
-                    $pipe = (new Pipe())()(
-                        (new Tail())(),
-                        (new Reduction())()($callback)($initial),
-                    );
+        $carry = [$callback($carry[0], $value, $key, $iterable)];
 
-                    yield from $pipe($iteratorAggregate);
-                };
+        yield $key => $carry[0];
+    }
+};
     }
 }

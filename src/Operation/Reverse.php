@@ -7,6 +7,8 @@ namespace loophp\collection\Operation;
 use Closure;
 use Generator;
 
+use function count;
+
 /**
  * @immutable
  *
@@ -20,24 +22,23 @@ final class Reverse extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        $callback =
+        return
             /**
-             * @param T $value
-             * @param TKey $key
-             * @param list<array{0: TKey, 1: T}> $carry
+             * @param iterable<TKey, T> $iterable
              *
-             * @return list<array{0: TKey, 1: T}>
+             * @return Generator<TKey, T>
              */
-            static fn (array $carry, mixed $value, mixed $key): array => [[$key, $value], ...$carry];
+            static function (iterable $iterable): Generator {
+                /** @var list<array{0: TKey, 1: T}> $stack */
+                $stack = [];
 
-        /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $pipe */
-        $pipe = (new Pipe())()(
-            (new Reduce())()($callback)([]),
-            (new Unwrap())(),
-            (new Unpack())()
-        );
+                foreach ($iterable as $key => $value) {
+                    $stack[] = [$key, $value];
+                }
 
-        // Point free style.
-        return $pipe;
+                for ($i = count($stack) - 1; 0 <= $i; --$i) {
+                    yield $stack[$i][0] => $stack[$i][1];
+                }
+            };
     }
 }

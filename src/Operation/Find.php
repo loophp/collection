@@ -18,7 +18,7 @@ final class Find extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(V): Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<TKey, T|V>
+     * @return Closure(V): (Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure(iterable<TKey, T>): Generator<TKey, T|V>))
      */
     public function __invoke(): Closure
     {
@@ -28,21 +28,19 @@ final class Find extends AbstractOperation
              *
              * @return Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<TKey, T|V>
              */
-            static fn (mixed $default): Closure =>
-                /**
-                 * @param callable(T, TKey, iterable<TKey, T>): bool ...$callbacks
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<TKey, T|V>
-                 */
-                static function (callable ...$callbacks) use ($default): Closure {
-                    /** @var Closure(iterable<TKey, T>): Generator<TKey, T|V> $pipe */
-                    $pipe = (new Pipe())()(
-                        (new Filter())()(...$callbacks),
-                        (new Current())()(0)($default)
-                    );
+            static fn (mixed $default): Closure
+/**
+ * @param callable(T, TKey, iterable<TKey, T>): bool ...$callbacks
+ *
+ * @return Closure(iterable<TKey, T>): Generator<TKey, T|V>
+ */ => static function (callable ...$callbacks) use ($default): Closure {
+    /** @var Closure(iterable<TKey, T>): Generator<TKey, T|V> */
+    return (new Pipe())()(
+        (new Filter())()(...$callbacks),
+        (new Current())()(0)($default)
+    );
 
-                    // Point free style.
-                    return $pipe;
-                };
+    // Point free style.
+};
     }
 }

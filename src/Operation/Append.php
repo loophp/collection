@@ -19,7 +19,7 @@ final class Append extends AbstractOperation
     /**
      * @template U
      *
-     * @return Closure(array<U>): Closure(iterable<TKey, T>): Generator<int|TKey, T|U>
+     * @return Closure(array<U>): (Closure(iterable<TKey, T>): Generator<int|TKey, T|U>)
      */
     public function __invoke(): Closure
     {
@@ -29,12 +29,11 @@ final class Append extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<int|TKey, T|U>
              */
-            static fn (array $items): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<int|TKey, T|U>
-                 */
-                static fn (iterable $iterable): Generator => yield from new ConcatIterableAggregate([$iterable, $items]);
+            static fn (array $items): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<int|TKey, T|U>
+ */ => static fn (iterable $iterable): Generator => new ConcatIterableAggregate([$iterable, $items])->getIterator();
     }
 }

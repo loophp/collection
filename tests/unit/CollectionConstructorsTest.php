@@ -101,7 +101,7 @@ final class CollectionConstructorsTest extends TestCase
         );
     }
 
-    public function testFromFileConstructor()
+    public function testFromFileConstructor(): void
     {
         self::assertIdenticalIterable(
             ['a', 'b', 'c'],
@@ -117,7 +117,7 @@ final class CollectionConstructorsTest extends TestCase
         );
     }
 
-    public function testFromGeneratorConstructor()
+    public function testFromGeneratorConstructor(): void
     {
         $generator = static function () {
             yield 'a';
@@ -185,7 +185,7 @@ final class CollectionConstructorsTest extends TestCase
         );
     }
 
-    public function testFromResourceConstructor()
+    public function testFromResourceConstructor(): void
     {
         $string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
 
@@ -269,6 +269,49 @@ final class CollectionConstructorsTest extends TestCase
             [(float) 0, (float) 1, (float) 2, (float) 3, (float) 4],
             Collection::range()->limit(5)
         );
+    }
+
+    public function testRepeatConstructor(): void
+    {
+        $this::assertIdenticalIterable(
+            ['a', 'a', 'a'],
+            Collection::repeat('a', 3)
+        );
+
+        $this::assertIdenticalIterable(
+            ['a', 'a', 'a', 'a', 'a'],
+            Collection::repeat('a')->limit(5)
+        );
+
+        $this::assertIdenticalIterable(
+            ['a', 'a', 'a', 'a'],
+            Collection::repeat('a', -1)->limit(4)
+        );
+
+        $this::assertIdenticalIterable(
+            [],
+            Collection::repeat('a', 0)
+        );
+
+        $this::assertIdenticalIterable(
+            [],
+            Collection::repeat('a', -5)
+        );
+
+        $this::assertIdenticalIterable(
+            [null, null, null],
+            Collection::repeat(null, 3)
+        );
+
+        $obj = (object) ['id' => 1];
+        $this::assertIdenticalIterable(
+            [$obj, $obj],
+            Collection::repeat($obj, 2)
+        );
+
+        $reiterable = Collection::repeat('x', 3);
+        self::assertSame(['x', 'x', 'x'], $reiterable->all());
+        self::assertSame(['x', 'x', 'x'], $reiterable->all());
     }
 
     public function testTimesConstructor(): void

@@ -32,6 +32,6 @@ all_checkList(Collection::fromIterable(['foo' => 1, 'bar' => 2])->all(false));
 
 all_checkMap(Collection::fromIterable(['foo' => 1, 'bar' => 2])->all(false));
 all_checkList(Collection::empty()->all());
-/** @phpstan-ignore-next-line */
+/* @phpstan-ignore-next-line */
 all_checkMap(Collection::empty()->all(false));
 all_checkMixed(Collection::empty()->all());

@@ -8,7 +8,7 @@ use loophp\collection\Collection;
 
 function every_check(bool $value): void {}
 
-$even = static fn (int $val): bool => $val % 2 === 0;
+$even = static fn (int $val): bool => 0 === $val % 2;
 $negative = static fn (int $val): bool => 0 > $val;
 $bar = static fn (string $val): bool => 'bar' === $val;
 $long = static fn (string $val): bool => mb_strlen($val) > 3;

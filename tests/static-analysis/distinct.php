@@ -24,14 +24,13 @@ function distinct_checkObjectList(CollectionInterface $collection): void {}
 function distinct_checkMap(CollectionInterface $collection): void {}
 
 // TODO: Replace with a proper typed generator when it will be done.
-$catGenerator =
+$catGenerator
     /**
      * @return Generator<int, NamedItem>
      */
-    static function (): Generator {
+    = static function (): Generator {
         $names = ['izumi', 'nakano', 'booba'];
 
-        // @phpstan-ignore-next-line
         while (true) {
             yield new NamedItem($names[array_rand($names)]);
         }

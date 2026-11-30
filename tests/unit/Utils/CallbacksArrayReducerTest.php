@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace tests\loophp\collection\Utils;
 
 use loophp\collection\Utils\CallbacksArrayReducer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use function sprintf;
@@ -12,19 +13,17 @@ use function sprintf;
 /**
  * @internal
  *
- * @coversDefaultClass \loophp\collection\Utils\CallbacksArrayReducer
+ * @coversNothing
  */
 final class CallbacksArrayReducerTest extends TestCase
 {
-    /**
-     * @dataProvider provideGenericCases
-     */
+    #[DataProvider('provideGenericCases')]
     public function testGeneric(
         array $callbacks,
         mixed $current,
         mixed $key,
         array $iterator,
-        bool $expected
+        bool $expected,
     ): void {
         self::assertSame($expected, CallbacksArrayReducer::or()($callbacks)($current, $key, $iterator));
     }

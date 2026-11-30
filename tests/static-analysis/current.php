@@ -27,7 +27,7 @@ current_checkEmptyWithDefaultValue(Collection::empty()->current(10, randomString
 current_checkNonNullable(Collection::fromIterable(range(0, 6))->current(0, -1));
 
 // VALID failures because `current` can return `NULL` when the collection is empty
-/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line  */
+/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 current_checkNonNullable(Collection::fromIterable(range(0, 6))->current());
 /** @psalm-suppress NullArgument PHPStan is lost here, type inference for `empty` is not as good as Psalm */
 current_checkNonNullable(Collection::empty()->current());

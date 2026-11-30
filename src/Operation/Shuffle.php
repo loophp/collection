@@ -17,7 +17,7 @@ use loophp\iterators\RandomIterableAggregate;
 final class Shuffle extends AbstractOperation
 {
     /**
-     * @return Closure(int): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(int): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -25,12 +25,11 @@ final class Shuffle extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (int $seed): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static fn (iterable $iterable): Generator => yield from new RandomIterableAggregate($iterable, $seed);
+            static fn (int $seed): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static fn (iterable $iterable): Generator => new RandomIterableAggregate($iterable, $seed)->getIterator();
     }
 }

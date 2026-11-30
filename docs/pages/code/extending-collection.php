@@ -11,7 +11,7 @@ use loophp\collection\Operation\Append;
 
 interface FoobarCollectionInterface extends CollectionInterface
 {
-    public function foobar(): FoobarCollectionInterface;
+    public function foobar(): self;
 }
 
 final class Foobar extends AbstractOperation

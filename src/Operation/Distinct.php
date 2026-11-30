@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace loophp\collection\Operation;
 
-use ArrayIterator;
 use Closure;
 use Generator;
+use loophp\collection\Utils\StrictSet;
 
 /**
  * @immutable
@@ -19,48 +19,67 @@ final class Distinct extends AbstractOperation
     /**
      * @template U
      *
-     * @return Closure(callable(U): Closure(U): bool): Closure(callable(T, TKey): U): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(callable(U): (Closure(U): bool)|null): (Closure(callable(T, TKey): U|null): (Closure(iterable<TKey, T>): Generator<TKey, T>))
      */
     public function __invoke(): Closure
     {
         return
             /**
-             * @param callable(U): (Closure(U): bool) $comparatorCallback
+             * @param callable(U): (Closure(U): bool)|null $comparatorCallback
              *
-             * @return Closure(callable(T, TKey): U): Closure(iterable<TKey, T>): Generator<TKey, T>
+             * @return Closure(callable(T, TKey): U|null): Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (callable $comparatorCallback): Closure =>
-                /**
-                 * @param callable(T, TKey): U $accessorCallback
-                 *
-                 * @return Closure(iterable<TKey, T>): Generator<TKey, T>
-                 */
-                static function (callable $accessorCallback) use ($comparatorCallback): Closure {
-                    /** @var ArrayIterator<int, array{0: TKey, 1: T}> $stack */
-                    $stack = new ArrayIterator();
+            static fn (?callable $comparatorCallback = null): Closure
+/**
+ * @param callable(T, TKey): U|null $accessorCallback
+ *
+ * @return Closure(iterable<TKey, T>): Generator<TKey, T>
+ */ => static fn (?callable $accessorCallback = null): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static function (iterable $iterable) use ($comparatorCallback, $accessorCallback): Generator {
+    if (null === $comparatorCallback) {
+        $seen = new StrictSet();
 
-                    return (new Filter())()(
-                        /**
-                         * @param T $value
-                         * @param TKey $key
-                         */
-                        static function (mixed $value, mixed $key) use ($comparatorCallback, $accessorCallback, $stack): bool {
-                            $every = (new Every())()(
-                                /**
-                                 * @param array{0: TKey, 1: T} $keyValuePair
-                                 */
-                                static fn (int $index, array $keyValuePair): bool => !$comparatorCallback($accessorCallback($value, $key))($accessorCallback($keyValuePair[1], $keyValuePair[0]))
-                            )($stack);
+        $predicate = null === $accessorCallback
+            ? static fn (mixed $value): bool => $seen->add($value)
+            :
+            /**
+             * @param T    $value
+             * @param TKey $key
+             */
+            static fn (mixed $value, mixed $key): bool => $seen->add($accessorCallback($value, $key));
 
-                            if (false === $every->current()) {
-                                return false;
-                            }
+        return (new Filter())()($predicate)($iterable);
+    }
 
-                            $stack->append([$key, $value]);
+    /** @var list<U> $seen */
+    $seen = [];
 
-                            return true;
-                        }
-                    );
-                };
+    $predicate =
+        /**
+         * @param T    $value
+         * @param TKey $key
+         */
+        static function (mixed $value, mixed $key) use ($comparatorCallback, $accessorCallback, &$seen): bool {
+            /** @var U $accessed */
+            $accessed = null === $accessorCallback ? $value : $accessorCallback($value, $key);
+            $comparator = $comparatorCallback($accessed);
+
+            foreach ($seen as $item) {
+                if ($comparator($item)) {
+                    return false;
+                }
+            }
+
+            $seen[] = $accessed;
+
+            return true;
+        };
+
+    return (new Filter())()($predicate)($iterable);
+};
     }
 }

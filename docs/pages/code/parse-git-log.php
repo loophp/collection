@@ -46,9 +46,9 @@ $c = Collection::fromIterable($commandStream('git log'))
     ->ifThenElse(...$buildIfThenElseCallbacks('Signed-off-by:'))
     ->split(
         Splitable::BEFORE,
-        static fn ($value): bool => is_array($value) ?
-            (1 === preg_match('/^commit:\b[0-9a-f]{5,40}\b/', $value[0])) :
-            false
+        static fn ($value): bool => is_array($value)
+            ? (1 === preg_match('/^commit:\b[0-9a-f]{5,40}\b/', $value[0]))
+            : false
     )
     ->map(
         static fn (array $value): CollectionInterface => Collection::fromIterable($value)

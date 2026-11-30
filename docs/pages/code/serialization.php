@@ -13,13 +13,13 @@ json_encode(Collection::fromIterable([1, 2, 3]), \JSON_THROW_ON_ERROR); // JSON:
 
 // b) with list, missing keys
 $col = Collection::fromIterable([1, 2, 3])
-    ->filter(static fn (int $val): bool => $val % 2 !== 0); // [0 => 1, 2 => 3]
+    ->filter(static fn (int $val): bool => 0 !== $val % 2); // [0 => 1, 2 => 3]
 
 json_encode($col, \JSON_THROW_ON_ERROR); // JSON: '{"0": 1, "2": 3}'
 
 // c) with list, missing keys, with `normalize`
 $col = Collection::fromIterable([1, 2, 3])
-    ->filter(static fn (int $val): bool => $val % 2 !== 0)
+    ->filter(static fn (int $val): bool => 0 !== $val % 2)
     ->normalize(); // [0 => 1, 1 => 3]
 
 json_encode($col, \JSON_THROW_ON_ERROR); // JSON: '[1, 3]'

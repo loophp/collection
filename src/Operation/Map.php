@@ -19,7 +19,7 @@ final class Map extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): mixed): Closure(iterable<TKey, T>): Generator<TKey, mixed>
+     * @return Closure(callable(T, TKey, iterable<TKey, T>): mixed): (Closure(iterable<TKey, T>): Generator<TKey, mixed>)
      */
     public function __invoke(): Closure
     {
@@ -27,12 +27,16 @@ final class Map extends AbstractOperation
             /**
              * @param callable(T, TKey, iterable<TKey, T>): V $callback
              */
-            static fn (callable $callback): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, V>
-                 */
-                static fn (iterable $iterable): Generator => yield from new MapIterableAggregate($iterable, Closure::fromCallable($callback));
+            static function (callable $callback): Closure {
+                $closure = Closure::fromCallable($callback);
+
+                return
+                    /**
+                     * @param iterable<TKey, T> $iterable
+                     *
+                     * @return Generator<TKey, V>
+                     */
+                    static fn (iterable $iterable): Generator => new MapIterableAggregate($iterable, $closure)->getIterator();
+            };
     }
 }

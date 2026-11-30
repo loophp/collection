@@ -18,7 +18,7 @@ final class FoldLeft1 extends AbstractOperation
     /**
      * @template V
      *
-     * @return Closure(callable((T|V), T, TKey, iterable<TKey, T>): V): Closure(iterable<TKey, T>): Generator<int|TKey, V>
+     * @return Closure(callable((T|V), T, TKey, iterable<TKey, T>): V): (Closure(iterable<TKey, T>): Generator<int|TKey, V>)
      */
     public function __invoke(): Closure
     {
@@ -28,15 +28,35 @@ final class FoldLeft1 extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<int|TKey, V>
              */
-            static function (callable $callback): Closure {
-                /** @var Closure(iterable<TKey, T>):(Generator<int|TKey, V>) $pipe */
-                $pipe = (new Pipe())()(
-                    (new ScanLeft1())()($callback),
-                    (new Last())()
-                );
+            static fn (callable $callback): Closure =>
+            /**
+             * @param iterable<TKey, T> $iterable
+             *
+             * @return Generator<int|TKey, V>
+             */
+            static function (iterable $iterable) use ($callback): Generator {
+                $initialized = false;
+                $carry = null;
+                $lastKey = 0;
 
-                // Point free style.
-                return $pipe;
+                foreach ($iterable as $key => $value) {
+                    if (false === $initialized) {
+                        $carry = $value;
+                        $lastKey = 0;
+                        $initialized = true;
+
+                        continue;
+                    }
+
+                    /** @psalm-suppress PossiblyNullArgument */
+                    $carry = $callback($carry, $value, $key, $iterable);
+                    $lastKey = $key;
+                }
+
+                if ($initialized) {
+                    /** @var V $carry */
+                    yield $lastKey => $carry;
+                }
             };
     }
 }

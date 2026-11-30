@@ -21,7 +21,7 @@ interface Whenable
      *
      * @see https://loophp-collection.readthedocs.io/en/stable/pages/api.html#when
      *
-     * @param callable(iterable<TKey, T>): bool $predicate
+     * @param callable(iterable<TKey, T>): bool              $predicate
      * @param callable(iterable<TKey, T>): iterable<TKey, T> $whenTrue
      * @param callable(iterable<TKey, T>): iterable<TKey, T> $whenFalse
      *

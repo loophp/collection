@@ -19,7 +19,7 @@ use Psr\Cache\CacheItemPoolInterface;
 final class Cache extends AbstractOperation
 {
     /**
-     * @return Closure(CacheItemPoolInterface): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure(CacheItemPoolInterface): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -27,12 +27,11 @@ final class Cache extends AbstractOperation
             /**
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (CacheItemPoolInterface $cache): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static fn (iterable $iterable): Generator => yield from new PsrCacheIterator((new IterableIteratorAggregate($iterable))->getIterator(), $cache);
+            static fn (CacheItemPoolInterface $cache): Closure
+/**
+ * @param iterable<TKey, T> $iterable
+ *
+ * @return Generator<TKey, T>
+ */ => static fn (iterable $iterable): Generator => yield from new PsrCacheIterator(new IterableIteratorAggregate($iterable)->getIterator(), $cache);
     }
 }

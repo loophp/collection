@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace tests\loophp\collection\Traits;
 
+use ArrayIterator;
 use ArrayObject;
 use Closure;
 use Doctrine\Common\Collections\Criteria;
 use Generator;
-use IteratorAggregate;
 use loophp\collection\Collection;
 use loophp\collection\Contract\Operation;
 use loophp\collection\Operation\AbstractOperation;
@@ -684,6 +684,111 @@ trait GenericCollectionProviders
         ];
     }
 
+    public static function dedupeOperationProvider()
+    {
+        $operation = 'dedupe';
+
+        // Empty collection
+        yield [
+            $operation,
+            [],
+            [],
+            [],
+        ];
+
+        // Leading and consecutive nulls
+        yield [
+            $operation,
+            [],
+            [null, null, 1, null, null, 2],
+            [0 => null, 2 => 1, 3 => null, 5 => 2],
+        ];
+
+        // Consecutive vs non-consecutive duplicates (with objects)
+        $stdclass = new stdClass();
+
+        yield [
+            $operation,
+            [],
+            [1, 1, 2, 2, 1, 3, 3, $stdclass, $stdclass],
+            [0 => 1, 2 => 2, 4 => 1, 5 => 3, 7 => $stdclass],
+        ];
+
+        // Preserving string keys
+        yield [
+            $operation,
+            [],
+            ['foo' => 'f', 'bar' => 'f', 'baz' => 'b', 'qux' => 'f'],
+            ['foo' => 'f', 'baz' => 'b', 'qux' => 'f'],
+        ];
+
+        // Strict comparison (===)
+        yield [
+            $operation,
+            [],
+            [1, '1', 1, 0, false, null, ''],
+            [0 => 1, 1 => '1', 2 => 1, 3 => 0, 4 => false, 5 => null, 6 => ''],
+        ];
+
+        $cat = static fn (string $name) => new class($name) {
+            public function __construct(private string $name) {}
+
+            public function name(): string
+            {
+                return $this->name;
+            }
+        };
+
+        $cats = [
+            $cat1 = $cat('izumi'),
+            $cat2 = $cat('izumi'),
+            $cat3 = $cat('nakano'),
+            $cat4 = $cat('izumi'),
+            $cat5 = $cat('booba'),
+            $cat5,
+        ];
+
+        // Default strict identity on objects
+        yield [
+            $operation,
+            [],
+            $cats,
+            [0 => $cat1, 1 => $cat2, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+
+        // Custom comparator callback
+        yield [
+            $operation,
+            [
+                static fn (object $left) => static fn (object $right): bool => $left->name() === $right->name(),
+            ],
+            $cats,
+            [0 => $cat1, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+
+        // Custom accessor callback
+        yield [
+            $operation,
+            [
+                null,
+                static fn (object $item): string => $item->name(),
+            ],
+            $cats,
+            [0 => $cat1, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+
+        // Custom comparator + accessor callbacks
+        yield [
+            $operation,
+            [
+                static fn (string $left) => static fn (string $right): bool => $left === $right,
+                static fn (object $item): string => $item->name(),
+            ],
+            $cats,
+            [0 => $cat1, 2 => $cat3, 3 => $cat4, 4 => $cat5],
+        ];
+    }
+
     public static function diffKeysOperationProvider()
     {
         $operation = 'diffKeys';
@@ -1303,7 +1408,7 @@ trait GenericCollectionProviders
         yield [
             $operation,
             [
-                static fn ($value, $key, iterable $iterable): bool => $iterable instanceof IteratorAggregate,
+                static fn ($value, $key, iterable $iterable): bool => is_iterable($iterable),
             ],
             $input,
             true,
@@ -1453,7 +1558,7 @@ trait GenericCollectionProviders
         yield [
             $operation,
             [
-                static fn (int $value, int $key): bool => $value % 2 === 0 && 4 < $key,
+                static fn (int $value, int $key): bool => 0 === $value % 2 && 4 < $key,
             ],
             $input,
             [6 => 6, 8 => 8, 10 => 10],
@@ -1504,7 +1609,7 @@ trait GenericCollectionProviders
         yield [
             $operation,
             [
-                null, static fn ($value): bool => $value % 2 === 0,
+                null, static fn ($value): bool => 0 === $value % 2,
             ],
             [1, 3, 5],
             null,
@@ -1513,7 +1618,7 @@ trait GenericCollectionProviders
         yield [
             $operation,
             [
-                -1, static fn ($value): bool => $value % 2 === 0,
+                -1, static fn ($value): bool => 0 === $value % 2,
             ],
             [1, 3, 5],
             -1,
@@ -1523,7 +1628,7 @@ trait GenericCollectionProviders
             $operation,
             [
                 null,
-                static fn ($value): bool => $value % 2 !== 0,
+                static fn ($value): bool => 0 !== $value % 2,
             ],
             [1, 3, 5],
             1,
@@ -2324,6 +2429,92 @@ trait GenericCollectionProviders
         ];
     }
 
+    public static function interleaveOperationProvider()
+    {
+        $operation = 'interleave';
+
+        // No extra iterables
+        yield [
+            $operation,
+            [],
+            ['a' => 1, 'b' => 2],
+            ['a' => 1, 'b' => 2],
+        ];
+
+        // Empty base collection with non-empty iterables
+        yield [
+            $operation,
+            [
+                ['a' => 1, 'b' => 2],
+                ['c' => 3],
+            ],
+            [],
+            ['a' => 1, 'c' => 3, 'b' => 2],
+        ];
+
+        // All empty
+        yield [
+            $operation,
+            [[], []],
+            [],
+            [],
+        ];
+
+        // Equal lengths preserving keys (with duplicate int keys via Generator)
+        $expectedEqual = static function (): Generator {
+            yield 0 => 1;
+
+            yield 0 => 'a';
+
+            yield 1 => 2;
+
+            yield 1 => 'b';
+
+            yield 2 => 3;
+
+            yield 2 => 'c';
+        };
+
+        yield [
+            $operation,
+            [
+                ['a', 'b', 'c'],
+            ],
+            [1, 2, 3],
+            $expectedEqual(),
+        ];
+
+        // String keys preserved across multiple iterables of unequal length (including empty)
+        yield [
+            $operation,
+            [
+                ['x' => 10],
+                [],
+                ['y' => 20, 'z' => 30],
+            ],
+            ['a' => 1, 'b' => 2, 'c' => 3],
+            ['a' => 1, 'x' => 10, 'y' => 20, 'b' => 2, 'z' => 30, 'c' => 3],
+        ];
+
+        // Interleaving Collection, ArrayIterator, and Generator sources
+        $gen = static function (): Generator {
+            yield 'g1' => 'G1';
+
+            yield 'g2' => 'G2';
+        };
+
+        yield [
+            $operation,
+            [
+                Collection::fromIterable(['c1' => 'C1', 'c2' => 'C2']),
+                new ArrayIterator(['i1' => 'I1']),
+                $gen(),
+            ],
+            ['b1' => 'B1'],
+            ['b1' => 'B1', 'c1' => 'C1', 'i1' => 'I1', 'g1' => 'G1', 'c2' => 'C2', 'g2' => 'G2'],
+        ];
+    }
+
     public static function intersectKeysOperationProvider()
     {
         $operation = 'intersectKeys';
@@ -2539,6 +2730,7 @@ trait GenericCollectionProviders
         $withValues = Collection::fromIterable([1, 2, 3]);
 
         foreach ($withValues as $value);
+
         // iterating once through it
 
         yield [
@@ -2551,6 +2743,7 @@ trait GenericCollectionProviders
         $withoutValues = Collection::fromIterable([]);
 
         foreach ($withoutValues as $value);
+
         // iterating once through it
 
         yield [
@@ -2604,6 +2797,7 @@ trait GenericCollectionProviders
         $withValues = Collection::fromIterable([1, 2, 3]);
 
         foreach ($withValues as $value);
+
         // iterating once through it
 
         yield [
@@ -2616,6 +2810,7 @@ trait GenericCollectionProviders
         $withoutValues = Collection::fromIterable([]);
 
         foreach ($withoutValues as $value);
+
         // iterating once through it
 
         yield [
@@ -3496,7 +3691,7 @@ trait GenericCollectionProviders
 
         $callable = static fn ($value) => $value % 2;
 
-        $callableWithKey = static fn (int $value, int $key): bool => $value % 2 === 0 && 4 < $key;
+        $callableWithKey = static fn (int $value, int $key): bool => 0 === $value % 2 && 4 < $key;
 
         yield [
             $operation,
@@ -4008,6 +4203,103 @@ trait GenericCollectionProviders
         ];
     }
 
+    public static function slidingOperationProvider()
+    {
+        $operation = 'sliding';
+
+        // Default step = 1
+        yield [
+            $operation,
+            [3],
+            range(1, 5),
+            [[1, 2, 3], [2, 3, 4], [3, 4, 5]],
+        ];
+
+        // Step < size (overlapping)
+        yield [
+            $operation,
+            [3, 2],
+            range(1, 5),
+            [[1, 2, 3], [3, 4, 5]],
+        ];
+
+        // Step === size (non-overlapping, drops trailing incomplete window)
+        yield [
+            $operation,
+            [2, 2],
+            range(1, 5),
+            [[1, 2], [3, 4]],
+        ];
+
+        // Step > size (skips elements between windows)
+        yield [
+            $operation,
+            [2, 3],
+            range(1, 6),
+            [[1, 2], [4, 5]],
+        ];
+
+        // Size === 1 with step 1 and step 2
+        yield [
+            $operation,
+            [1],
+            ['a' => 'A', 'b' => 'B', 'c' => 'C'],
+            [['A'], ['B'], ['C']],
+        ];
+
+        yield [
+            $operation,
+            [1, 2],
+            range('a', 'e'),
+            [['a'], ['c'], ['e']],
+        ];
+
+        // Input shorter than size
+        yield [
+            $operation,
+            [4],
+            [1, 2, 3],
+            [],
+        ];
+
+        // Empty input
+        yield [
+            $operation,
+            [2],
+            [],
+            [],
+        ];
+
+        // Non-positive size or step
+        yield [
+            $operation,
+            [0],
+            range(1, 3),
+            [],
+        ];
+
+        yield [
+            $operation,
+            [-2],
+            range(1, 3),
+            [],
+        ];
+
+        yield [
+            $operation,
+            [2, 0],
+            range(1, 3),
+            [],
+        ];
+
+        yield [
+            $operation,
+            [2, -1],
+            range(1, 3),
+            [],
+        ];
+    }
+
     public static function sortOperationProvider()
     {
         $operation = 'sort';
@@ -4411,9 +4703,9 @@ trait GenericCollectionProviders
     public static function untilOperationProvider()
     {
         $operation = 'until';
-        $collatz = static fn (int $initial = 1): int => 0 === $initial % 2 ?
-            $initial / 2 :
-            $initial * 3 + 1;
+        $collatz = static fn (int $initial = 1): int => 0 === $initial % 2
+            ? $initial / 2
+            : $initial * 3 + 1;
 
         $input = static function (int $from) use ($collatz) {
             while (true) {

@@ -32,6 +32,7 @@ use Traversable;
  * @template-extends Operation\CountInAble<TKey, T>
  * @template-extends Operation\Currentable<TKey, T>
  * @template-extends Operation\Cycleable<TKey, T>
+ * @template-extends Operation\Dedupeable<TKey, T>
  * @template-extends Operation\Diffable<TKey, T>
  * @template-extends Operation\Diffkeysable<TKey, T>
  * @template-extends Operation\Dispersionable<TKey, T>
@@ -65,6 +66,7 @@ use Traversable;
  * @template-extends Operation\Implodeable<TKey, T>
  * @template-extends Operation\Initable<TKey, T>
  * @template-extends Operation\Initsable<TKey, T>
+ * @template-extends Operation\Interleaveable<TKey, T>
  * @template-extends Operation\Intersectable<TKey, T>
  * @template-extends Operation\Intersectkeysable<TKey, T>
  * @template-extends Operation\Intersperseable<TKey, T>
@@ -108,6 +110,7 @@ use Traversable;
  * @template-extends Operation\Shuffleable<TKey, T>
  * @template-extends Operation\Sinceable<TKey, T>
  * @template-extends Operation\Sliceable<TKey, T>
+ * @template-extends Operation\Slidingable<TKey, T>
  * @template-extends Operation\Sortable<TKey, T>
  * @template-extends Operation\Spanable<TKey, T>
  * @template-extends Operation\Splitable<TKey, T>
@@ -133,131 +136,7 @@ use Traversable;
  * @template-extends Operation\Wrapable<TKey, T>
  * @template-extends Operation\Zipable<TKey, T>
  */
-interface Collection extends
-    IteratorAggregate,
-    Operation\Allable,
-    Operation\Appendable,
-    Operation\Applyable,
-    Operation\Associateable,
-    Operation\Averagesable,
-    Operation\Cacheable,
-    Operation\Chunkable,
-    Operation\Coalesceable,
-    Operation\Collapseable,
-    Operation\Columnable,
-    Operation\Combinateable,
-    Operation\Combineable,
-    Operation\Compactable,
-    Operation\Comparable,
-    Operation\Containsable,
-    Operation\CountInAble,
-    Operation\Currentable,
-    Operation\Cycleable,
-    Operation\Diffable,
-    Operation\Diffkeysable,
-    Operation\Dispersionable,
-    Operation\Distinctable,
-    Operation\Dropable,
-    Operation\DropWhileable,
-    Operation\Dumpable,
-    Operation\Duplicateable,
-    Operation\Equalsable,
-    Operation\Entropyable,
-    Operation\Everyable,
-    Operation\Explodeable,
-    Operation\Falsyable,
-    Operation\Filterable,
-    Operation\Findable,
-    Operation\Firstable,
-    Operation\FlatMapable,
-    Operation\Flattenable,
-    Operation\Flipable,
-    Operation\FoldLeft1able,
-    Operation\FoldLeftable,
-    Operation\FoldRight1able,
-    Operation\FoldRightable,
-    Operation\Forgetable,
-    Operation\Frequencyable,
-    Operation\Getable,
-    Operation\Groupable,
-    Operation\GroupByable,
-    Operation\Hasable,
-    Operation\Headable,
-    Operation\IfThenElseable,
-    Operation\Implodeable,
-    Operation\Initable,
-    Operation\Initsable,
-    Operation\Intersectable,
-    Operation\Intersectkeysable,
-    Operation\Intersperseable,
-    Operation\IsEmptyable,
-    Operation\IsNotEmptyable,
-    Operation\Keyable,
-    Operation\Keysable,
-    Operation\Lastable,
-    Operation\Limitable,
-    Operation\Linesable,
-    Operation\Mapable,
-    Operation\MapNable,
-    Operation\Matchable,
-    Operation\Matchingable,
-    Operation\Maxable,
-    Operation\Mergeable,
-    Operation\Minable,
-    Operation\Normalizeable,
-    Operation\Nthable,
-    Operation\Nullsyable,
-    Operation\Packable,
-    Operation\Padable,
-    Operation\Pairable,
-    Operation\Partitionable,
-    Operation\Permutateable,
-    Operation\Pipeable,
-    Operation\Pluckable,
-    Operation\Prependable,
-    Operation\Productable,
-    Operation\Randomable,
-    Operation\Rangeable,
-    Operation\Reduceable,
-    Operation\Reductionable,
-    Operation\Rejectable,
-    Operation\Reverseable,
-    Operation\RSampleable,
-    Operation\Sameable,
-    Operation\Scaleable,
-    Operation\ScanLeft1able,
-    Operation\ScanLeftable,
-    Operation\ScanRight1able,
-    Operation\ScanRightable,
-    Operation\Shuffleable,
-    Operation\Sinceable,
-    Operation\Sliceable,
-    Operation\Sortable,
-    Operation\Spanable,
-    Operation\Splitable,
-    Operation\Squashable,
-    Operation\Strictable,
-    Operation\Tailable,
-    Operation\Tailsable,
-    Operation\TakeWhileable,
-    Operation\Tappable,
-    Operation\Timesable,
-    Operation\Transposeable,
-    Operation\Truthyable,
-    Operation\Unfoldable,
-    Operation\Unlinesable,
-    Operation\Unpackable,
-    Operation\Unpairable,
-    Operation\Untilable,
-    Operation\Unwindowable,
-    Operation\Unwordsable,
-    Operation\Unwrapable,
-    Operation\Unzipable,
-    Operation\Whenable,
-    Operation\Windowable,
-    Operation\Wordsable,
-    Operation\Wrapable,
-    Operation\Zipable
+interface Collection extends IteratorAggregate, Operation\Allable, Operation\Appendable, Operation\Applyable, Operation\Associateable, Operation\Averagesable, Operation\Cacheable, Operation\Chunkable, Operation\Coalesceable, Operation\Collapseable, Operation\Columnable, Operation\Combinateable, Operation\Combineable, Operation\Compactable, Operation\Comparable, Operation\Containsable, Operation\CountInAble, Operation\Currentable, Operation\Cycleable, Operation\Dedupeable, Operation\Diffable, Operation\Diffkeysable, Operation\Dispersionable, Operation\Distinctable, Operation\Dropable, Operation\DropWhileable, Operation\Dumpable, Operation\Duplicateable, Operation\Equalsable, Operation\Entropyable, Operation\Everyable, Operation\Explodeable, Operation\Falsyable, Operation\Filterable, Operation\Findable, Operation\Firstable, Operation\FlatMapable, Operation\Flattenable, Operation\Flipable, Operation\FoldLeft1able, Operation\FoldLeftable, Operation\FoldRight1able, Operation\FoldRightable, Operation\Forgetable, Operation\Frequencyable, Operation\Getable, Operation\Groupable, Operation\GroupByable, Operation\Hasable, Operation\Headable, Operation\IfThenElseable, Operation\Implodeable, Operation\Initable, Operation\Initsable, Operation\Interleaveable, Operation\Intersectable, Operation\Intersectkeysable, Operation\Intersperseable, Operation\IsEmptyable, Operation\IsNotEmptyable, Operation\Keyable, Operation\Keysable, Operation\Lastable, Operation\Limitable, Operation\Linesable, Operation\Mapable, Operation\MapNable, Operation\Matchable, Operation\Matchingable, Operation\Maxable, Operation\Mergeable, Operation\Minable, Operation\Normalizeable, Operation\Nthable, Operation\Nullsyable, Operation\Packable, Operation\Padable, Operation\Pairable, Operation\Partitionable, Operation\Permutateable, Operation\Pipeable, Operation\Pluckable, Operation\Prependable, Operation\Productable, Operation\Randomable, Operation\Rangeable, Operation\Reduceable, Operation\Reductionable, Operation\Rejectable, Operation\Repeatable, Operation\Reverseable, Operation\RSampleable, Operation\Sameable, Operation\Scaleable, Operation\ScanLeft1able, Operation\ScanLeftable, Operation\ScanRight1able, Operation\ScanRightable, Operation\Shuffleable, Operation\Sinceable, Operation\Sliceable, Operation\Slidingable, Operation\Sortable, Operation\Spanable, Operation\Splitable, Operation\Squashable, Operation\Strictable, Operation\Tailable, Operation\Tailsable, Operation\TakeWhileable, Operation\Tappable, Operation\Timesable, Operation\Transposeable, Operation\Truthyable, Operation\Unfoldable, Operation\Unlinesable, Operation\Unpackable, Operation\Unpairable, Operation\Untilable, Operation\Unwindowable, Operation\Unwordsable, Operation\Unwrapable, Operation\Unzipable, Operation\Whenable, Operation\Windowable, Operation\Wordsable, Operation\Wrapable, Operation\Zipable
 {
     /**
      * @return Traversable<TKey, T>

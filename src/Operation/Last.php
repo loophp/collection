@@ -7,6 +7,8 @@ namespace loophp\collection\Operation;
 use Closure;
 use Generator;
 
+use function is_array;
+
 /**
  * @immutable
  *
@@ -20,14 +22,40 @@ final class Last extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $pipe */
-        $pipe = (new Pipe())()(
-            (new Reverse())(),
-            // We could use `Head` here, but I use `Limit` for minor perf boost.
-            (new Limit())()(1)(0)
-        );
+        return
+            /**
+             * @param iterable<TKey, T> $iterable
+             *
+             * @return Generator<TKey, T>
+             */
+            static function (iterable $iterable): Generator {
+                if (is_array($iterable)) {
+                    if ([] === $iterable) {
+                        return;
+                    }
 
-        // Point free style.
-        return $pipe;
+                    $lastKey = array_key_last($iterable);
+
+                    yield $lastKey => $iterable[$lastKey];
+
+                    return;
+                }
+
+                $found = false;
+                $lastKey = null;
+                $lastValue = null;
+
+                foreach ($iterable as $key => $value) {
+                    $lastKey = $key;
+                    $lastValue = $value;
+                    $found = true;
+                }
+
+                if ($found) {
+                    /** @var TKey $lastKey */
+                    /** @var T $lastValue */
+                    yield $lastKey => $lastValue;
+                }
+            };
     }
 }

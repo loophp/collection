@@ -17,7 +17,7 @@ use loophp\collection\Contract\Operation\Splitable;
 final class Explode extends AbstractOperation
 {
     /**
-     * @return Closure(array<T>): Closure(iterable<TKey, T>): Generator<int, list<T>>
+     * @return Closure(array<T>): (Closure(iterable<TKey, T>): Generator<int, list<T>>)
      */
     public function __invoke(): Closure
     {
@@ -34,11 +34,10 @@ final class Explode extends AbstractOperation
                         /**
                          * @param T $explode
                          */
-                        static fn (mixed $explode): Closure =>
-                            /**
-                             * @param T $value
-                             */
-                            static fn (mixed $value): bool => $value === $explode,
+                        static fn (mixed $explode): Closure
+/**
+ * @param T $value
+ */ => static fn (mixed $value): bool => $value === $explode,
                         $explodes
                     )
                 );

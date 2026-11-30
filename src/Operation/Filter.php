@@ -9,6 +9,8 @@ use Generator;
 use loophp\collection\Utils\CallbacksArrayReducer;
 use loophp\iterators\FilterIterableAggregate;
 
+use function count;
+
 /**
  * @immutable
  *
@@ -18,7 +20,7 @@ use loophp\iterators\FilterIterableAggregate;
 final class Filter extends AbstractOperation
 {
     /**
-     * @return Closure(callable(T, TKey, iterable<TKey, T>): bool ...): Closure(iterable<TKey, T>): Generator<TKey, T>
+     * @return Closure((callable(T, TKey, iterable<TKey, T>): bool) ...): (Closure(iterable<TKey, T>): Generator<TKey, T>)
      */
     public function __invoke(): Closure
     {
@@ -28,26 +30,28 @@ final class Filter extends AbstractOperation
              *
              * @return Closure(iterable<TKey, T>): Generator<TKey, T>
              */
-            static fn (callable ...$callbacks): Closure =>
-                /**
-                 * @param iterable<TKey, T> $iterable
-                 *
-                 * @return Generator<TKey, T>
-                 */
-                static function (iterable $iterable) use ($callbacks): Generator {
-                    $defaultCallback =
+            static function (callable ...$callbacks): Closure {
+                $count = count($callbacks);
+
+                if (0 === $count) {
+                    $callback
                         /**
                          * @param T $value
-                         *
-                         * @return T
                          */
-                        static fn (mixed $value): mixed => $value;
+                        = static fn (mixed $value): bool => (bool) $value;
+                } elseif (1 === $count) {
+                    $callback = Closure::fromCallable($callbacks[0]);
+                } else {
+                    $callback = CallbacksArrayReducer::or()($callbacks);
+                }
 
-                    $callback = [] === $callbacks ?
-                        $defaultCallback :
-                        CallbacksArrayReducer::or()($callbacks);
-
-                    yield from new FilterIterableAggregate($iterable, $callback);
-                };
+                return
+                    /**
+                     * @param iterable<TKey, T> $iterable
+                     *
+                     * @return Generator<TKey, T>
+                     */
+                    static fn (iterable $iterable): Generator => new FilterIterableAggregate($iterable, $callback)->getIterator();
+            };
     }
 }

@@ -2,14 +2,12 @@
 
 declare(strict_types=1);
 
-$config = require __DIR__ . '/vendor/drupol/php-conventions/config/php73/php_cs_fixer.config.php';
+use PhpCsFixer\Config;
+use PhpCsFixer\Finder;
+use drupol\PhpCsFixerConfigsPhp\Config\Php82;
 
-// specific file ignore introduced based on discussion: https://github.com/loophp/collection/pull/209#discussion_r739684664
-$config->
-    getFinder()->
-    ignoreDotFiles(false)->
-    notPath('src/Contract/Operation/Allable.php')->
-    name(['.php_cs.dist']);
+$config = new Php82();
+$rules = $config->getRules();
 
 $rules = $config->getRules();
 
@@ -18,4 +16,11 @@ $rules['operator_linebreak'] = [
     'only_booleans' => true,
 ];
 
-return $config->setRules($rules);
+return (new Config())
+    ->setRiskyAllowed(true)
+    ->setRules($rules)
+    ->setFinder(
+        (new Finder())
+            ->in(__DIR__)            
+    )
+;

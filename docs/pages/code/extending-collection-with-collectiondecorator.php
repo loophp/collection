@@ -8,7 +8,7 @@ use loophp\collection\CollectionDecorator;
 
 final class FoobarCollection extends CollectionDecorator
 {
-    public function toUpperCase(): FoobarCollection
+    public function toUpperCase(): self
     {
         return $this
             ->map(

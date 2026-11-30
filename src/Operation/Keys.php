@@ -20,13 +20,12 @@ final class Keys extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        /** @var Closure(iterable<TKey, T>): Generator<int, TKey> $pipe */
-        $pipe = (new Pipe())()(
+        /** @var Closure(iterable<TKey, T>): Generator<int, TKey> */
+        return (new Pipe())()(
             (new Flip())(),
             (new Normalize())()
         );
 
         // Point free style.
-        return $pipe;
     }
 }
