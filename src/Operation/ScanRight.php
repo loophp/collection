@@ -34,7 +34,7 @@ final class ScanRight extends AbstractOperation
  *
  * @return Closure(iterable<TKey, T>): Generator<TKey|int, V>
  */ => static function (mixed $initial) use ($callback): Closure {
-    /** @var Closure(iterable<TKey, T>): Generator<TKey|int, V> $pipe */
+    /** @var Closure(iterable<TKey, T>): Generator<TKey|int, V> */
     return (new Pipe())()(
         (new Reverse())(),
         (new ScanLeft())()($callback)($initial),

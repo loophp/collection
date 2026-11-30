@@ -56,7 +56,7 @@ final class Matching extends AbstractOperation
 
                 $pipes[] = (new Limit())()($length ?? -1)($offset ?? 0);
 
-                /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $pipe */
+                /** @var Closure(iterable<TKey, T>): Generator<TKey, T> */
                 return (new Pipe())()(...$pipes);
                 // Point free style.
             };

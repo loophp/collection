@@ -37,7 +37,7 @@ final class Unzip extends AbstractOperation
                 return $carry;
             };
 
-        /** @var Closure(iterable<TKey, list<T>>): Generator<int, list<T>> $pipe */
+        /** @var Closure(iterable<TKey, list<T>>): Generator<int, list<T>> */
         return (new Pipe())()(
             (new Reduce())()($reduceCallback)([]),
             (new Flatten())()(1)

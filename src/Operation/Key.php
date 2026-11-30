@@ -25,7 +25,7 @@ final class Key extends AbstractOperation
              * @return Closure(iterable<TKey, T>): Generator<int, TKey>
              */
             static function (int $index): Closure {
-                /** @var Closure(iterable<TKey, T>): Generator<int, TKey> $pipe */
+                /** @var Closure(iterable<TKey, T>): Generator<int, TKey> */
                 return (new Pipe())()(
                     (new Limit())()(1)($index),
                     (new Flip())()

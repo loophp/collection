@@ -28,7 +28,7 @@ final class FlatMap extends AbstractOperation
              * @param callable(T, TKey, iterable<TKey, T>): iterable<mixed, mixed> $callback
              */
             static function (callable $callback): Closure {
-                /** @var Closure(iterable<TKey, T>): Generator<IKey, IValue> $flatMap */
+                /** @var Closure(iterable<TKey, T>): Generator<IKey, IValue> */
                 return (new Pipe())()(
                     (new Map())()($callback),
                     (new Flatten())()(1),

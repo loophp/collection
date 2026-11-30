@@ -20,7 +20,7 @@ final class Coalesce extends AbstractOperation
      */
     public function __invoke(): Closure
     {
-        /** @var Closure(iterable<TKey, T>): Generator<TKey, T> $pipe */
+        /** @var Closure(iterable<TKey, T>): Generator<TKey, T> */
         return (new Pipe())()(
             (new Compact())()([]),
             (new Head())(),

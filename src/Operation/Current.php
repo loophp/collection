@@ -32,7 +32,7 @@ final class Current extends AbstractOperation
  *
  * @return Closure(iterable<TKey, T>): Generator<int, T|V>
  */ => static function (mixed $default) use ($index): Closure {
-    /** @var Closure(iterable<TKey, T>): Generator<int, T|V> $pipe */
+    /** @var Closure(iterable<TKey, T>): Generator<int, T|V> */
     return (new Pipe())()(
         (new Normalize())(),
         (new Get())()($index)($default)

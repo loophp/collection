@@ -34,7 +34,7 @@ final class Find extends AbstractOperation
  *
  * @return Closure(iterable<TKey, T>): Generator<TKey, T|V>
  */ => static function (callable ...$callbacks) use ($default): Closure {
-    /** @var Closure(iterable<TKey, T>): Generator<TKey, T|V> $pipe */
+    /** @var Closure(iterable<TKey, T>): Generator<TKey, T|V> */
     return (new Pipe())()(
         (new Filter())()(...$callbacks),
         (new Current())()(0)($default)
