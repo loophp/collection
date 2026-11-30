@@ -63,7 +63,7 @@ final class Dedupe extends AbstractOperation
         $current = null === $accessorCallback ? $value : $accessorCallback($value, $key);
 
         if ($hasPrevious) {
-            /* @psalm-suppress PossiblyNullArgument */
+            /** @psalm-suppress PossiblyNullArgument */
             if ($comparatorCallback($previous)($current)) {
                 continue;
             }

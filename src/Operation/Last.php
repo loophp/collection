@@ -52,8 +52,8 @@ final class Last extends AbstractOperation
                 }
 
                 if ($found) {
-                    /* @var TKey $lastKey */
-                    /* @var T $lastValue */
+                    /** @var TKey $lastKey */
+                    /** @var T $lastValue */
                     yield $lastKey => $lastValue;
                 }
             };

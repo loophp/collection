@@ -64,19 +64,19 @@ final class Pluck extends AbstractOperation
     /** @var array<string, ReflectionProperty> $propertyCache */
     $propertyCache = [];
 
-    $pick
+    $pick =
         /**
          * @param iterable<TKey, T>|T $target
          *
          * @return iterable<int, T>|T
          */
-        = static function (mixed $target, int $offset, mixed $default = null) use (&$pick, &$propertyCache, $segments, $segmentCount, $hasWildcardAfter) {
+        static function (mixed $target, int $offset, mixed $default = null) use (&$pick, &$propertyCache, $segments, $segmentCount, $hasWildcardAfter): mixed {
             for ($i = $offset; $i < $segmentCount; ++$i) {
                 $segment = $segments[$i];
 
                 if ('*' === $segment) {
                     if (!is_iterable($target)) {
-                        /* @var T $default */
+                        /** @var T $default */
                         return $default;
                     }
 

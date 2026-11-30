@@ -29,11 +29,11 @@ function scanRight1_checkListOfSize1String(CollectionInterface $collection): voi
  */
 function scanRight1_checkMixedInput(CollectionInterface $collection): void {}
 
-$intGenerator
+$intGenerator =
     /**
      * @return Generator<int, int>
      */
-    = static function (): Generator {
+    static function (): Generator {
         while (true) {
             $int = random_int(0, mt_getrandmax());
 

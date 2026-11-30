@@ -45,9 +45,9 @@ squash_checkList2(Collection::fromIterable(['foo' => 1, 'bar' => 2])->normalize(
 squash_checkStringList2(Collection::fromIterable(['foo' => 'f', 'bar' => 'b'])->normalize()->squash());
 
 // VALID failures -> `squash` does not change the key and value types
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 squash_checkList1(Collection::fromIterable(['a', 'b', 'c'])->squash());
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 squash_checkStringList2(Collection::fromIterable(['foo' => 'f', 'bar' => 'b'])->squash());
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 squash_checkMap(Collection::fromIterable(['foo' => 1, 'bar' => 2])->squash());

@@ -35,15 +35,15 @@ find_checkIntElement(Collection::fromIterable([1, 2, 3])->find(-1, $intValueCall
 find_checkStringElement(Collection::fromIterable(['foo' => 'a', 'bar' => 'b'])->find('not found', $stringValueCallback));
 
 // VALID failures - `null` as default value
-/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 find_checkIntElement(Collection::fromIterable([1, 2, 3])->find(null, $intValueCallback));
-/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 find_checkStringElement(Collection::fromIterable(['foo' => 'a', 'bar' => 'b'])->find(null, $stringValueCallback));
 
 // VALID failures - default value type mismatch
-/* @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
 find_checkIntElement(Collection::fromIterable([1, 2, 3])->find('not integer', $intValueCallback));
-/* @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress PossiblyInvalidArgument @phpstan-ignore-next-line */
 find_checkStringElement(Collection::fromIterable(['foo' => 'a', 'bar' => 'b'])->find(-1, $stringValueCallback));
 
 /*

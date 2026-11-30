@@ -36,20 +36,20 @@ same_check(Collection::fromIterable([$a])->same(Collection::fromIterable([$a2]),
 // Note some of these might be allowed due to the option of having a custom comparator
 // We'll need to see if this causes issues - we might want to allow comparing collections with different template types
 
-/* @psalm-suppress InvalidArgument -> Psalm narrows the types to 1|2|3 and 4|5 and knows these cannot work */
+/** @psalm-suppress InvalidArgument -> Psalm narrows the types to 1|2|3 and 4|5 and knows these cannot work */
 same_check(Collection::fromIterable([1, 2, 3])->same(Collection::fromIterable([4, 5])));
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 same_check(Collection::fromIterable([1, 2, 3])->same(Collection::fromIterable(['a', 'b'])));
-/* @psalm-suppress InvalidArgument -> Psalm sees the keys and values are completely different */
+/** @psalm-suppress InvalidArgument -> Psalm sees the keys and values are completely different */
 same_check(Collection::fromIterable(['foo' => 'f', 'bar' => 'b'])->same(Collection::fromIterable(['other' => 'x'])));
-/* @psalm-suppress InvalidArgument -> Psalm sees that one collection has fewer values for keys */
+/** @psalm-suppress InvalidArgument -> Psalm sees that one collection has fewer values for keys */
 same_check(Collection::fromIterable([$a])->same(Collection::fromIterable([$a, $b])));
 
 $comparator = static fn (string $left): Closure => static fn (string $right): bool => $left === $right;
-/* @psalm-suppress InvalidArgument -> Psalm narrows the types and sees that the keys are different */
+/** @psalm-suppress InvalidArgument -> Psalm narrows the types and sees that the keys are different */
 same_check(Collection::fromIterable(['foo' => 'f'])->same(Collection::fromIterable(['bar' => 'f']), $comparator));
 
 $comparator = static fn (string $left, string $leftKey): Closure => static fn (string $right, string $rightKey): bool => $left === $right
     && mb_strtolower($leftKey) === mb_strtolower($rightKey);
-/* @psalm-suppress InvalidArgument -> Psalm sees that the keys are different */
+/** @psalm-suppress InvalidArgument -> Psalm sees that the keys are different */
 same_check(Collection::fromIterable(['foo' => 'f'])->same(Collection::fromIterable(['FOO' => 'f']), $comparator));

@@ -20,7 +20,7 @@ chunk_checkList(Collection::fromIterable(range(0, 6))->chunk(1));
 chunk_checkList(Collection::fromIterable(range(0, 6))->chunk(1, 2));
 
 // These should work but Psalm restricts type to non-empty-list<'baz'|'taz'>
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 chunk_checkMap(Collection::fromIterable(['foo' => 'bar', 'baz' => 'taz'])->chunk(1));
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 chunk_checkMap(Collection::fromIterable(['foo' => 'bar', 'baz' => 'taz'])->chunk(0, 1));

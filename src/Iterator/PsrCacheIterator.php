@@ -120,10 +120,10 @@ final class PsrCacheIterator implements Iterator
         }
 
         $this->cachedKey = $key;
-        /* @psalm-suppress PropertyTypeCoercion */
+        /** @psalm-suppress PropertyTypeCoercion */
         $this->cachedTuple = $data;
 
-        /* @psalm-suppress LessSpecificReturnStatement */
+        /** @psalm-suppress LessSpecificReturnStatement */
         return $data;
     }
 }

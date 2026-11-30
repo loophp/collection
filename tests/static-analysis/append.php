@@ -79,26 +79,26 @@ append_checkListWithMap2(Collection::fromIterable([1 => $foo])->append($bar));
 
 // These should work but they don't due to the way analysers interpret empty()
 // or variadic parameters of different types passed to append()
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkMixed(Collection::empty()->append(1, '2'));
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkMixed(Collection::empty()->append(...[1, '2']));
 append_checkMixed(Collection::fromIterable(['foo' => 1, 'bar' => '2'])->append(1, '3'));
 
 // ## VALID FAILURE ###
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkList1(Collection::empty()->append(1, 'foo'));
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkList1(Collection::fromIterable([5])->append('foo')); // @phpstan-ignore-line
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkList1(Collection::fromIterable([5])->append('foo', 1)); // @phpstan-ignore-line
 
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkListWithMap1(Collection::empty()->append($foo, ['bar' => 'baz']));
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkListWithMap1(Collection::fromIterable([1 => $foo])->append(['bar' => 'baz']));
 
-/*
+/**
  * Append will transform any Collection<string, int> into Collection<int|TKey, int>.
  *
  * @psalm-suppress InvalidArgument
@@ -107,9 +107,9 @@ append_checkListWithMap1(Collection::fromIterable([1 => $foo])->append(['bar' =>
  */
 append_checkMap(Collection::fromIterable($foo)->append(3));
 
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkMixed(Collection::empty()->append(1, [3]));
-/* @psalm-suppress InvalidArgument */
+/** @psalm-suppress InvalidArgument */
 append_checkMixed(Collection::empty()->append(...[1, [3]]));
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 append_checkMixed(Collection::fromIterable(['foo' => 1, 'bar' => '2'])->append(1, ['3']));

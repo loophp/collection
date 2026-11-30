@@ -45,11 +45,12 @@ final class Distinct extends AbstractOperation
 
         $predicate = null === $accessorCallback
             ? static fn (mixed $value): bool => $seen->add($value)
+            :
             /**
              * @param T    $value
              * @param TKey $key
              */
-            : static fn (mixed $value, mixed $key): bool => $seen->add($accessorCallback($value, $key));
+            static fn (mixed $value, mixed $key): bool => $seen->add($accessorCallback($value, $key));
 
         return (new Filter())()($predicate)($iterable);
     }
@@ -57,12 +58,12 @@ final class Distinct extends AbstractOperation
     /** @var list<U> $seen */
     $seen = [];
 
-    $predicate
+    $predicate =
         /**
          * @param T    $value
          * @param TKey $key
          */
-        = static function (mixed $value, mixed $key) use ($comparatorCallback, $accessorCallback, &$seen): bool {
+        static function (mixed $value, mixed $key) use ($comparatorCallback, $accessorCallback, &$seen): bool {
             /** @var U $accessed */
             $accessed = null === $accessorCallback ? $value : $accessorCallback($value, $key);
             $comparator = $comparatorCallback($accessed);

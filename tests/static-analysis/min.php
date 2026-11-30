@@ -29,14 +29,14 @@ min_takeStringOrNull(Collection::fromIterable(['f' => 'foo', 'b' => null])->min(
 
 // VALID failures - `min` can return NULL
 
-/* @psalm-suppress NullArgument */
+/** @psalm-suppress NullArgument */
 min_takeInt(Collection::empty()->min());
 
-/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 min_takeInt(Collection::fromIterable([1, 2, 3, -2, 4])->min());
 
-/* @psalm-suppress NullArgument */
+/** @psalm-suppress NullArgument */
 min_takeString(Collection::empty()->min());
 
-/* @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
+/** @psalm-suppress PossiblyNullArgument @phpstan-ignore-next-line */
 min_takeString(Collection::fromIterable(['f' => 'foo', 'b' => 'bar'])->min());

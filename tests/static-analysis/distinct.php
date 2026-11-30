@@ -51,21 +51,21 @@ distinct_checkObjectList(Collection::fromIterable($catGenerator())->distinct(nul
 // VALID failures
 
 // `distinct` does not change the collection types TKey, T
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 distinct_checkIntList(Collection::fromIterable(['a', 'b', 'c'])->distinct());
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 distinct_checkMap(Collection::fromIterable(['foo' => 1, 'bar' => 2, 'baz' => 'f'])->distinct());
 
 // mixing object comparator parameter types
 $objectComparator = static fn (NamedItem $left): Closure => static fn (string $right): bool => $left->name() === $right;
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 distinct_checkObjectList(Collection::fromIterable($catGenerator())->distinct($objectComparator));
 
 // using wrong type parameter for accessor callback
 $accessor = static fn (string $object): string => $object;
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 distinct_checkObjectList(Collection::fromIterable($catGenerator())->distinct(null, $accessor));
 
 // comparator parameter types need to match accessor return type
-/* @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
+/** @psalm-suppress InvalidArgument @phpstan-ignore-next-line */
 distinct_checkObjectList(Collection::fromIterable($catGenerator())->distinct($objectComparator, $accessor));
