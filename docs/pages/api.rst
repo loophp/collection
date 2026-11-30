@@ -72,13 +72,14 @@ fromGenerator
 
 Create a collection from a `Generator`_.
 
-.. warning:: The difference between this constructor and ``fromIterable`` is that
-    the generator is decorated with a caching Iterator. ``Generators`` are not
-    **rewindable** by design and using ``fromGenerator`` automatically adds the
-    caching layer for you.
+.. warning:: PHP ``Generators`` are not **rewindable** by design. ``fromGenerator``
+    wraps the generator in a ``NoRewindIterator`` so an already-started generator
+    can be consumed from its current position without throwing on rewind, but it
+    can still only be iterated once.
 
-.. tip:: You can reproduce the same behaviour by using ``fromIterable`` directly
-    followed by the ``cache`` operation.
+.. tip:: If you need to iterate over the generated items multiple times, chain
+    ``->cache()`` or use ``Collection::fromCallable()`` with the generator
+    factory callable instead.
 
 Signature: ``Collection::fromGenerator(Generator $generator): Collection;``
 
@@ -98,11 +99,10 @@ fromIterable
 
 Create a collection from an iterable.
 
-.. warning:: When instantiating from a PHP `Generator`_, the collection object will inherit its behaviour:
-    it will only be iterable a single time, and an exception will be thrown if multiple operations which attempt
-    to re-iterate are applied, for example ``count()``. To circumvent this internal PHP limitation, use
-    ``Collection::fromGenerator()`` or better ``Collection::fromCallable()`` which requires the generating
-    callable not yet initialized.
+.. warning:: When instantiating from a PHP `Generator`_, the collection wraps it in a
+    ``NoRewindIterator`` and can only be iterated a single time. If you need to iterate
+    multiple times, chain ``->cache()`` or use ``Collection::fromCallable()`` with the
+    generator factory callable instead.
 
 Signature: ``Collection::fromIterable(iterable $iterable): Collection;``
 
@@ -153,7 +153,7 @@ Complexity: Time ``O(n)`` on iteration, Space ``O(1)`` — lazy (supports infini
 
 .. code-block:: php
 
-    $even = Collection::range(0, 20, 2); // [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+    $even = Collection::range(0, 20, 2); // [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0]
 
 repeat
 ~~~~~~
@@ -194,7 +194,7 @@ Create a collection by yielding from a callback with an initial value.
             on the next callback call. Therefore, the returned list should contain values of the same type
             as the parameters for the callback function.
 
-Signature: ``Collection::unfold(callable $callback, array $parameters = []): Collection;``
+Signature: ``Collection::unfold(callable $callback, iterable $parameters = []): Collection;``
 
 Complexity: Time ``O(n)`` on iteration, Space ``O(1)`` — lazy (infinite stream).
 
@@ -213,11 +213,11 @@ or through the ``Collection`` object.
 When used separately, operations typically return a PHP `Generator`_ or an `Iterator`_.
 When used as a ``Collection`` method, operations fall into a few main categories based on the return type:
 
-1. Operations that return a ``boolean`` or ``scalar`` value: ``Contains``, ``Count``, ``Equals``, ``Every``, ``Falsy``, ``Has``, ``IsEmpty``, ``Match`` (or ``MatchOne``), ``Nullsy``, ``Truthy``.
+1. Operations that return a ``boolean`` or ``scalar`` value: ``Contains``, ``Count``, ``Equals``, ``Every``, ``Falsy``, ``Has``, ``Implode``, ``IsEmpty``, ``IsNotEmpty``, ``Match`` (or ``MatchOne``), ``Nullsy``, ``Same``, ``Truthy``, ``Unlines``, ``Unwords``.
 
 2. Operations that return a ``Collection`` of ``Collection`` objects: ``Partition``, ``Span``.
 
-3. Operations that return keys/values from the collection: ``All``, ``Current``, ``Key``.
+3. Operations that return keys/values from the collection: ``All``, ``Compare``, ``Current``, ``Find``, ``First``, ``FoldLeft``, ``FoldLeft1``, ``FoldRight``, ``FoldRight1``, ``Get``, ``Head``, ``Key``, ``Last``, ``Max``, ``Min``, ``Reduce``.
 
 4. Operations that return a new ``Collection`` object: all other operations.
 
@@ -523,7 +523,7 @@ can be used instead.
 
 Interface: `Comparable`_
 
-Signature: ``Collection::compare(callable $comparator, mixed $default = null): Collection;``
+Signature: ``Collection::compare(callable $comparator, mixed $default = null): mixed;``
 
 Complexity: Time ``O(n)``, Space ``O(1)`` — eager.
 
@@ -855,7 +855,7 @@ are compared or the order in which the keys/values appear is important, use the 
 
 Interface: `Equalsable`_
 
-Signature: ``Collection::equals(Collection $other): bool;``
+Signature: ``Collection::equals(iterable $other): bool;``
 
 Complexity: Time ``O(n + m)`` (``O(1)`` lookup via ``StrictSet``), Space ``O(m)`` — eager (short-circuits on mismatch).
 
@@ -1220,7 +1220,7 @@ Get a specific element of the collection from a key; if the key doesn't exist, r
 
 Interface: `Getable`_
 
-Signature: ``Collection::get(mixed $key, mixed $default = null): Collection;``
+Signature: ``Collection::get(mixed $key, mixed $default = null): mixed;``
 
 Complexity: Time ``O(1)`` on arrays (``O(n)`` worst case on iterators, short-circuits on match), Space ``O(1)`` — eager.
 
@@ -1505,7 +1505,7 @@ jsonSerialize
 Returns the collection items as an array, allowing serialization. Essentially calls ``all(false)``,
 which means the collection is not normalized by default.
 
-See the section on :ref:`serialization <Serialization>`.
+See the section on :ref:`serialization <pages/usage:Serialization>`.
 
 Interface: `JsonSerializable`_
 
@@ -1571,7 +1571,7 @@ Limit the number of values in the collection.
 
 Interface: `Limitable`_
 
-Signature: ``Collection::limit(int count = -1, int $offset = 0): Collection;``
+Signature: ``Collection::limit(int $count = -1, int $offset = 0): Collection;``
 
 Complexity: Time ``O(offset + count)`` (or ``O(n)`` if ``$count = -1``), Space ``O(1)`` — lazy.
 
@@ -2151,7 +2151,7 @@ or as soon as the comparison yields *false* for any key-value pair.
 
 Interface: `Sameable`_
 
-Signature: ``Collection::same(Collection $other, ?callable $comparatorCallback = null): bool;``
+Signature: ``Collection::same(iterable $other, ?callable $comparatorCallback = null): bool;``
 
 Complexity: Time ``O(min(n, m))`` (short-circuits on first difference), Space ``O(1)`` — eager.
 
@@ -2341,7 +2341,7 @@ Get a slice of a collection.
 
 Interface: `Sliceable`_
 
-Signature: ``Collection::slice(int $offset, ?int $length = -1): Collection;``
+Signature: ``Collection::slice(int $offset, int $length = -1): Collection;``
 
 Complexity: Time ``O(offset + length)`` (or ``O(n)`` if ``$length = -1``), Space ``O(1)`` — lazy.
 
@@ -2383,7 +2383,7 @@ equal elements in the same order that they appear in the input.
 
 Interface: `Sortable`_
 
-Signature: ``Collection::sort(int $type = Sortable::BY_VALUES, ?callable $callback = null): Collection;``
+Signature: ``Collection::sort(int $type = Sortable::BY_VALUES, callable|Closure|null $callback = null): Collection;``
 
 Complexity: Time ``O(n log n)``, Space ``O(n)`` — buffers all items before sorting.
 
@@ -2467,7 +2467,7 @@ Note that the current logic allows *arrays* of any type in the collection, as we
 
 .. warning:: This will trigger an ``InvalidArgumentException`` if the collection contains elements of mixed types when consumed.
 
-.. tip:: The logic for determining the type of items comes from the `TypedIterator`_.
+.. tip:: The logic for determining the type of items comes from `TypedIterableAggregate`_ (from ``loophp/iterators``).
     In addition, an optional callback can be provided to this operation if a different logic for type enforcement is desired.
 
 Interface: `Strictable`_
@@ -3000,7 +3000,7 @@ Complexity: Time ``O(max(n_i))``, Space ``O(k)`` (``k`` = number of iterables) �
 .. _Transposeable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Transposeable.php
 .. _Truthyable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Truthyable.php
 .. _Unlinesable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unlinesable.php
-.. _Unpackable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unpackagle.php
+.. _Unpackable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unpackable.php
 .. _Unpairable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unpairable.php
 .. _Untilable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Untilable.php
 .. _Unwindowable: https://github.com/loophp/collection/blob/master/src/Contract/Operation/Unwindowable.php
@@ -3023,5 +3023,5 @@ Complexity: Time ``O(max(n_i))``, Space ``O(k)`` (``k`` = number of iterables) �
 .. _JsonSerializable: https://www.php.net/manual/en/class.jsonserializable.php
 .. _symfony/var-dumper: https://packagist.org/packages/symfony/var-dumper
 .. _Traversable: https://www.php.net/manual/en/class.traversable.php
-.. _TypedIterator: https://github.com/loophp/collection/blob/master/src/Iterator/TypedIterator.php
+.. _TypedIterableAggregate: https://github.com/loophp/iterators/blob/master/src/TypedIterableAggregate.php
 .. _var_dump(): https://www.php.net/var_dump

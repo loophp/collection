@@ -1,8 +1,7 @@
 PHP Collection
 ==============
 
-Collection is a functional utility library for PHP greater than 7.4, including
-8.0.
+Collection is a functional utility library for PHP 8.5+.
 
 It's similar to `other available collection libraries`_ based on regular PHP
 arrays, but with a lazy mechanism under the hood that strives to do as little
@@ -41,7 +40,7 @@ in a more functional way.
 
 And last but not least, collection keys are preserved throughout most
 operations; while it might lead to some confusion at first, please carefully
-read :ref:`this example <Working with keys and values>` for the full explanation
+read :ref:`this example <pages/usage:Working with keys and values>` for the full explanation
 and benefits.
 
 This library has been inspired by:

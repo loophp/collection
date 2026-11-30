@@ -1,89 +1,66 @@
-Tests, code quality and code style
+Tests, code quality and benchmarks
 ==================================
 
 Workflow
 --------
 
-Every time changes are introduced into the library, `Github Actions`_
-run the tests.
-
-GitHub Actions uses a PHP quality tool, GrumPHP_, to orchestrate all these tasks
-at each commit on the local machine, but also in GitHub actions.
-
-This facilitate the job of the contributors, the command to run locally for the
-tests is the same as the one that are triggered on the continuous integration.
-
-The GrumPHP_ configuration is provided by the package `drupol/php-conventions`_
-which configure a set of default tasks tailored for PHP projects.
-
-To run all the tests tasks locally, do
-
-.. code-block:: bash
-
-    ./vendor/bin/grumphp run
-
-Here's an example of output that shows all the tasks that are setup in GrumPHP_
-and that will check your code
-
-.. code-block:: bash
-
-    $ ./vendor/bin/grumphp run
-    GrumPHP is sniffing your code!
-    Running task  1/13: license... ✔
-    Running task  2/13: composer_require_checker... ✔
-    Running task  3/13: composer... ✔
-    Running task  4/13: composer_normalize... ✔
-    Running task  5/13: yamllint... ✔
-    Running task  6/13: jsonlint... ✔
-    Running task  7/13: phplint... ✔
-    Running task  8/13: twigcs... ✔
-    Running task  9/13: phpcsfixer... ✔
-    Running task 10/13: psalm... ✔
-    Running task 11/13: phpstan... ✔
-    Running task 12/13: phpunit... ✔
-    Running task 13/13: infection... ✔
-
-Static analysis tests
----------------------
-
-Static analysis tests are achieved by running `PHPStan`_ and `PSalm`_ in the
-directory ``tests/static-analysis``.
-
-To run the static-analysis tests only, do:
-
-.. code-block:: bash
-
-    ./vendor/bin/grumphp run --tasks=phpstan,psalm
+Every time changes are introduced into the library, `GitHub Actions`_
+runs the test suite and static analysis checks.
 
 Unit tests
 ----------
 
-Tests are written with `PHPUnit`_ and you can find the coverage percentage
-on a badge on the README file.
-
-`PHPInfection`_ is also triggered used to ensure that your code is properly
-tested.
-
-To run the unit tests only, do:
+Unit tests are written with `PHPUnit`_ and can be executed locally with:
 
 .. code-block:: bash
 
-    ./vendor/bin/grumphp run --tasks=phpunit,infection
+    ./vendor/bin/phpunit
+
+`PHPInfection`_ is also used for mutation testing to ensure the code is
+thoroughly tested:
+
+.. code-block:: bash
+
+    ./vendor/bin/infection run -j 2
+
+Static analysis
+---------------
+
+The library is analyzed with `PHPStan`_ (level 8) and `Psalm`_.
+Type-level tests live in ``tests/static-analysis``.
+
+.. code-block:: bash
+
+    ./vendor/bin/phpstan analyse --level=8 src tests/static-analysis
+    ./vendor/bin/psalm
+
+Benchmarks
+----------
+
+Performance benchmarks are powered by `hyperfine`_ and `just`_ via the project
+``justfile``, comparing arbitrary git refs (and ``current`` for the working
+tree) using isolated ``git worktree`` checkouts:
+
+.. code-block:: bash
+
+    # List available benchmark recipes and scenarios
+    just
+    just bench-list
+
+    # Run the combined benchmark suite across git refs
+    just bench-all "origin/master,current"
+
+    # Run a specific scenario
+    just bench "origin/master,current" pipeline
+
+    # Benchmark the PHPUnit test suite across git refs
+    just bench-tests "origin/master,current"
 
 Code style
 ----------
 
-The PHP code style in use is based on `PSR-12`_ plus a set of custom rules, the
-rules are defined in the package `drupol/phpcsfixer-configs-php`_.
-
-To run the code style tests only, do:
-
-.. code-block:: bash
-
-    ./vendor/bin/grumphp run --tasks=phpcsfixer
-
-The check other files, we use `Prettier`_. To run ``Prettier`` across the whole
-project, do:
+The PHP code style is based on `PSR-12`_ plus project-specific conventions.
+To format non-PHP files across the project with `Prettier`_:
 
 .. code-block:: bash
 
@@ -93,20 +70,22 @@ Documentation
 -------------
 
 The project's documentation is built with `Sphinx`_.
-To run a local documentation server and check if your changes are fine, do:
+To run a local documentation server and preview your changes:
 
 .. code-block:: bash
 
-    sphinx-autobuild ./docs build/docs
+    composer doc-server
+    # or:
+    sphinx-autobuild ./docs ./build/docs
 
 .. _PSR-12: https://www.php-fig.org/psr/psr-12/
-.. _drupol/php-conventions: https://github.com/drupol/php-conventions
-.. _drupol/phpcsfixer-configs-php: https://github.com/drupol/phpcsfixer-configs-php
-.. _Github Actions: https://github.com/loophp/collection/actions
+.. _GitHub Actions: https://github.com/loophp/collection/actions
 .. _PHPUnit: https://www.phpunit.de/
 .. _PHPInfection: https://github.com/infection/infection
-.. _GrumPHP: https://github.com/phpro/grumphp
 .. _PHPStan: https://github.com/phpstan/phpstan
-.. _PSalm: https://github.com/vimeo/psalm
+.. _Psalm: https://github.com/vimeo/psalm
+.. _Mago: https://mago.carthage.software/
+.. _hyperfine: https://github.com/sharkdp/hyperfine
+.. _just: https://github.com/casey/just
 .. _Prettier: https://prettier.io/
 .. _Sphinx: https://www.sphinx-doc.org/

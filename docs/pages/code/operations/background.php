@@ -15,7 +15,7 @@ $even = static fn (int $value): bool => $value % 2 === 0;
 // Standalone usage
 $filtered = Filter::of()($even)($input);
 
-print_r(iterator_to_array($filtered)); // [2, 4]
+print_r(iterator_to_array($filtered)); // [1 => 2, 3 => 4]
 
 // Usage via Collection object
 $filtered = Collection::fromIterable($input)->filter($even);

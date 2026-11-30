@@ -3,10 +3,10 @@ Usage
 
 Find here some working examples.
 
-.. tip:: Read the section on :ref:`Working with keys and values` to better
+.. tip:: Read the section on :ref:`Working with keys and values <pages/usage:Working with keys and values>` to better
     understand the differences between working with Collection compared to
     normal PHP arrays.
-    The same principles apply to all :ref:`API methods <Methods (operations)>`,
+    The same principles apply to all :ref:`API methods <pages/api:Methods (operations)>`,
     giving you great power to manipulate various types of data if used
     correctly.
 
@@ -31,8 +31,8 @@ be of any type!
 
 .. code-block:: php
 
-    // This following example is perfectly valid, despite that having array for
-    // keys in a regular PHP arrays is impossible.
+    // The following example is perfectly valid, even though having arrays as
+    // keys in regular PHP arrays is impossible.
     $input = static function () {
         yield ['a'] => 'a';
         yield ['b'] => 'b';
@@ -104,7 +104,7 @@ If you want to **extend** the Collection, you have multiple options.
 2. You use the Composition design pattern and create your own library class.
 3. Use the `CollectionDecorator` abstract class available since version 7.0.0
 
-Every classes of this library are ``final`` and then it is impossible to use
+Every class in this library is ``final``, so it is impossible to use
 inheritance and use the original Collection class as parent of another one.
 
 You can read more about Inheritance and Composition by doing a query on your
